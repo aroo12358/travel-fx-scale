@@ -2,6 +2,8 @@
 
 **바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (신혼여행지를 스위스에서 이탈리아로 바꿔 단 화면: [`?to=switzerland&for=travel-countries-best-general-6&tag=italy`](https://aroo12358.github.io/travel-fx-scale/?to=switzerland&for=travel-countries-best-general-6&tag=italy))
 
+**시연 영상(75초): https://youtu.be/OPBJZ9Osxus**
+
 가려던 나라 대신, 같은 이유로 AI가 추천한 나라 중 지금 내 돈이 더 무거운 곳을 찾아주는 사이트입니다.
 
 여행지를 AI에게 물어보고 두세 곳을 두고 고민하는 사람이, 환전하기 전에 엽니다. 지금은 후보마다 환율을 따로 검색하고 그게 싼 편인지 10년 그래프를 읽어야 합니다. 여기서는 가려던 나라와 여행 이유를 고르면 됩니다. 첫 해외여행으로 싱가포르를 고르면 100만 원이 90.7만 원어치이고, 꼬리표를 일본으로 바꿔 달면 119.6만 원어치가 찍힙니다(2026년 12월 23일 환율).
