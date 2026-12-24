@@ -2,7 +2,7 @@
 
 **바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (신혼여행지를 스위스에서 이탈리아로 바꿔 단 화면: [`?to=switzerland&for=travel-countries-best-general-6&tag=italy`](https://aroo12358.github.io/travel-fx-scale/?to=switzerland&for=travel-countries-best-general-6&tag=italy))
 
-**시연 영상(75초): https://youtu.be/OPBJZ9Osxus**
+**시연 영상(72초): https://youtu.be/HxWy5e80Zf8**
 
 가려던 나라 대신, 같은 이유로 AI가 추천한 나라 중 지금 내 돈이 더 무거운 곳을 찾아주는 사이트입니다.
 
