@@ -28,6 +28,7 @@ const TONES = {
   heavy: ['#E8452C', '#C5341E', '#5E1A10', '#FF7A5F'],
   even: ['#F6BE3B', '#DB9C16', '#6B4A0A', '#FFDC85'],
   light: ['#8DA2AE', '#748A97', '#3D505C', '#B5C4CC'],
+  plain: ['#2C4452', '#1D3340', '#10222E', '#4A6473'],
   none: ['#5F6A71', '#4B555B', '#2B3338', '#87929A'],
 };
 export const bagTone = (kind) => { const t = TONES[kind] || TONES.none; return { '--a': t[0], '--b': t[1], '--h': t[2], '--l': t[3] }; };

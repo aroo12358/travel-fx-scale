@@ -37,3 +37,9 @@ test('환율 언급 문장은 센 결과를 따라간다', () => {
   assert.match(talkLine({ answers: 42, price: 30, rate: 25 }), /절반을 넘었어요/);
   assert.doesNotMatch(talkLine({ answers: 42, price: 12, rate: 10 }), /드물|절반/);
 });
+
+test('여행자 조사는 출처와 시기를 밝히고, 만든 사람의 경험으로 쓰지 않는다', opt, () => {
+  const home = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8'), g = home.match(/<section class="guess">[\s\S]*?<\/section>/)[0];
+  for (const x of ['86만', '52.8만', '110.2만', '113.6만', '2024년 7월', '컨슈머인사이트', 'no=3557']) assert.ok(g.includes(x), x);
+  assert.match(readFileSync(new URL('../dist/about/index.html', import.meta.url), 'utf8'), /만든 사람의 경험이 아니라 여행자 조사/);
+});

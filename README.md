@@ -1,5 +1,7 @@
 # 여행 환율 저울
 
+**바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (베트남을 100만 원으로 바로 열기: [`?to=vietnam`](https://aroo12358.github.io/travel-fx-scale/?to=vietnam))
+
 AI가 추천한 나라에서 내 여행 예산이 평소보다 무거운지 가벼운지 재는 사이트입니다.
 
 여행지를 AI에게 물어보고 정하는 사람이, 환전하기 전에 "지금 이 나라에 가면 내 돈이 얼마어치인가"를 숫자 하나로 확인하려고 엽니다. 100만 원을 적고 일본을 고르면 저울에 "119.6만 원어치"가 찍힙니다(2026년 12월 23일 환율).
@@ -59,6 +61,7 @@ API 키는 데이터를 받을 때만 환경 변수로 읽습니다. 배포되�
 | 환율 | [유럽중앙은행 기준환율](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | 출처 표기, 가공했음을 밝힘(유로 기준을 원화 기준으로 바꾸고 평균을 냄) |
 | 위에 없는 통화 | [국제결제은행(BIS) 환율 통계](https://data.bis.org/topics/XRU) | 출처 표기 |
 | 물가 | [세계은행 PA.NUS.PRVT.PP](https://data.worldbank.org/indicator/PA.NUS.PRVT.PP) | CC BY 4.0 |
+| 여행비 짐작과 실제 | [컨슈머인사이트 보도자료(2024-07-29)](https://www.consumerinsight.co.kr/leisure-travel/r_Newsview?no=3557&PageNo=1) | 숫자 네 개를 출처와 함께 인용. 만든 사람의 경험이 아니라 여행자 조사 결과 |
 | 글꼴 | Gothic A1 | SIL Open Font License |
 
 ## 만든 방법

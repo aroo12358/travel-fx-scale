@@ -97,6 +97,16 @@ function countryList(m) {
     : `<li><a href="./country/${c.path}/index.html"><b>${esc(c.name)}</b><small>AI 추천 ${c.rank}위</small><span data-list="${c.path}">${worthText(c)}</span></a></li>`));
   return `<ul class="clist">${rows.join('')}</ul>${off.length ? `<p class="off">아직 못 잰 나라: ${off.map(link).join(', ')}</p>` : ''}`;
 }
+/** 여행자 조사(만든 사람의 경험이 아님). 숫자는 보도자료 원문에서 옮겼습니다. 맞힌 일본도 함께 보여줍니다. */
+const SURVEY = { url: 'https://www.consumerinsight.co.kr/leisure-travel/r_Newsview?no=3557&PageNo=1', rows: [['제주도', 86, 52.8], ['일본', 110.2, 113.6]] };
+function guess() {
+  // 가방의 넓이가 금액에 비례합니다.
+  const bag = (v, kind, label) => `<div>${smallBag(kind, Math.sqrt(v / 113.6) * 1.05)}<b>${v}만</b><small>${label}</small></div>`;
+  return `<section class="guess"><div class="wrap"><h2>느낌으로 잰 여행비는<br>빗나가기도 해요</h2>
+<p class="intro">여행자들에게 3박 4일 여행비를 짐작해 보게 했더니, 일본은 거의 맞혔지만 제주도는 실제보다 33만 원쯤 비싸게 봤어요. 이 저울은 짐작 대신 실제 환율로 재요.</p>
+<div class="pairs">${SURVEY.rows.map(([n, g, r]) => `<article><h3>${n}</h3><div class="pair">${bag(g, 'none', '짐작')}${bag(r, 'plain', '실제')}</div></article>`).join('')}</div>
+<p class="src">짐작은 2024년 7월 조사, 실제는 2023년 1~10월 여행자의 평균 지출이에요. 출처: 컨슈머인사이트. ${ext(SURVEY.url, '조사 원문 보기')}</p></div></section>`;
+}
 /** 실제 답을 센 결과에 맞는 문장만 씁니다. */
 export function talkLine(t) {
   if (t.rate * 3 <= t.price) return '돈 이야기는 해도, 지금 환전하기 좋은 때인지까지 짚어준 답은 드물었어요.';
@@ -134,6 +144,7 @@ export function home(m) {
 <section class="talk"><div class="wrap"><h2>${rateLine}</h2>
 <p class="intro">물가나 가성비를 말한 답은 ${t.price}개였어요. ${talkLine(t)}</p>
 ${t.quotes.length ? `<ul class="quotes">${t.quotes.slice(0, 4).map((q) => `<li><blockquote>${esc(q.quote)}</blockquote><p>${esc(q.name)}, ${ext(genrankUrl.question(q.question.slug), 'GenRank에서 답 전체 보기')}</p></li>`).join('')}</ul>` : ''}</div></section>
+${guess()}
 <section class="qs" id="questions"><div class="wrap"><h2>AI에게 던진 질문 ${m.questions.length}개</h2><ul class="qlist">${m.questions.map((q) => `<li><a href="./question/${q.slug}/index.html">${esc(q.text)}</a></li>`).join('')}</ul></div></section>
 <section class="all" id="countries"><div class="wrap"><h2>추천받은 나라 ${m.countries.length}곳 모두 재기</h2><p class="intro">내 돈이 무거운 나라부터 적었어요. 위에서 바꾼 예산이 여기에도 적용돼요.</p>
 ${countryList(m)}
@@ -222,7 +233,7 @@ export function about(m) {
 <h2>현지 물가</h2><p>세계은행이 나라마다 같은 물건 묶음의 값을 견준 구매력평가(가계 소비)를 써요. 집세처럼 여행자가 쓰지 않는 항목도 들어 있으니, 여행 경비가 아니라 나라 사이의 물가 차이를 어림하는 숫자로 봐주세요.</p>
 <h2>재지 않는 것</h2><p>은행 환전 수수료, 항공권과 숙소 값은 들어 있지 않아요. 앞으로 환율이 오를지 내릴지도 말하지 않아요. 환율만 보면 물가가 폭등한 나라의 돈도 싸진 것처럼 보여요. 그래서 해마다 두 나라의 물가 차이를 빼고 다시 재서, 두 값이 ${Math.round((config.distortion - 1) * 100)}% 넘게 벌어지는 나라는 저울에 올리지 않아요${m.countries.some((c) => w(c).status === 'distorted') ? `(지금은 ${m.countries.filter((c) => w(c).status === 'distorted').map((c) => c.name).join(', ')})` : ''}. 물가 차이를 뺀 값은 나라별 페이지에 함께 적었어요.</p>
 <h2>AI 추천은 어디서 왔나</h2><p>GenRank가 매주 AI ${m.models.length}곳에 같은 질문을 던져 모은 답이에요. 이 사이트는 GenRank API의 분야 순위, AI별 언급 횟수, 질문별 답을 읽어요. 답 전문은 저장하지 않고, 추천한 나라와 환율을 말한 한 문장만 남겨요. 답에 나온 이름 중 유럽이나 동남아시아 같은 권역, 앱과 여행사 이름은 뺐어요. 물가 언급은 '물가, 가성비, 저렴'이라는 말이 있는 답, 환율 언급은 '환율, 엔저, 원화 강세' 같은 말이 있는 답을 셌어요. 추천 순위는 여행지의 품질이나 인기 순위가 아니에요.</p>
-<h2>자료</h2><ul><li>AI 추천: ${ext('https://www.genrank.com', 'GenRank.com')}, ${day(m.week)} 주</li><li>환율: ${ext('https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html', '유럽중앙은행 기준환율')}, ${day(m.fxAsOf)}. 유로 기준 값을 원화 기준으로 바꿔 썼어요.</li><li>유럽중앙은행이 고시하지 않는 통화: ${ext('https://data.bis.org/topics/XRU', '국제결제은행(BIS) 환율 통계')}. ${bisLine(m)} 통화 이름의 번역은 BIS의 공식 번역이 아니에요.</li><li>물가: ${ext('https://data.worldbank.org/indicator/PA.NUS.PRVT.PP', '세계은행 PA.NUS.PRVT.PP')}, CC BY 4.0</li><li>글꼴: Gothic A1 (SIL Open Font License)</li></ul>
+<h2>자료</h2><ul><li>AI 추천: ${ext('https://www.genrank.com', 'GenRank.com')}, ${day(m.week)} 주</li><li>환율: ${ext('https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html', '유럽중앙은행 기준환율')}, ${day(m.fxAsOf)}. 유로 기준 값을 원화 기준으로 바꿔 썼어요.</li><li>유럽중앙은행이 고시하지 않는 통화: ${ext('https://data.bis.org/topics/XRU', '국제결제은행(BIS) 환율 통계')}. ${bisLine(m)} 통화 이름의 번역은 BIS의 공식 번역이 아니에요.</li><li>물가: ${ext('https://data.worldbank.org/indicator/PA.NUS.PRVT.PP', '세계은행 PA.NUS.PRVT.PP')}, CC BY 4.0</li><li>여행비 짐작과 실제: ${ext(SURVEY.url, '컨슈머인사이트 2024년 7월 29일 보도자료')}. 만든 사람의 경험이 아니라 여행자 조사 결과예요.</li><li>글꼴: Gothic A1 (SIL Open Font License)</li></ul>
 <h2>만든 방법</h2><p>주제와 화면 방향은 사람이 골랐고, 기획 초안, 코드, 그림, 글은 Claude Code로 만들었어요. 그림은 모두 코드로 그린 SVG예요.</p></div></section>`,
   });
 }
