@@ -35,8 +35,8 @@ h2{font-size:clamp(25px,6vw,34px);line-height:1.28;font-weight:900;letter-spacin
 .belts{background:var(--pale);padding:52px 0 44px}.intro{margin-top:12px;max-width:40em}
 .key{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-1px;margin:0 5px 0 2px}.key.heavy{background:var(--red)}.key.light{background:#8DA2AE}.key.even{background:#F6BE3B}
 .mean{margin-top:8px;font-size:15px;color:var(--mute)}
-.pairs-list{display:grid;gap:34px;margin:30px 0 26px}.pairs-list h3{font-size:18px;line-height:1.4;font-weight:900}.pairs-list h3 a{display:inline-block;padding:4px 0}
-.swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.15fr);align-items:start;position:relative;margin-top:6px;text-decoration:none;line-height:1.3;text-align:center}
+.pairs-list{display:grid;gap:34px;margin:30px 0 26px}.pairs-list h3{font-size:18px;line-height:1.4;font-weight:900}.pairs-list h3 a{display:inline-block;padding:10px 0}
+.swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.15fr);align-items:start;position:relative;margin-top:0;text-decoration:none;line-height:1.3;text-align:center}
 .swap::before{content:'';position:absolute;left:0;right:0;top:82px;height:14px;border-radius:7px;background:radial-gradient(circle at 7px 7px,#7F939E 2.5px,transparent 3px) 0 0/14px 14px,var(--navy)}
 .swap .b{display:grid;justify-items:center;position:relative;font-size:15px;font-variant-numeric:tabular-nums}.swap .b svg{width:74px;height:82px;transition:transform .15s}.swap:hover .b:nth-of-type(3) svg{transform:translateY(-6px)}.swap .b b{margin-top:22px;font-size:16px}
 .swap .mid{align-self:start;margin-top:36px;font-weight:900;font-size:16px}.swap .plus{display:grid;align-content:start;padding:22px 0 0 8px}.swap .plus b{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.swap .plus small{margin-top:54px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.swap .plus small:only-child{margin-top:20px;line-height:1.45}
