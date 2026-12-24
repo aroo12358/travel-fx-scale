@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one } from '../src/shared.mjs';
+import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one, gain, ro, swaps, swapHtml } from '../src/shared.mjs';
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
-import { buildModel, meanPower } from '../src/model.mjs';
+import { buildModel, purpose } from '../src/model.mjs';
 
 const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
 
@@ -75,9 +75,9 @@ test('견본으로 전체 모델을 만든다', () => {
   const gr = JSON.parse(readFileSync(new URL('../fixtures/genrank.sample.json', import.meta.url)));
   const fx = JSON.parse(readFileSync(new URL('../data/fx.json', import.meta.url)));
   const m = buildModel(gr, fx);
-  assert.equal(m.countries[0].name, '일본'); assert.deepEqual(m.skipped, ['북유럽']); assert.equal(m.ais.length, 6);
+  assert.equal(m.countries[0].name, '일본'); assert.deepEqual(m.skipped, ['북유럽']);
   assert.equal(m.talk.answers, 41); assert.equal(m.talk.rate, 1); assert.equal(m.talk.price, 5); assert.equal(m.questions.length, 7);
-  assert.equal(meanPower([]), null);
+  assert.ok(m.questions.every((q) => q.n === 6 || q.n === 5)); assert.equal(new Set(m.questions.map((q) => q.label)).size, 7);
 });
 
 test('BIS: 매일 환율은 같은 날끼리 나누고, 달러를 따라 움직이는 통화만 어림한다', () => {
@@ -109,4 +109,33 @@ test('물가가 두 배가 되고 돈값이 반이 된 나라는 무거워진 �
 
 test('천만 원이 넘는 무게는 소수점을 떼어 좁은 화면에서도 겹치지 않는다', () => {
   assert.equal(one(119.57), '119.6'); assert.equal(one(999.94), '999.9'); assert.equal(one(11955.7), '11,956');
+});
+
+// 대신 갈 나라
+const land = (name, power, price, more) => [name, { name, unit: '원', price, real: power, fx: { now: 1000, avg: 1000 * power, better: 100, days: 2500 }, ...more }];
+const lands = new Map([land('스위스', 0.9, 0.5), land('일본', 1.2, 1), land('호주', 1.1, 0.4), land('대만', 1.02, null), land('태국', 0.92, 2), land('인도', 1.3, 3), ['이집트', { name: '이집트', unit: '파운드', fx: null }]]);
+const ask = { text: '어디가 <좋아>?', n: 6, by: { 스위스: [0, 1, 2], 일본: [0, 1, 2, 3], 호주: [3, 4], 대만: [1, 2], 태국: [0, 1], 인도: [5], 이집트: [0, 1] } };
+const find = (p) => lands.get(p);
+test('대신 갈 나라: AI 두 곳 이상이 추천하고 3% 넘게 무거운 곳만, 물가가 비싼 곳은 뒤로', () => {
+  const s = swaps('스위스', ask, find);
+  assert.deepEqual(s.list.map((x) => x.p), ['일본', '대만', '호주']); // 태국은 3% 안쪽, 인도는 AI 한 곳뿐, 이집트는 환율 없음
+  assert.deepEqual(s.list.map((x) => x.price.kind), ['cheap', 'unknown', 'dear']);
+  assert.deepEqual([s.list[0].ais, s.list[0].both], [4, 3]);
+  assert.equal(swaps('일본', ask, find).status, 'best');
+  assert.equal(swaps('이집트', ask, find).status, 'unmeasured');
+});
+test('대신 갈 나라: 차이는 화면에 찍힌 두 숫자를 뺀 값이고, 문장은 상황에 맞는다', () => {
+  assert.equal(gain(find('스위스'), find('일본'), 100), '30');
+  assert.equal(gain({ ...find('스위스'), est: { month: '2026-08', max: 2 } }, find('일본'), 100), '약 30');
+  assert.equal(gain(find('이집트'), find('일본'), 100), null);
+  const on = swapHtml('스위스', '호주', ask, find, 100);
+  assert.match(on.lead, /스위스 대신 <b>호주면<\/b>.*20만 원어치/); assert.match(on.lead, /다만 현지 물가는 스위스보다 25% 높아요/);
+  assert.doesNotMatch(on.lead, /함께 추천/); assert.match(on.lead, /&lt;좋아&gt;/);
+  assert.match(swapHtml('스위스', '일본', ask, find, 100).lead, /현지 물가도 스위스보다 50% 낮아요.*6곳 중 4곳이 추천했고, 그중 3곳은 스위스도 함께/s);
+  assert.match(swapHtml('일본', '일본', ask, find, 100).lead, /꼬리표를 그대로 두세요/);
+  assert.match(swapHtml('이집트', '이집트', ask, find, 100).lead, /무게 차이를 적지 못해요/);
+});
+test('조사와 여행 이유 이름', () => {
+  assert.deepEqual(['일본', '이탈리아', '네팔'].map(ro), ['일본으로', '이탈리아로', '네팔로']);
+  assert.equal(purpose('신혼여행 가기 좋은 나라 추천해 줘'), '신혼여행'); assert.equal(purpose('비자 없이 갈 수 있는 나라는?'), null);
 });

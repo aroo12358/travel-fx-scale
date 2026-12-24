@@ -43,3 +43,10 @@ test('여행자 조사는 출처와 시기를 밝히고, 만든 사람의 경험
   for (const x of ['86만', '52.8만', '110.2만', '113.6만', '2024년 7월', '컨슈머인사이트', 'no=3557']) assert.ok(g.includes(x), x);
   assert.match(readFileSync(new URL('../dist/about/index.html', import.meta.url), 'utf8'), /만든 사람의 경험이 아니라 여행자 조사/);
 });
+test('첫 화면은 대신 갈 나라를 첫 HTML에 담고, AI끼리 견주는 표는 없다', opt, () => {
+  const h = pages.find(([f]) => f === 'index.html')[1];
+  assert.match(h, /<select id="from"/); assert.match(h, /<select id="why"/); assert.match(h, /data-tag="[a-z-]+" aria-pressed="true"/); assert.match(h, /class="swap"/);
+  assert.doesNotMatch(h, /class="ais"|class="belt"/);
+  const d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), known = new Set(d.countries.map((c) => c.p));
+  assert.ok(known.has(d.first)); assert.ok(d.questions.some((q) => q.slug === d.why)); for (const q of d.questions) for (const p of Object.keys(q.by)) assert.ok(known.has(p), p);
+});

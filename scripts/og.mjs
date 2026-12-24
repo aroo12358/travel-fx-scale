@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const src = process.argv.includes('--sample') ? 'fixtures/genrank.sample.json' : 'data/genrank.json';
 const gr = JSON.parse(await readFile(new URL(`../${src}`, import.meta.url), 'utf8'));
 const found = [...new Set(gr.entities.map((e) => findCountry(e.name)).filter(Boolean))];
-const cards = [['home', 'AI가 추천한 나라에서<br>내 돈은 얼마나<br>무거울까', '여행 예산'], ['question', 'AI의 여행지 추천,<br>지금 환율로<br>재보면', 'AI 추천'], ...found.map((c) => [c.path, `${esc(c.name)} 여행,<br>지금 ${josa(c.unit, '은', '는')}<br>쌀까 비쌀까`, c.name])];
+const cards = [['home', '가려던 나라 대신<br>내 돈이 더<br>무거운 곳은?', '대신 갈 나라'], ['question', 'AI의 여행지 추천,<br>지금 환율로<br>재보면', 'AI 추천'], ...found.map((c) => [c.path, `${esc(c.name)} 여행,<br>지금 ${josa(c.unit, '은', '는')}<br>쌀까 비쌀까`, c.name])];
 await mkdir(new URL('../og/', import.meta.url), { recursive: true });
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });

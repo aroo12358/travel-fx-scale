@@ -1,6 +1,6 @@
 // 그림은 모두 코드로 그린 SVG입니다. 브라우저도 같은 함수로 다시 그립니다.
-import { bagTone } from './shared.mjs';
-export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { bagTone, esc } from './shared.mjs';
+export { esc };
 
 export function heroBag(name, scale, kind = 'heavy') {
   const size = name.length > 6 ? 13 : name.length > 4 ? 16 : 19;

@@ -1,50 +1,47 @@
-import { weigh, bagTone, clampBudget, bagScale, estimateNote, whole, one, josa } from './shared.mjs';
+import { weigh, bagTone, clampBudget, bagScale, one, gain, resultHtml, display, swapHtml, swaps } from './shared.mjs';
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
 const by = new Map((D.countries || []).map((c) => [c.p, c]));
 const params = new URLSearchParams(location.search);
 const input = $('#krw');
 let budget = clampBudget(params.get('krw')) || 100;
-let current = by.get(params.get('to')) || by.get(D.first);
+const get = (p) => by.get(p), qs = new Map((D.questions || []).map((q) => [q.slug, q]));
+let from = by.get(params.get('to')) || by.get(D.first); // 가려던 나라
+let why = qs.get(params.get('for')) || qs.get(D.why); // 여행 이유
+const canWear = (p) => why && swaps(from.p, why, get, D.distortion).list.some((x) => x.p === p);
+let current = canWear(params.get('tag')) ? by.get(params.get('tag')) : from; // 지금 가방에 달린 꼬리표
+const start = !location.search;
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 
-function result(c, r) {
-  const say = el('p', '', 'say'), out = [say];
-  if (r.status === 'nofx') { say.textContent = `${c.name} 돈은 믿고 쓸 만큼 최근 환율을 찾지 못해 저울에 올리지 않았어요.`; return out; }
-  say.append(`${whole(budget)}만 원이면 `, el('b', r.money), '.');
-  if (r.status === 'ok') say.append(' 평소보다 ', el('b', r.pct, r.heavy ? 'up' : 'down'), document.createElement('br'), r.days);
-  else say.append(document.createElement('br'), `${josa(c.name, '은', '는')} 10년 사이 현지 물가가 많이 올라서, 환율만 보면 내 돈이 실제보다 무거워 보여요.`);
-  if (r.local) { const p = el('p', '현지 물가까지 따지면 한국에서 ', 'local'); p.append(el('b', `${r.local}만 원`), ' 쓰는 것과 비슷해요. ', el('small', `${c.priceYear}년 가계 물가`)); out.push(p); }
-  if (r.status === 'ok' && c.est) out.push(el('p', estimateNote(c), 'local'));
-  return out;
-}
 function draw(drop) {
   if (current && $('#readout')) {
     const r = weigh(current, budget, D.distortion);
-    $('#readout').textContent = r.status === 'ok' ? `${r.worth}만 원어치` : r.status === 'nofx' ? '환율 없음' : '환율로 못 잼';
-    $('#result').replaceChildren(...result(current, r));
+    $('#readout').textContent = display(current, budget, D.distortion);
+    // 아래 문구는 모두 빌드 때와 같은 함수가 만들고, 나라 이름과 질문은 그 안에서 이스케이프합니다.
+    $('#result').innerHTML = resultHtml(current, budget, D.distortion);
+    if (why) { const s = swapHtml(from.p, current.p, why, get, budget, D.distortion); $('#lead').innerHTML = s.lead; $('#tags').innerHTML = s.tags; }
     $('#bag').setAttribute('transform', `translate(180 262) scale(${(r.status === 'ok' ? bagScale(r.power) : 0.86).toFixed(3)})`);
     for (const [k, v] of Object.entries(bagTone(r.kind))) $('svg.bag').style.setProperty(k, v);
     const tag = $('#tag'); tag.textContent = current.name; tag.setAttribute('font-size', current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19);
     $('svg.bag').setAttribute('aria-label', `${current.name} 꼬리표를 달고 저울에 올라간 여행 가방`);
     if (D.src?.[current.p]) $('#src').innerHTML = D.src[current.p]; // 빌드할 때 이스케이프해 둔 문구
-    document.querySelectorAll('.chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === current.p)));
     if (drop) { const g = $('.drop'); g.classList.remove('go'); g.getBoundingClientRect(); g.classList.add('go'); }
   }
   document.querySelectorAll('[data-worth],[data-list]').forEach((e) => {
     const c = by.get(e.dataset.worth || e.dataset.list), r = c && weigh(c, budget, D.distortion);
     if (r?.status === 'ok') e.textContent = e.dataset.worth ? `${r.worth}만` : `${r.worth}만 원어치`;
   });
-  document.querySelectorAll('[data-mean]').forEach((e) => { e.textContent = `${one(budget * Number(e.dataset.mean))}만 원어치`; });
+  document.querySelectorAll('[data-gain]').forEach((e) => { const [a, b] = e.dataset.gain.split('|').map(get); e.textContent = `${gain(a, b, budget, D.distortion).replace(/^(약 )?/, '$1+')}만`; });
   document.querySelectorAll('a[href*="index.html"]').forEach((a) => {
-    const [path, hash] = a.getAttribute('href').split('#');
-    a.setAttribute('href', path.split('?')[0] + (budget === 100 ? '' : `?krw=${budget}`) + (hash ? `#${hash}` : ''));
+    const [path, hash] = a.getAttribute('href').split('#'), [file, query] = path.split('?'), q = new URLSearchParams(query);
+    if (budget === 100) q.delete('krw'); else q.set('krw', budget);
+    a.setAttribute('href', file + (q.size ? `?${q}` : '') + (hash ? `#${hash}` : ''));
   });
 }
 function remember() {
   const q = new URLSearchParams();
   if (budget !== 100) q.set('krw', budget);
-  if (D.page === 'home' && current && current.p !== D.first) q.set('to', current.p);
+  if (why && (from.p !== D.first || why.slug !== D.why || current !== from)) { q.set('to', from.p); q.set('for', why.slug); if (current !== from) q.set('tag', current.p); }
   try { history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash); } catch { /* 파일로 열었을 때 */ }
 }
 if (input) {
@@ -56,8 +53,17 @@ if (input) {
   });
   input.addEventListener('blur', () => { input.value = budget; $('#krw-err').hidden = true; input.removeAttribute('aria-invalid'); });
 }
-document.querySelectorAll('.chips button').forEach((b) => b.addEventListener('click', () => { current = by.get(b.dataset.to); draw(true); remember(); }));
-if (budget !== 100 || current?.p !== D.first) draw();
+if (why) {
+  $('#from').value = from.p; $('#why').value = why.slug;
+  $('#from').addEventListener('change', (e) => { from = current = by.get(e.target.value); draw(true); remember(); });
+  $('#why').addEventListener('change', (e) => { why = qs.get(e.target.value); current = from; draw(true); remember(); });
+  $('#tags').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tag]'); if (!b) return;
+    current = by.get(b.dataset.tag); draw(true); remember();
+    $(`#tags [data-tag="${current.p}"]`).focus({ preventScroll: true }); // 꼬리표를 다시 그렸으니 초점을 돌려줍니다.
+  });
+}
+if (!start) draw();
 
 // 자료가 오래됐으면 숨기지 않고 알립니다.
 if (D.fxAsOf && $('#src')) {

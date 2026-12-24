@@ -1,7 +1,7 @@
 // GenRank 조각 + 환율 + 물가 → 화면이 쓰는 모델
 import { countries, findCountry } from './countries.mjs';
 import { priceRatio, realPower } from './fx.mjs';
-import { weigh } from './shared.mjs';
+import { weigh, swaps } from './shared.mjs';
 
 export function buildModel(gr, fx) {
   const skipped = [];
@@ -27,48 +27,36 @@ export function buildModel(gr, fx) {
   const byPath = new Map(list.map((c) => [c.path, c]));
   const place = (pick) => byPath.get(slugToPath.get(pick.slug) || findCountry(pick.name)?.path) || null;
 
-  const ais = gr.models.map((m) => {
-    const row = list
-      .map((c) => ({ c, cell: c.cells.find((x) => x.model === m.id) }))
-      .filter((x) => x.cell && x.cell.mentions > 0)
-      .sort((a, b) => b.cell.mentions - a.cell.mentions || a.c.rank - b.c.rank);
-    const top = row.slice(0, 5).map(({ c, cell }) => ({ country: c, mentions: cell.mentions, trials: cell.trials }));
-    return { ...m, top, only: standout(list, m.id), power: weightedPower(row) };
-  }).filter((m) => m.top.length);
-
-  const questions = gr.questions.map((q) => ({
-    ...q,
-    answers: q.answers.map((a) => {
-      const picks = [];
-      for (const p of a.picks) { const c = place(p); if (c && !picks.includes(c)) picks.push(c); }
-      return { ...a, name: gr.models.find((m) => m.id === a.model)?.name || a.model, picks, power: meanPower(picks) };
-    }),
-  }));
+  const questions = gr.questions.map((q) => {
+    const by = {};
+    const answers = q.answers.map((a) => {
+      const picks = [], ai = gr.models.findIndex((m) => m.id === a.model);
+      for (const p of a.picks) { const c = place(p); if (c && !picks.includes(c)) { picks.push(c); (by[c.path] ||= []).push(ai); } }
+      return { ...a, name: gr.models[ai]?.name || a.model, picks };
+    });
+    return { ...q, answers, by, n: answers.filter((a) => a.picks.length).length };
+  }).filter((q) => q.n);
+  const names = questions.map((q) => purpose(q.text));
+  questions.forEach((q, i) => { q.label = names[i] && names.indexOf(names[i]) === names.lastIndexOf(names[i]) ? names[i] : q.text; });
+  // 점수가 높은 질문부터 짝을 정하고, 이미 나온 나라는 다른 질문에서 되도록 다시 쓰지 않습니다.
+  const get = (p) => byPath.get(p), used = new Set();
+  for (const q of questions) q.pair = bestPair(q, get);
+  for (const q of [...questions].sort((a, b) => (b.pair?.score || 0) - (a.pair?.score || 0))) { q.pair = bestPair(q, get, used) || q.pair; if (q.pair) used.add(q.pair.from); }
   const ok = questions.flatMap((q) => q.answers.filter((a) => a.status === 'ok').map((a) => ({ ...a, question: q })));
   const talk = { answers: ok.length, price: ok.filter((a) => a.price).length, rate: ok.filter((a) => a.rate).length, quotes: ok.filter((a) => a.quote) };
-  return { ...gr, countries: list, ais, questions, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, common: ais.length > 1 ? ais[0].top.map((t) => t.country).filter((c) => ais.every((a) => a.top.some((t) => t.country === c))) : [], pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
+  const start = questions.filter((q) => q.pair).sort((a, b) => b.pair.score - a.pair.score)[0] || null;
+  return { ...gr, countries: list, byPath, questions, start, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
 }
 
-/** 다른 AI들보다 유독 자주 추천한 나라 하나. 우연히 한두 번 더 나온 것은 말하지 않습니다. */
-function standout(list, id) {
-  const rows = list.map((c) => {
-    const mine = c.cells.find((x) => x.model === id), rest = c.cells.filter((x) => x.model !== id && x.trials);
-    if (!mine?.trials || rest.length < 2) return null;
-    const others = rest.reduce((s, x) => s + x.mentions, 0) / rest.length;
-    return { country: c, mentions: mine.mentions, trials: mine.trials, others, gap: mine.mentions - others };
-  }).filter((x) => x && x.mentions >= 5 && x.gap >= 4 && x.mentions >= x.others * 1.8);
-  return rows.sort((a, b) => b.gap - a.gap)[0] || null;
-}
+/** 질문을 '여행 이유'로 줄입니다. 처음 보는 질문이면 null을 돌려주고, 화면은 질문 문장을 그대로 씁니다. */
+const PURPOSES = [[/신혼/, '신혼여행'], [/부모님|효도/, '부모님과 가는 여행'], [/첫 해외|처음 가는/, '첫 해외여행'], [/겨울.*따뜻|따뜻.*겨울/, '따뜻한 겨울 여행'], [/물가|가성비/, '물가 싼 여행'], [/역사|문화/, '역사와 문화 여행'], [/혼자/, '혼자 가는 여행'], [/비행/, '비행시간 짧은 여행'], [/아이/, '아이와 가는 여행'], [/가장 좋은/, '어디든 좋은 여행']];
+export const purpose = (text) => PURPOSES.find(([re]) => re.test(text))?.[1] || null;
 
-/** 추천한 횟수만큼 무게를 실은 평균. 저울에 올릴 수 있는 추천이 80%를 넘을 때만 냅니다. */
-export function weightedPower(row) {
-  let sum = 0, n = 0, all = 0;
-  for (const { c, cell } of row) { all += cell.mentions; const r = weigh(c, 1); if (r.status === 'ok') { sum += r.power * cell.mentions; n += cell.mentions; } }
-  return all && n / all >= 0.8 ? sum / n : null;
-}
-
-/** 저울에 올릴 수 있는 나라들의 평균 배율. 나라가 둘보다 적으면 평균을 내지 않습니다. */
-export function meanPower(cs) {
-  const p = cs.map((c) => weigh(c, 1)).filter((w) => w.status === 'ok').map((w) => w.power);
-  return p.length >= 2 ? p.reduce((a, b) => a + b, 0) / p.length : null;
+/** 이 질문에서 보여줄 짝 하나. 많은 AI가 추천했는데 바꿨을 때 차이가 큰 나라를 고르고, 물가가 더 높아지는 짝은 뒤로 미룹니다. */
+export function bestPair(q, get, skip = new Set()) {
+  return Object.entries(q.by).flatMap(([p, ais]) => {
+    const s = swaps(p, q, get), t = s.list[0];
+    if (ais.length < 2 || skip.has(p) || s.status !== 'found') return [];
+    return [{ from: p, to: t.p, score: ais.length * (t.power - weigh(get(p), 1).power) * (t.price.kind === 'dear' ? 0.1 : 1) }];
+  }).sort((a, b) => b.score - a.score)[0] || null;
 }
