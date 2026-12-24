@@ -8,24 +8,28 @@ export function buildModel(gr, fx) {
   const seen = new Set();
   const list = [];
   const slugToPath = new Map();
-  for (const e of gr.entities) {
-    const c = findCountry(e.name);
-    if (!c) { skipped.push(e.name); continue; }
-    slugToPath.set(e.slug, c.path);
-    if (seen.has(c.path)) continue; // 같은 나라가 두 이름으로 잡히면 순위가 높은 쪽만 씁니다.
-    seen.add(c.path);
+  const make = (c, e) => {
     const f = fx.currencies[c.currency] || null;
     const price = f ? priceRatio(fx.ppp, c.iso3, f.now) : null;
-    list.push({
+    return {
       ...c,
       slug: e.slug, rank: e.rank, previousRank: e.previousRank, cells: e.cells,
       fx: f && { now: f.now, avg: f.avg, better: f.better, days: f.days },
       est: f?.est || null, asOf: f?.asOf || null, source: f?.source || null, yearAgo: f?.yearAgo || null, weekly: f?.weekly || null,
       price: price?.ratio || null, real: f ? realPower(fx.ppp, c.iso3, f) : null, priceYear: price?.year || null,
-    });
+    };
+  };
+  for (const e of gr.entities) {
+    const c = findCountry(e.name);
+    if (!c) { skipped.push(e.name); continue; }
+    slugToPath.set(e.slug, c.path);
+    if (seen.has(c.path)) continue; // 같은 나라가 두 이름으로 잡히면 순위가 높은 쪽만 씁니다.
+    seen.add(c.path); list.push(make(c, e));
   }
-  const byPath = new Map(list.map((c) => [c.path, c]));
-  const place = (pick) => byPath.get(slugToPath.get(pick.slug) || findCountry(pick.name)?.path) || null;
+  // 이번 주 순위에 없는 나라도 저울에 올릴 수 있게 둡니다. 주가 바뀌어 순위에서 빠져도 그 나라의 주소가 사라지지 않습니다.
+  const rest = countries.filter((c) => !seen.has(c.path)).map((c) => make(c, { slug: null, rank: null, previousRank: null, cells: [] }));
+  const ranked = new Map(list.map((c) => [c.path, c])), byPath = new Map([...list, ...rest].map((c) => [c.path, c]));
+  const place = (pick) => ranked.get(slugToPath.get(pick.slug) || findCountry(pick.name)?.path) || null;
 
   const questions = gr.questions.map((q) => {
     const by = {};
@@ -47,7 +51,7 @@ export function buildModel(gr, fx) {
   const talk = { answers: ok.length, price: ok.filter((a) => a.price).length, rate: ok.filter((a) => a.rate).length, quotes: ok.filter((a) => a.quote) };
   const spread = answerSpread(questions);
   const start = questions.filter((q) => q.pair).sort((a, b) => b.pair.score - a.pair.score)[0] || null;
-  return { ...gr, countries: list, byPath, questions, start, spread, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
+  return { ...gr, countries: list, rest, byPath, questions, start, spread, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
 }
 
 /** 질문을 '여행 이유'로 줄입니다. 처음 보는 질문이면 null을 돌려주고, 화면은 질문 문장을 그대로 씁니다. */

@@ -26,9 +26,9 @@ const display = (c) => show(c, B, config.distortion);
 
 /** 검색 엔진에 페이지의 자리를 알려 주는 표시. 화면에 있는 내용만 적습니다. */
 const crumbs = (name) => (url) => ({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: config.name, item: `${config.siteUrl}/` }, { '@type': 'ListItem', position: 2, name, item: url }] });
-function layout(m, { path, title, desc, og, body, data, h = '', quiz = false, ld = null, off = '나라와 예산을 바꿀 수 없어요. 지금 보이는 숫자와 아래 목록은 그대로 보셔도 돼요.', broken }) {
+function layout(m, { path, title, desc, og, body, data, abs = false, hide = false, h = '', quiz = false, ld = null, off = '나라와 예산을 바꿀 수 없어요. 지금 보이는 숫자와 아래 목록은 그대로 보셔도 돼요.', broken }) {
   const depth = path ? path.split('/').filter(Boolean).length : 0;
-  const root = '../'.repeat(depth) || './';
+  const root = abs && config.siteUrl ? `${config.siteUrl}/` : '../'.repeat(depth) || './'; // 404는 어느 깊이의 주소에서도 열리므로 온전한 주소를 씁니다.
   const canon = config.siteUrl ? `${config.siteUrl}/${path}` : '';
   const T = title === config.name ? title : `${title} | ${config.name}`;
   return `<!doctype html>
@@ -38,7 +38,7 @@ function layout(m, { path, title, desc, og, body, data, h = '', quiz = false, ld
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(T)}</title>
 <meta name="description" content="${esc(desc)}">
-${m.sample ? '<meta name="robots" content="noindex">' : ''}
+${m.sample || hide ? '<meta name="robots" content="noindex">' : ''}
 ${canon ? `<link rel="canonical" href="${esc(encodeURI(canon))}">\n<meta property="og:url" content="${esc(encodeURI(canon))}">\n<meta property="og:image" content="${esc(config.siteUrl)}/og/${og}.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -97,7 +97,7 @@ function scale(m, c, h1) {
 function desk(m, c, q) {
   const s = swapHtml(c.path, c.path, { ...q, url: genrankUrl.question(q.slug) }, (p) => m.byPath.get(p), B, config.distortion);
   const opt = (x) => `<option value="${x.path}"${x === c ? ' selected' : ''}>${esc(x.name)}</option>`;
-  const often = [...new Set([...m.countries.slice(0, 15), c])], rest = m.countries.filter((x) => !often.includes(x)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const often = [...new Set([...m.countries.slice(0, 15), c])], rest = [...m.countries, ...m.rest].filter((x) => !often.includes(x)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   return `<section class="sky"><div class="wrap two"><div class="lead"><h1>가려던 나라 대신<br>내 돈이 더 무거운 곳은?</h1><p class="sub">AI가 추천한 나라를 지금 환율로 달아봐요.</p>
 <form class="desk" onsubmit="return false"><p><label for="from">가려던 나라</label><select id="from" name="from"><optgroup label="AI가 자주 추천한 나라">${often.map(opt).join('')}</optgroup><optgroup label="그 밖의 나라">${rest.map(opt).join('')}</optgroup></select></p><p><label for="why">여행 이유</label><select id="why" name="why">${m.questions.map((x) => `<option value="${esc(x.key)}"${x === q ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></p></form></div>${bagOf(c)}</div></section>
 <section class="counter"><div class="wrap two home"><div class="readout"><form class="mine" onsubmit="return false">${krwInput().replace('id=', 'aria-label="여행 예산, 만 원" id=')}<span>만 원은</span><output id="readout" for="krw from why"${display(c).length > 9 ? ' class="long"' : ''}>${display(c)}</output></form>${krwError}</div>
@@ -107,7 +107,7 @@ ${nextSteps(c, q.label)}
 <div class="result more"><div id="because">${s.why}</div><div id="result">${resultHtml(c, B)}</div>
 <p class="src" id="src">${srcLine(m, c)}</p>${statusLine(m)}</div></div></section>`;
 }
-export const srcLine = (m, c) => `AI 추천 ${c.rank}위, ${change(c)}. ${day(m.week)} 주 측정, 출처: GenRank.com. ${ext(genrankUrl.entity(c.slug), `GenRank에서 ${esc(c.name)} 보기`)}`;
+export const srcLine = (m, c) => (c.rank ? `AI 추천 ${c.rank}위, ${change(c)}. ${day(m.week)} 주 측정, 출처: GenRank.com. ${ext(genrankUrl.entity(c.slug), `GenRank에서 ${esc(c.name)} 보기`)}` : `이번 주 AI 추천 순위에는 없는 나라예요. ${day(m.week)} 주 측정, 출처: GenRank.com. ${ext(genrankUrl.category(m.category.key), 'GenRank에서 순위 보기')}`);
 
 const plus = (g) => g.replace(/^(약 )?/, '$1+');
 const toolLink = (root, from, q) => `${root}index.html?to=${from}&amp;for=${encodeURIComponent(q.key)}`;
@@ -125,6 +125,8 @@ function pairs(m) {
 }
 
 const byWeight = (cs) => [...cs].sort((a, b) => { const x = w(a), y = w(b); return (y.status === 'ok') - (x.status === 'ok') || (x.status === 'ok' ? y.power - x.power : a.rank - b.rank); });
+/** 순위에 없지만 무게는 잴 수 있는 나라. 무거운 나라부터 */
+const unasked = (m) => byWeight(m.rest.filter((c) => w(c).status === 'ok'));
 /** 유로를 쓰는 나라는 환율이 모두 같아 한 줄로 묶고, 못 잰 나라는 목록 아래에 이름만 적습니다. */
 function countryList(m) {
   const link = (c) => `<a href="./country/${c.path}/index.html">${esc(c.name)}</a>`;
@@ -133,7 +135,7 @@ function countryList(m) {
     ? `<li class="euro"><div><b>유로를 쓰는 나라 ${euro.length}곳</b><p>${[...euro].sort((a, b) => a.rank - b.rank).map(link).join(', ')}</p></div><span data-list="${c.path}">${worthText(c)}</span></li>`
     : `<li><div><a href="./country/${c.path}/index.html"><b>${esc(c.name)}</b></a><small>${ext(genrankUrl.entity(c.slug), `AI 추천 ${c.rank}위`)}</small></div><span data-list="${c.path}">${worthText(c)}</span></li>`));
   const more = rows.slice(12);
-  return `<ul class="clist">${rows.slice(0, 12).join('')}</ul>${more.length ? `<details class="rest"><summary>나머지 나라 모두 펼치기</summary><ul class="clist">${more.join('')}</ul></details>` : ''}${off.length ? `<p class="off">아직 못 잰 나라: ${off.map(link).join(', ')}</p>` : ''}`;
+  return `<ul class="clist">${rows.slice(0, 12).join('')}</ul>${more.length ? `<details class="rest"><summary>나머지 나라 모두 펼치기</summary><ul class="clist">${more.join('')}</ul></details>` : ''}${off.length ? `<p class="off">아직 못 잰 나라: ${off.map(link).join(', ')}</p>` : ''}${unasked(m).length ? `<p class="off">이번 주 AI 추천 순위에 없는 나라: ${unasked(m).map(link).join(', ')}</p>` : ''}`;
 }
 /** 여행자 조사(만든 사람의 경험이 아님). 숫자는 보도자료 원문에서 옮겼습니다. 맞힌 일본도 함께 보여줍니다. */
 const SURVEY = { url: 'https://www.consumerinsight.co.kr/leisure-travel/r_Newsview?no=3557&PageNo=1', rows: [['제주도', 86, 52.8], ['일본', 110.2, 113.6]] };
@@ -178,11 +180,10 @@ function teaser(m) {
 export function today(m) {
   const get = (p) => m.byPath.get(p), t = firstTask(m), all = answerPairs(m.questions, get, config.distortion), wide = all.filter((x) => x.gap >= MIN_GAP).length, q = t && m.questions.find((x) => x.slug === t.slug);
   const pan = (c, s) => `<button type="button" class="pan ${s}" data-side="${s}" >${pairBag(c.name)}<span class="plate" aria-hidden="true">?</span></button>`;
-  const used = t ? [...new Set(m.questions.flatMap((x) => Object.keys(x.by)))].map(get) : [];
   return layout(m, {
     path: 'today/', og: m.og?.has('today.png') ? 'today' : 'home', title: '오늘의 가방 맞히기: 내 돈이 더 무거운 나라는?', quiz: true, off: '문제를 풀 수 없어요. 나라마다 잰 무게는 첫 화면 아래 목록에 모두 적혀 있어요.', broken: '화면 기능을 불러오지 못했어요. 다시 불러오면 문제를 풀 수 있어요.', ld: crumbs('오늘의 가방 맞히기'),
     desc: `AI가 한 답에 나란히 추천한 두 나라, 100만 원은 어디서 더 무거울까요? 지금 환율로 재는 문제가 날마다 다섯 개씩 새로 나와요.`,
-    data: { page: 'today', week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: used.map(clientCountry), ...quizData(m) },
+    data: { page: 'today', week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: [...m.countries, ...m.rest].map(clientCountry), ...quizData(m) }, // 풀던 문제의 나라가 새 주에 빠져도 이어서 풀 수 있게 모두 싣습니다
     body: t ? `<section class="sky game"><div class="wrap"><h1 id="ask">어느 가방이 더 무거울까?</h1><p class="sub" id="whose">${askOf(q.text, m.models[t.ai].name)}</p>
 <div id="play"><div class="board" id="board"><i class="post"></i><i class="beam"></i>${pan(get(t.left), 'left')}${pan(get(t.right), 'right')}</div></div><div id="over" hidden><ul class="recap" id="recap"></ul></div></div></section>
 <section class="counter"><div class="wrap play"><div class="row"><ol class="marks" id="marks" aria-label="오늘 푼 문제">${'<li></li>'.repeat(5)}</ol><p id="round">${day(m.today).slice(6)} 문제</p></div><div id="told" role="status"><p class="say">같은 100만 원도 환율이 평소보다 유리하면 무거워져요. <b>내 돈이 더 무거울 것 같은 가방</b>을 눌러보세요.</p></div><div class="acts" id="after"></div><p id="done" role="status"></p><p class="src" id="proof">${day(m.week)} 주 측정, 출처: GenRank.com</p></div></section>
@@ -199,7 +200,7 @@ export function home(m) {
     path: '', title: config.name, og: 'home', quiz: true,
     ld: (url) => ({ '@type': 'WebApplication', name: config.name, url, inLanguage: 'ko', applicationCategory: 'TravelApplication', operatingSystem: 'Web', isAccessibleForFree: true, description: '가려던 나라 대신, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아주는 저울' }),
     desc: `가려던 나라와 여행 이유를 고르면, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아요.${best ? ` ${esc(first.name)} 대신 ${esc(josa(best.name, '이면', '면'))} 100만 원에 ${gain(first, best, B, config.distortion)}만 원어치 더.` : ''}`,
-    data: { page: 'home', first: first.path, why: q.key, week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: m.countries.map(clientCountry), ...quizData(m), src: Object.fromEntries(m.countries.map((c) => [c.path, srcLine(m, c)])) },
+    data: { page: 'home', first: first.path, why: q.key, week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: [...m.countries, ...m.rest].map(clientCountry), ...quizData(m), src: Object.fromEntries([...m.countries, ...m.rest].map((c) => [c.path, srcLine(m, c)])) },
     body: `${desk(m, first, q)}
 ${weekSection(m)}
 ${teaser(m)}
@@ -252,19 +253,20 @@ export function country(m, c) {
   const get = (p) => m.byPath.get(p);
   const asked = m.questions.filter((q) => q.by[c.path]).map((q) => ({ q, s: swaps(c.path, q, get, config.distortion) }));
   const others = [...new Set(asked.flatMap((x) => x.s.list.map((y) => y.c)))], swap = asked.find((x) => x.s.list.length)?.s.list[0];
-  const near = [m.countries[i - 1], m.countries[i + 1]].filter(Boolean);
+  const near = (c.rank ? [m.countries[i - 1], m.countries[i + 1]] : m.countries.slice(0, 2)).filter(Boolean), ranked = c.rank ? `AI 추천 ${c.rank}위, ${change(c)}.` : '이번 주 AI 추천 순위에는 없는 나라예요.';
   const cells = c.cells.filter((x) => x.trials).map((x) => ({ ...x, name: m.models.find((k) => k.id === x.model)?.name || x.model })).sort((a, b) => b.mentions - a.mentions);
-  const now = r.status === 'ok' ? `지금 100만 원은 ${r.money}, 평소 환율로 치면 ${r.worth}만 원어치예요(${r.pct}).` : `AI 추천 ${c.rank}위 나라의 환율과 물가를 정리했어요.`;
+  const now = r.status === 'ok' ? `${c.name}에서 지금 100만 원은 ${r.money}, 평소 환율로 치면 ${r.worth}만 원어치예요(${r.pct}).` : `${c.name}의 환율과 물가를 정리했어요.`;
   return layout(m, {
     path: `country/${c.path}/`, og: m.og?.has(`${c.path}.png`) ? c.path : 'home', title: `${c.name} 여행 환율과 대신 갈 나라`, ld: crumbs(`${c.name} 여행 환율`),
-    desc: `${now} AI 추천 ${c.rank}위, ${change(c)}.${swap ? ` 대신 갈 만한 나라로는 ${swap.c.name}.` : ''} ${day(m.fxAsOf)} 환율 기준.`.replace(/나라로는 (.+?)\./, (_, n) => `나라는 ${n}.`),
+    hide: !c.rank && !c.fx, // 순위도 환율도 없는 나라는 알려줄 것이 적어 검색에는 내놓지 않습니다.
+    desc: `${now} ${ranked}${swap ? ` 대신 갈 만한 나라로는 ${swap.c.name}.` : ''} ${day(m.fxAsOf)} 환율 기준.`.replace(/나라로는 (.+?)\./, (_, n) => `나라는 ${n}.`),
     data: { page: 'country', first: c.path, week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: [c, ...others].map(clientCountry) },
     body: `${scale(m, c, verdict(c))}
 ${c.weekly && r.status === 'ok' ? `<section class="dark"><div class="wrap"><h2>10년을 저울에 올려보면</h2><p class="intro">선이 위에 있을수록 원화로 더 많이 바꿀 수 있던 때예요. 1년 전 같은 날에는 100만 원이 ${one((100 * c.fx.avg) / c.yearAgo)}만 원어치였어요.${c.real ? ` 그동안 한국과 ${esc(c.name)}의 물가가 다르게 오른 것까지 빼고 재면 지금 무게는 <b>${r.real}만 원어치</b>예요.` : ''}</p>${chart(c)}<p class="src">환율 출처: ${SOURCES[c.source]}, ${day(c.asOf)}까지. 주마다 마지막 고시일 값.</p></div></section>` : ''}
 ${asked.length ? `<section class="qs"><div class="wrap"><h2>${esc(c.name)} 대신<br>내 돈이 더 무거운 나라</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서, AI 두 곳 이상이 추천한 나라만 찾았어요. 여행 이유를 누르면 저울에서 바꿔 달아볼 수 있어요. 물가도 낮거나 비슷한 나라를 먼저 적었어요.</p><ul class="qlist alts">${asked.map((x) => `<li><a href="${toolLink(root, c.path, x.q)}">${esc(x.q.label)}</a><p>${x.s.list.length ? x.s.list.map((y) => `<span><b>${esc(y.c.name)}</b> ${r.status === 'ok' ? `<i data-gain="${c.path}|${y.p}">${plus(gain(c, y.c, B, config.distortion))}만</i>` : `<i data-worth="${y.p}">${w(y.c).worth}만</i>`} <small>${y.price.short}</small></span>`).join('') : `<span>${esc(josa(c.name, '이', '가'))} 이미 가장 무거워요</span>`}</p></li>`).join('')}</ul></div></section>` : `<section class="qs"><div class="wrap"><h2>${esc(c.name)} 대신 갈 나라</h2><p class="intro">이번 주 질문의 답에는 ${esc(josa(c.name, '이', '가'))} 나오지 않았어요. 여행 이유를 고르면 대신 갈 만한 나라를 찾아드려요.</p><ul class="qlist"><li><a href="${root}index.html?to=${c.path}">여행 이유 고르러 가기</a></li></ul></div></section>`}
-<section class="who"><div class="wrap"><h2>${esc(josa(c.name, '을', '를'))} 추천한 AI</h2>${cells.length ? `<p class="intro">최근 4주 동안 같은 질문 ${m.questions.length}개를 반복해 물었을 때 답에 나온 횟수예요.</p><ul class="cells">${cells.map((x) => `<li><span>${esc(x.name)}</span><b>${x.trials}번 중 ${x.mentions}번</b></li>`).join('')}</ul>` : '<p class="intro">AI별 횟수는 상위 50개 나라까지만 나와요.</p>'}
+${c.rank ? `<section class="who"><div class="wrap"><h2>${esc(josa(c.name, '을', '를'))} 추천한 AI</h2>${cells.length ? `<p class="intro">최근 4주 동안 같은 질문 ${m.questions.length}개를 반복해 물었을 때 답에 나온 횟수예요.</p><ul class="cells">${cells.map((x) => `<li><span>${esc(x.name)}</span><b>${x.trials}번 중 ${x.mentions}번</b></li>`).join('')}</ul>` : '<p class="intro">AI별 횟수는 상위 50개 나라까지만 나와요.</p>'}
 <p class="src">${day(m.week)} 주까지 측정, 출처: GenRank.com. ${ext(genrankUrl.entity(c.slug), `GenRank에서 ${esc(c.name)} 보기`)}</p></div></section>
-<section class="near"><div class="wrap">${near.map((n) => `<a href="${root}country/${n.path}/index.html">AI 추천 ${n.rank}위 <b>${esc(n.name)}</b></a>`).join('')}<a href="${root}index.html#countries">모든 나라 보기</a></div></section>`,
+` : ''}<section class="near"><div class="wrap">${near.map((n) => `<a href="${root}country/${n.path}/index.html">AI 추천 ${n.rank}위 <b>${esc(n.name)}</b></a>`).join('')}<a href="${root}index.html#countries">모든 나라 보기</a></div></section>`,
   });
 }
 
@@ -289,7 +291,7 @@ function mostPicked(m, q) {
   return `${m.byPath.get(p).name}(${ais.length}곳)`;
 }
 function bisLine(m) {
-  const d = m.countries.filter((c) => c.source === 'BIS' && !c.est).map((c) => c.name), e = m.countries.filter((c) => c.est).map((c) => c.name), n = m.countries.filter((c) => !c.fx).map((c) => c.name);
+  const all = [...m.countries, ...m.rest], d = all.filter((c) => c.source === 'BIS' && !c.est).map((c) => c.name), e = all.filter((c) => c.est).map((c) => c.name), n = all.filter((c) => !c.fx).map((c) => c.name);
   return [d.length && `${d.join(', ')}에 매일 환율을 썼어요.`, e.length && `${e.join(', ')}에는 월별 환율만 있어, 마지막으로 공개된 달러 환율에 오늘 원/달러 환율을 합쳐 어림했어요. 지난 10년 동안 같은 기간에 4% 넘게 움직인 적이 있는 통화는 어림하지 않아요.`, n.length && `${n.join(', ')}의 환율은 충분히 최근 값이 없어 비워뒀어요.`].filter(Boolean).join(' ');
 }
 export function about(m) {
@@ -313,4 +315,8 @@ export function about(m) {
 export const movedTo = (q) => `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(q.text)}</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=../${q.key}/">${config.siteUrl ? `<link rel="canonical" href="${config.siteUrl}/question/${q.key}/">` : ''}</head><body><p>주소가 바뀌었어요. <a href="../${q.key}/index.html">${esc(q.text)}</a></p></body></html>
 `;
-export const notFound = (m) => layout(m, { path: '', og: 'home', title: '페이지를 찾지 못했어요', desc: '주소를 다시 확인해 주세요.', data: { page: '404', countries: [] }, body: `<section class="sky plain"><div class="wrap"><h1>이 가방은<br>다른 비행기에 실렸나 봐요</h1><p class="sub">주소를 다시 확인하거나 <a href="${config.siteUrl || '.'}/">첫 화면</a>에서 나라를 골라주세요.</p></div></section>` });
+export const notFound = (m) => layout(m, {
+  path: '', og: 'home', abs: true, hide: true, title: '페이지를 찾지 못했어요', desc: '주소를 다시 확인해 주세요.', data: { page: '404', countries: [] },
+  body: `<section class="sky plain"><div class="wrap"><h1>이 가방은<br>다른 비행기에 실렸나 봐요</h1><p class="sub">주소가 틀렸거나, 이번 주 측정에서 빠진 질문이에요.</p></div></section>
+<section class="qs"><div class="wrap"><h2>여기서 다시 찾아보세요</h2><ul class="qlist">${[['index.html', '가려던 나라 대신 갈 곳 찾기'], ['today/index.html', '오늘의 가방 맞히기'], ['index.html#countries', '나라별 무게 모두 보기'], ...m.questions.map((q) => [`question/${q.key}/index.html`, q.text])].map(([u, t]) => `<li><a href="${config.siteUrl ? `${config.siteUrl}/` : './'}${u}">${esc(t)}</a></li>`).join('')}</ul></div></section>`,
+});

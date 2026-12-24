@@ -17,7 +17,7 @@ m.status = sample ? {} : await json('data/status.json').catch(() => ({}));
 if (m.countries.length < 3) throw new Error('저울에 올릴 나라가 너무 적습니다. 이름 표를 확인하세요.');
 
 const pages = { 'index.html': home(m), 'about/index.html': about(m), 'today/index.html': today(m), '404.html': notFound(m) };
-for (const c of m.countries) pages[`country/${c.path}/index.html`] = country(m, c);
+for (const c of [...m.countries, ...m.rest]) pages[`country/${c.path}/index.html`] = country(m, c);
 for (const q of m.questions) pages[`question/${q.key}/index.html`] = question(m, q);
 const old = Object.fromEntries(m.questions.filter((q) => q.key !== q.slug).map((q) => [`question/${q.slug}/index.html`, movedTo(q)]));
 
@@ -31,8 +31,8 @@ await cp(at('src/fonts/'), at('dist/assets/fonts/'), { recursive: true });
 await writeFile(at('dist/manifest.webmanifest'), JSON.stringify({ name: config.name, short_name: '환율 저울', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: '#57B6E0', theme_color: '#57B6E0', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }));
 await writeFile(at('dist/sw.js'), (await readFile(at('src/sw.js'), 'utf8')).replace('__VERSION__', `${m.week}-${m.fxAsOf}`));
 if (await access(at('og/')).then(() => true, () => false)) await cp(at('og/'), at('dist/og/'), { recursive: true });
-await writeFile(at('dist/assets/history.json'), JSON.stringify({ week: m.week, fxAsOf: m.fxAsOf, ...monthly(m.countries) }));
+await writeFile(at('dist/assets/history.json'), JSON.stringify({ week: m.week, fxAsOf: m.fxAsOf, ...monthly([...m.countries, ...m.rest]) }));
 await writeFile(at('dist/.nojekyll'), '');
 await writeFile(at('dist/robots.txt'), sample ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n${config.siteUrl ? `Sitemap: ${config.siteUrl}/sitemap.xml\n` : ''}`);
-if (config.siteUrl && !sample) await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(pages).filter((p) => p !== '404.html').map((p) => `<url><loc>${encodeURI(`${config.siteUrl}/${p.replace(/index\.html$/, '')}`)}</loc><lastmod>${m.fxAsOf}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+if (config.siteUrl && !sample) await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(pages).filter((p) => !pages[p].includes('content="noindex"')).map((p) => `<url><loc>${encodeURI(`${config.siteUrl}/${p.replace(/index\.html$/, '')}`)}</loc><lastmod>${m.fxAsOf}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 console.log(`${sample ? '[견본] ' : ''}페이지 ${Object.keys(pages).length}개. 나라 ${m.countries.length}곳 중 환율 없음 ${m.countries.filter((c) => !c.fx).map((c) => c.name).join(' ') || '없음'}. 나라 표에 없는 이름: ${m.skipped.join(', ') || '없음'}`);

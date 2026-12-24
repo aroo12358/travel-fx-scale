@@ -27,13 +27,19 @@ jobs:
         continue-on-error: true
       - name: 만들고 확인하기
         env: { SITE_URL: '${{ steps.pages.outputs.base_url }}', REPO_URL: '${{ github.server_url }}/${{ github.repository }}' }
-        run: npm run build && npm test
+        # 새 주 자료가 확인을 통과하지 못하면 지난 주 자료로 되돌려, 환율 갱신까지 멈추지 않게 합니다.
+        run: |
+          (npm run build && npm test) || {
+            git diff --quiet -- data/genrank.json && exit 1
+            echo "::warning::새 주 자료로 만든 페이지가 확인을 통과하지 못해 지난 주 자료로 되돌립니다"
+            git checkout -- data/genrank.json && npm run build && npm test
+          }
       - name: 새 주 자료 저장
         run: |
           git checkout -- data/fx.json
           if [ -n "$(git status --porcelain data)" ]; then
             git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add data; git commit -m '새 주 자료'; git push
+            git add data; git commit -m '새 주 자료'; git push || echo "::warning::새 주 자료를 저장하지 못했습니다. 내일 다시 받습니다"
           fi
       - uses: actions/upload-pages-artifact@v5
         if: steps.pages.outcome == 'success'

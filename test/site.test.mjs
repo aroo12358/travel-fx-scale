@@ -76,9 +76,18 @@ test('예전 질문 주소는 읽기 쉬운 새 주소로 이어진다', opt, ()
   for (const q of d.questions) for (const k of [q.key, q.slug]) assert.ok(every.some(([p]) => p === `question/${k}/index.html`), k);
 });
 test('글꼴은 사이트 안에 담고, 다른 곳에서 아무것도 불러오지 않는다', opt, () => {
+  const own = (u) => (process.env.SITE_URL && u.startsWith(`${process.env.SITE_URL}/`) ? u.slice(process.env.SITE_URL.length + 1) : null);
   for (const [f, h] of pages) {
-    const base = join(dist, dirname(f)); for (const [, u] of h.matchAll(/url\((?!["']?data:)([^)]+)\)/g)) assert.ok(existsSync(join(base, u)), `${f} ${u}`);
-    assert.doesNotMatch(h, /<(?:script|img|iframe)[^>]+src="https?:|<link[^>]+rel="(?:stylesheet|preconnect|preload)"[^>]+href="https?:/, f);
+    const base = join(dist, dirname(f)); for (const [, u] of h.matchAll(/url\((?!["']?data:)([^)]+)\)/g)) assert.ok(existsSync(own(u) ? join(dist, own(u)) : join(base, u)), `${f} ${u}`);
+    assert.doesNotMatch(process.env.SITE_URL ? h.replaceAll(`${process.env.SITE_URL}/`, './') : h, /<(?:script|img|iframe)[^>]+src="https?:|<link[^>]+rel="(?:stylesheet|preconnect|preload)"[^>]+href="https?:/, f);
   }
   assert.match(readFileSync(join(dist, 'assets/fonts/OFL.txt'), 'utf8'), /SIL Open Font License/i);
+});
+test('순위에서 빠진 나라도 주소가 남고, 고를 수 있고, 순위에 없다고 말한다', opt, () => {
+  const h = pages.find(([f]) => f === 'index.html')[1], d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), rest = d.countries.filter((c) => c.rank === null); assert.ok(rest.length);
+  for (const c of d.countries) assert.ok(pages.some(([f]) => f === `country/${c.p}/index.html`), c.p);
+  for (const c of rest) { const [, p] = pages.find(([f]) => f === `country/${c.p}/index.html`); assert.match(p, /AI 추천 순위에는 없는 나라/, c.p); assert.doesNotMatch(p, /추천한 AI<\/h2>|추천 null/, c.p); assert.match(h, new RegExp(`<option value="${c.p}"`)); assert.equal(p.includes('content="noindex"'), !c.fx || h.includes('content="noindex"'), c.p); }
+});
+test('404는 깊은 주소에서도 온전한 주소로 이어진다', { skip: opt.skip || !process.env.SITE_URL }, () => {
+  const h = pages.find(([f]) => f === '404.html')[1]; assert.match(h, /noindex/); for (const [, u] of h.replace(/href="#main"/, '').matchAll(/(?:href|src)="([^"]+)"/g)) assert.match(u, /^https:/, u);
 });

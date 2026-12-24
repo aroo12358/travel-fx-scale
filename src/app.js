@@ -71,6 +71,8 @@ if (why) {
   });
 }
 
+/** 받은 주소의 꼬리표가 이번 주에는 조건에 맞지 않으면, 말없이 빼지 않고 알립니다. 다른 꼬리표를 누르면 사라집니다. */
+function lost() { const t = by.get(must); if (why && t && t !== from && current === from) $('#lead').append(el('p', `주소에 적힌 ${t.name} 꼬리표는 이번 주 답이나 지금 환율로는 조건에 맞지 않아 뺐어요.`, 'local')); }
 // 결과를 본 다음에 할 일
 const done = (t) => { $('#done').textContent = ''; setTimeout(() => { $('#done').textContent = t; }, 60); };
 function next() {
@@ -87,13 +89,13 @@ const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; }
 const store = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } };
 function showKept() {
   $('.kept')?.remove();
-  const list = kept().filter((k) => by.get(k.c) && by.get(k.f) && qs.get(k.q));
+  const list = kept().filter((k) => by.get(k.c) && by.get(k.f));
   if (!list.length) return;
   const box = el('section', '', 'kept'), wrap = el('div', '', 'wrap'), ul = el('ul');
   wrap.append(el('h2', '맡겨둔 가방'), ul); box.append(wrap);
   for (const k of list) {
     const c = by.get(k.c), r = weigh(c, k.b, D.distortion), li = el('li'), a = el('a', c.name), was = Math.round(k.b * k.w * 10) / 10, now = r.status === 'ok' ? Math.round(k.b * r.power * 10) / 10 : null, diff = now === null ? null : Math.round((now - was) * 10) / 10;
-    a.href = `?${new URLSearchParams({ ...(k.b === 100 ? {} : { krw: k.b }), to: k.f, for: k.q, ...(k.c === k.f ? {} : { tag: k.c }) })}`;
+    a.href = `?${new URLSearchParams({ ...(k.b === 100 ? {} : { krw: k.b }), ...(qs.get(k.q) ? { to: k.f, for: k.q, ...(k.c === k.f ? {} : { tag: k.c }) } : { to: k.c }) })}`; // 이번 주에 빠진 질문이면 그 나라만 답니다.
     const [, m, d] = k.d.split('-').map(Number), p = el('p', `${whole(k.b)}만 원이 ${m}월 ${d}일에는 ${one(was)}만 원어치, `);
     p.append(el('b', now === null ? '지금은 환율로 못 재요.' : diff === 0 ? '지금도 그대로예요.' : `지금은 ${one(now)}만 원어치(${diff > 0 ? '+' : '−'}${one(Math.abs(diff))}만)예요.`));
     const x = el('button', '찾아가기'); x.type = 'button'; x.setAttribute('aria-label', `${c.name} 가방 찾아가기(목록에서 지우기)`);
@@ -247,6 +249,6 @@ if (lift) {
   lift.addEventListener('click', (e) => { if (e.detail === 0 && !on) { up(); setTimeout(down, 900); } }); // 화면 읽기 프로그램의 누르기
 }
 
-if (!start) draw();
+if (!start) { draw(); lost(); }
 // 한 번 연 저울은 인터넷이 끊겨도 열리게 해 둡니다.
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register(new URL(`${document.body.dataset.root}sw.js`, location.href)).catch(() => {}));
