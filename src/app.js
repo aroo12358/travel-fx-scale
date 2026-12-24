@@ -1,4 +1,5 @@
-import { weigh, bagTone, clampBudget, bagScale, one, gain, resultHtml, display, swapHtml, swaps } from './shared.mjs';
+import { weigh, bagTone, clampBudget, bagScale, one, whole, gain, ro, resultHtml, display, swapHtml, swaps, rewindText, monthLabel, askLine, NOTICE } from './shared.mjs';
+window.netReady?.(); // 느림 안내를 거둡니다.
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
 const by = new Map((D.countries || []).map((c) => [c.p, c]));
@@ -11,6 +12,7 @@ let why = qs.get(params.get('for')) || qs.get(D.why); // 여행 이유
 const canWear = (p) => why && swaps(from.p, why, get, D.distortion).list.some((x) => x.p === p);
 let current = canWear(params.get('tag')) ? by.get(params.get('tag')) : from; // 지금 가방에 달린 꼬리표
 const start = !location.search;
+let past = null; // 되감은 달의 번호. null이면 지금
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 
 function draw(drop) {
@@ -19,12 +21,14 @@ function draw(drop) {
     $('#readout').textContent = display(current, budget, D.distortion);
     // 아래 문구는 모두 빌드 때와 같은 함수가 만들고, 나라 이름과 질문은 그 안에서 이스케이프합니다.
     $('#result').innerHTML = resultHtml(current, budget, D.distortion);
-    if (why) { const s = swapHtml(from.p, current.p, why, get, budget, D.distortion); $('#lead').innerHTML = s.lead; $('#tags').innerHTML = s.tags; }
+    if (why) { const s = swapHtml(from.p, current.p, why, get, budget, D.distortion); $('#lead').innerHTML = s.lead; $('#because').innerHTML = s.why; $('#tags').innerHTML = s.tags; }
     $('#bag').setAttribute('transform', `translate(180 262) scale(${(r.status === 'ok' ? bagScale(r.power) : 0.86).toFixed(3)})`);
     for (const [k, v] of Object.entries(bagTone(r.kind))) $('svg.bag').style.setProperty(k, v);
     const tag = $('#tag'); tag.textContent = current.name; tag.setAttribute('font-size', current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19);
     $('svg.bag').setAttribute('aria-label', `${current.name} 꼬리표를 달고 저울에 올라간 여행 가방`);
     if (D.src?.[current.p]) $('#src').innerHTML = D.src[current.p]; // 빌드할 때 이스케이프해 둔 문구
+    $('#tagday').textContent = '';
+    if (why) { past = null; next(); rewind(); }
     if (drop) { const g = $('.drop'); g.classList.remove('go'); g.getBoundingClientRect(); g.classList.add('go'); }
   }
   document.querySelectorAll('[data-worth],[data-list]').forEach((e) => {
@@ -63,7 +67,104 @@ if (why) {
     $(`#tags [data-tag="${current.p}"]`).focus({ preventScroll: true }); // 꼬리표를 다시 그렸으니 초점을 돌려줍니다.
   });
 }
-if (!start) draw();
+
+// 결과를 본 다음에 할 일
+const done = (t) => { $('#done').textContent = ''; setTimeout(() => { $('#done').textContent = t; }, 60); };
+function next() {
+  $('#next-h').textContent = `${ro(current.name)} 정했다면`;
+  $('#fly').href = `https://www.google.com/search?q=${encodeURIComponent(`인천 ${current.name} 항공권`)}`;
+  $('#ask-line').textContent = askLine(current, why.label, budget, D.distortion);
+}
+const here = () => { const u = new URL(location.pathname, location.href); u.search = new URLSearchParams({ ...(budget === 100 ? {} : { krw: budget }), to: from.p, for: why.slug, ...(current === from ? {} : { tag: current.p }) }); return u.href; };
+const copy = (t) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('복사할 수 없는 브라우저')));
+
+// 가방 맡겨두기: 이 브라우저에만 저장하고, 다시 오면 그사이 달라진 무게를 맨 위에 보여줍니다.
+const KEY = 'travel-fx-scale:kept';
+const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const store = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } };
+function showKept() {
+  $('.kept')?.remove();
+  const list = kept().filter((k) => by.get(k.c) && by.get(k.f) && qs.get(k.q));
+  if (!list.length) return;
+  const box = el('section', '', 'kept'), wrap = el('div', '', 'wrap'), ul = el('ul');
+  wrap.append(el('h2', '맡겨둔 가방'), ul); box.append(wrap);
+  for (const k of list) {
+    const c = by.get(k.c), r = weigh(c, k.b, D.distortion), li = el('li'), a = el('a', c.name), was = Math.round(k.b * k.w * 10) / 10, now = r.status === 'ok' ? Math.round(k.b * r.power * 10) / 10 : null, diff = now === null ? null : Math.round((now - was) * 10) / 10;
+    a.href = `?${new URLSearchParams({ ...(k.b === 100 ? {} : { krw: k.b }), to: k.f, for: k.q, ...(k.c === k.f ? {} : { tag: k.c }) })}`;
+    const [, m, d] = k.d.split('-').map(Number), p = el('p', `${whole(k.b)}만 원이 ${m}월 ${d}일에는 ${one(was)}만 원어치, `);
+    p.append(el('b', now === null ? '지금은 환율로 못 재요.' : diff === 0 ? '지금도 그대로예요.' : `지금은 ${one(now)}만 원어치(${diff > 0 ? '+' : '−'}${one(Math.abs(diff))}만)예요.`));
+    const x = el('button', '찾아가기'); x.type = 'button'; x.setAttribute('aria-label', `${c.name} 가방 찾아가기(목록에서 지우기)`);
+    x.addEventListener('click', () => { store(kept().filter((o) => !(o.c === k.c && o.f === k.f && o.q === k.q))); showKept(); });
+    li.append(a, p, x); ul.append(li);
+  }
+  $('main').prepend(box);
+}
+
+// 되감기: 10년 기록은 첫 화면을 그린 뒤에 따로 불러옵니다. 느리거나 실패하면 그렇다고 알리고 다시 시도할 수 있게 합니다.
+let H = null, busy = false;
+const say = (t, retry) => { const p = $('#then'); p.replaceChildren(t); if (retry) { const b = el('button', '다시 시도'); b.type = 'button'; b.addEventListener('click', load); p.append(' ', b); } };
+async function load() {
+  if (H || busy) return;
+  busy = true; say(NOTICE.loading);
+  const slow = setTimeout(() => say(NOTICE.slow), 3000), stop = new AbortController(), limit = setTimeout(() => stop.abort(), 15000);
+  try {
+    const r = await fetch(new URL(`${document.body.dataset.root}assets/history.json`, location.href), { signal: stop.signal, cache: 'no-cache' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const j = await r.json();
+    if (!j.months?.length || !j.k) throw new Error('빈 기록');
+    H = j; $('#when').max = H.months.length; $('#when').value = H.months.length; $('#when-from').textContent = monthLabel(H.months[0]); rewind();
+    // 화면을 열어 둔 사이 새 자료가 배포됐으면 알립니다.
+    if (H.fxAsOf > D.fxAsOf || H.week > D.week) { const p = el('p', `${NOTICE.newer} `, 'src warn'), b = el('button', '새로 보기'); b.type = 'button'; b.addEventListener('click', () => location.reload()); p.append(b); $('#src').after(p); }
+  } catch { say(navigator.onLine === false ? NOTICE.offline : NOTICE.failed, true); }
+  finally { clearTimeout(slow); clearTimeout(limit); busy = false; }
+}
+function rewind() {
+  if (!H) return;
+  const s = $('#when'), r = weigh(current, budget, D.distortion), k = H.k[current.cur], ok = r.status === 'ok' && k;
+  s.disabled = !ok;
+  if (!ok) { s.value = s.max; return say(NOTICE.norecord); }
+  if (past === null || k[past] == null) {
+    s.value = s.max; s.setAttribute('aria-valuetext', '지금');
+    // 지금이 가장 무거운 때와 1% 안이면, 거꾸로 가장 가벼웠던 달을 보여줍니다.
+    const best = k.indexOf(Math.max(...k.filter(Boolean))), now = k[best] <= 1010 * r.power, top = now ? k.indexOf(Math.min(...k.filter(Boolean))) : best;
+    const b = el('button', `가장 ${now ? '가벼웠던' : '무거웠던'} ${monthLabel(H.months[top])}`); b.type = 'button'; b.addEventListener('click', () => { past = top; s.value = top; scene(); s.focus({ preventScroll: true }); });
+    return $('#then').replaceChildren(now ? '지금이 10년 중 거의 가장 무거워요. 손잡이를 밀어 견줘 보세요. ' : '손잡이를 왼쪽으로 밀면 그때의 무게로 돌아가요. ', b);
+  }
+  scene();
+}
+function scene() {
+  const s = $('#when'), power = weigh(current, 1, D.distortion).power, then = past === null ? power : H.k[current.cur][past] / 1000;
+  $('#readout').textContent = past === null ? display(current, budget, D.distortion) : `${one(budget * then)}만 원어치`;
+  $('#bag').setAttribute('transform', `translate(180 262) scale(${bagScale(then).toFixed(3)})`);
+  for (const [k, v] of Object.entries(bagTone(then > 1.03 ? 'heavy' : then < 0.97 ? 'light' : 'even'))) $('svg.bag').style.setProperty(k, v);
+  $('#tagday').textContent = past === null ? '' : H.months[past].replace('-', '. ').replace(' 0', ' ');
+  if (past === null) return rewind();
+  s.setAttribute('aria-valuetext', monthLabel(H.months[past]));
+  $('#then').innerHTML = rewindText(current.name, H.months[past], then, power, budget);
+}
+if (why) {
+  $('#when').addEventListener('input', (e) => { const i = Number(e.target.value), k = H.k[current.cur]; past = i >= H.months.length ? null : i; if (past !== null && k[past] == null) past = null; scene(); });
+  $('#ask').addEventListener('click', () => copy($('#ask-line').textContent).then(() => done('복사했어요. 쓰시는 AI에 붙여 넣으면 환율까지 따져서 일정을 짜줘요.'), () => { getSelection().selectAllChildren($('#ask-line')); done('글을 골라 뒀어요. 길게 눌러 복사해 주세요.'); }));
+  $('#share').addEventListener('click', async () => {
+    const g = current === from ? null : gain(from, current, budget, D.distortion), text = g ? `${why.label}, ${from.name} 대신 ${current.name}: ${whole(budget)}만 원이 ${g}만 원어치 더 무거워요` : `${why.label}, ${current.name}: ${whole(budget)}만 원이 ${display(current, budget, D.distortion)}`;
+    if (navigator.share) { try { await navigator.share({ title: '여행 환율 저울', text, url: here() }); done('보냈어요.'); } catch (e) { if (e.name !== 'AbortError') done('보내지 못했어요. 주소창의 주소를 복사해 주세요.'); } } else copy(`${text}\n${here()}`).then(() => done('결과와 주소를 복사했어요.'), () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'));
+  });
+  $('#keep').addEventListener('click', () => {
+    const r = weigh(current, 1, D.distortion);
+    if (r.status !== 'ok') return done(`${current.name} 가방은 무게를 잴 수 없어서 맡아두지 못해요.`);
+    const now = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), rest = kept().filter((o) => !(o.c === current.p && o.f === from.p && o.q === why.slug));
+    done(store([{ c: current.p, f: from.p, q: why.slug, b: budget, w: r.power, d: now }, ...rest].slice(0, 5)) ? `${current.name} 가방을 맡아둘게요. 이 브라우저로 다시 오면 그사이 달라진 무게를 맨 위에 적어둘게요.` : '이 브라우저는 저장을 막아 둬서 맡길 수 없어요. 결과 보내기로 주소를 남겨 주세요.');
+  });
+  $('#cal').addEventListener('click', () => {
+    const t = new Date(); t.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7));
+    const day = `${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}`, stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//travel-fx-scale//KO', 'BEGIN:VEVENT', `UID:${stamp}-${current.p}@travel-fx-scale`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Asia/Seoul:${day}T090000`, `DTEND;TZID=Asia/Seoul:${day}T091000`, 'RRULE:FREQ=WEEKLY;COUNT=4', `SUMMARY:${current.name} 환전하기 전에 다시 재보기`, `URL:${here()}`, `DESCRIPTION:${here()}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = `${current.p}.ics`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    done('달력 파일을 받았어요. 열면 월요일 아침 9시 알림이 네 번 들어가요.');
+  });
+  showKept(); addEventListener('online', load);
+  if (document.readyState === 'complete') load(); else addEventListener('load', load);
+}
 
 // 자료가 오래됐으면 숨기지 않고 알립니다.
 if (D.fxAsOf && $('#src')) {
@@ -90,3 +191,4 @@ if (plot) {
   plot.addEventListener('pointermove', move); plot.addEventListener('pointerdown', move); plot.addEventListener('pointerleave', hide); plot.addEventListener('blur', hide);
   plot.addEventListener('keydown', (e) => { const s = { ArrowLeft: -4, ArrowRight: 4, Home: -n, End: n }[e.key]; if (s) { e.preventDefault(); show(at + s); } });
 }
+if (!start) draw();

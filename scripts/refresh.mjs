@@ -77,6 +77,11 @@ async function refreshGenrank() {
   console.log(`GenRank ${data.week} 주, 나라 ${data.entities.length}개, 질문 ${data.questions.length}개, 요청 ${api.count()}회. 뺀 이름: ${other.join(', ') || '없음'}`);
 }
 
-// 한쪽이 실패해도 다른 쪽은 저장합니다. 실패한 쪽은 지난번 자료가 그대로 남습니다.
-const jobs = [only !== 'genrank' && refreshFx, only !== 'fx' && refreshGenrank].filter(Boolean);
-for (const r of await Promise.allSettled(jobs.map((j) => j()))) if (r.status === 'rejected') { console.error('실패:', r.reason.message); process.exitCode = 1; }
+// 한쪽이 실패해도 다른 쪽은 저장합니다. 실패한 쪽은 지난번 자료가 그대로 남고, 화면에는 받지 못했다고 적습니다.
+const jobs = [only !== 'genrank' && ['fx', refreshFx], only !== 'fx' && ['genrank', refreshGenrank]].filter(Boolean);
+const status = (await read('status.json')) || {};
+for (const [i, r] of (await Promise.allSettled(jobs.map(async ([, job]) => job()))).entries()) {
+  status[jobs[i][0]] = { ok: r.status === 'fulfilled', at: new Date().toISOString() };
+  if (r.status === 'rejected') { console.error('실패:', r.reason.message); process.exitCode = 1; }
+}
+await save('status.json', status);

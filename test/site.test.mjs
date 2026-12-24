@@ -39,9 +39,9 @@ test('환율 언급 문장은 센 결과를 따라간다', () => {
 });
 
 test('여행자 조사는 출처와 시기를 밝히고, 만든 사람의 경험으로 쓰지 않는다', opt, () => {
-  const home = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8'), g = home.match(/<section class="guess">[\s\S]*?<\/section>/)[0];
+  const about = readFileSync(new URL('../dist/about/index.html', import.meta.url), 'utf8'), g = about.match(/<section class="guess">[\s\S]*?<\/section>/)[0];
   for (const x of ['86만', '52.8만', '110.2만', '113.6만', '2024년 7월', '컨슈머인사이트', 'no=3557']) assert.ok(g.includes(x), x);
-  assert.match(readFileSync(new URL('../dist/about/index.html', import.meta.url), 'utf8'), /만든 사람의 경험이 아니라 여행자 조사/);
+  assert.match(about, /만든 사람의 경험이 아니라 여행자 조사/);
 });
 test('첫 화면은 대신 갈 나라를 첫 HTML에 담고, AI끼리 견주는 표는 없다', opt, () => {
   const h = pages.find(([f]) => f === 'index.html')[1];
@@ -49,4 +49,13 @@ test('첫 화면은 대신 갈 나라를 첫 HTML에 담고, AI끼리 견주는 
   assert.doesNotMatch(h, /class="ais"|class="belt"/);
   const d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), known = new Set(d.countries.map((c) => c.p));
   assert.ok(known.has(d.first)); assert.ok(d.questions.some((q) => q.slug === d.why)); for (const q of d.questions) for (const p of Object.keys(q.by)) assert.ok(known.has(p), p);
+});
+test('느림, 실패, 끊김 안내가 첫 HTML과 화면 코드에 있다', opt, () => {
+  for (const [f, h] of pages) { for (const t of ['불러오는 데 시간이 걸리고 있어요', '화면 기능을 불러오지 못했어요', '인터넷 연결이 끊겼어요', 'onerror="netFailed()"', '<noscript>']) assert.ok(h.includes(t), `${f} ${t}`); }
+  const js = readFileSync(join(dist, 'assets/shared.js'), 'utf8'); for (const t of ['10년 기록을 불러오지 못했어요', '시간이 걸리고 있어요']) assert.ok(js.includes(t));
+  const hist = JSON.parse(readFileSync(join(dist, 'assets/history.json'), 'utf8')); assert.ok(hist.months.length > 110); for (const v of Object.values(hist.k)) assert.equal(v.length, hist.months.length);
+});
+test('나라와 질문 페이지는 저마다 다른 공유 그림을 쓰고, 쓰는 그림은 모두 있다', { skip: opt.skip || !process.env.SITE_URL }, () => {
+  const seen = new Set(); for (const [f, h] of pages) { if (!/^(country|question)\//.test(f)) continue; const g = h.match(/og:image" content="[^"]*\/og\/([^"]+)"/)?.[1]; assert.ok(g, f); if (g !== 'home.png' && g !== 'question.png') { assert.ok(!seen.has(g), `${f} ${g}`); seen.add(g); } // 새 주에 처음 나온 나라와 질문은 기본 그림을 씁니다.
+    assert.ok(readFileSync(join(dist, 'og', g)).length > 5000); }
 });

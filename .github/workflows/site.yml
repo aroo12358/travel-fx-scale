@@ -20,8 +20,7 @@ jobs:
       - name: GenRank 새 주 확인
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         run: |
-          if [ -n "$GENRANK_API_KEY" ]; then node scripts/refresh.mjs --only=genrank || echo "::warning::GenRank를 받지 못해 지난 주 자료를 씁니다"
-          else echo "::warning::GENRANK_API_KEY가 없어 저장된 주를 씁니다"; fi
+          node scripts/refresh.mjs --only=genrank || echo "::warning::GenRank를 받지 못해 지난 주 자료를 씁니다"
       # 저장소 설정에서 Pages를 켜기 전에는 만들기와 확인까지만 하고, 배포는 건너뜁니다.
       - id: pages
         uses: actions/configure-pages@v6

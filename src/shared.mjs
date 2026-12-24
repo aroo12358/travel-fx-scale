@@ -130,15 +130,40 @@ export function swaps(fromPath, q, get, distortion, limit = 3) {
 
 /** 꼬리표들과 그 위 한 줄. worn은 지금 가방에 달린 꼬리표입니다. */
 export function swapHtml(fromPath, worn, q, get, budget, distortion) {
-  const from = get(fromPath), s = swaps(fromPath, q, get, distortion), on = s.list.find((x) => x.p === worn), ask = `“${esc(q.text)}”`;
+  const from = get(fromPath), s = swaps(fromPath, q, get, distortion), on = s.list.find((x) => x.p === worn), ask = q.url ? `“<a class="ext" href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.text)}</a>”` : `“${esc(q.text)}”`;
   const g = on && gain(from, on.c, budget, distortion), top = s.list[0];
   const why = on ? `${ask}라는 질문에 AI ${q.n}곳 중 ${on.ais}곳이 추천했고${on.both ? `, 그중 ${on.both}곳은 ${esc(from.name)}도 함께 추천했어요` : '요'}.`.replace('했고요.', '했어요.') : '';
   let lead;
-  if (on) lead = `${g ? `${esc(from.name)} 대신 <b>${esc(josa(on.c.name, '이면', '면'))}</b> 내 돈이 <b class="up">${g}만 원어치</b> 더 무거워요.` : `${esc(from.name)} 대신 <b>${esc(on.c.name)}</b>.`} ${on.price.long}</p><p class="local">${why}`;
+  if (on) lead = `${g ? `${esc(from.name)} 대신 <b>${esc(josa(on.c.name, '이면', '면'))}</b> 내 돈이 <b class="up">${g}만 원어치</b> 더 무거워요.` : `${esc(from.name)} 대신 <b>${esc(on.c.name)}</b>.`} ${on.price.long}`;
   else if (s.status === 'best') lead = `${ask}라는 질문에 AI 두 곳 이상이 추천한 나라 중 ${esc(from.name)}보다 내 돈이 3% 넘게 무거운 곳은 없어요. <b>꼬리표를 그대로 두세요.</b>`;
   else if (s.status === 'unmeasured') lead = `${esc(josa(from.name, '은', '는'))} 저울에 못 올려서 무게 차이를 적지 못해요. ${top ? '같은 질문에 AI가 추천한 다른 나라를 올려보세요.' : ''}`;
   else lead = `<b>${esc(ro(top.c.name))}</b> 바꿔 달면 내 돈이 <b class="up">${gain(from, top.c, budget, distortion)}만 원어치</b> 더 무거워요.`;
   const tag = (p, name, num, a, b) => `<button type="button" data-tag="${p}" aria-pressed="${p === (on ? worn : fromPath)}"><b>${esc(name)}</b><i>${num}</i><span>${a}</span><span>${b}</span></button>`;
   const w = weigh(from, budget, distortion);
-  return { lead: `<p class="say">${lead}</p>`, tags: tag(fromPath, from.name, w.status === 'ok' ? `${w.worth}만` : '못 잼', '가려던 나라', q.by[fromPath] ? `AI ${q.by[fromPath].length}곳 추천` : '이 질문엔 안 나옴') + s.list.map((x) => { const d = gain(from, x.c, budget, distortion); return tag(x.p, x.c.name, d ? `${d.replace(/^(약 )?/, '$1+')}만` : `${weigh(x.c, budget, distortion).worth}만`, `AI ${x.ais}곳 추천`, x.price.short); }).join('') };
+  return { lead: `<p class="say">${lead}</p>`, why: why ? `<p class="local">${why}</p>` : '', tags: tag(fromPath, from.name, w.status === 'ok' ? `${w.worth}만` : '못 잼', '가려던 나라', q.by[fromPath] ? `AI ${q.by[fromPath].length}곳 추천` : '이 질문엔 안 나옴') + s.list.map((x) => { const d = gain(from, x.c, budget, distortion); return tag(x.p, x.c.name, d ? `${d.replace(/^(약 )?/, '$1+')}만` : `${weigh(x.c, budget, distortion).worth}만`, `AI ${x.ais}곳 추천`, x.price.short); }).join('') };
 }
+
+/** 10년 되감기. power는 그달 평균 환율로 잰 무게(천분율), 없으면 null */
+export function rewindText(name, month, then, now, budget) {
+  const label = monthLabel(month), a = Math.round(budget * then * 10) / 10, b = Math.round(budget * now * 10) / 10, gap = one(Math.abs(a - b));
+  const tail = Math.abs(a - b) < budget * 0.01 ? '지금과 거의 같아요.' : a > b ? `그때가 <b>${gap}만 원어치</b> 더 무거웠어요.` : `지금이 <b class="up">${gap}만 원어치</b> 더 무거워요.`;
+  return `<b>${label}</b>에 ${esc(ro(name))} 갔다면 ${whole(budget)}만 원이 ${one(a)}만 원어치. ${tail}`;
+}
+export const monthLabel = (m) => { const [y, k] = m.split('-').map(Number); return `${y}년 ${k}월`; };
+
+/** AI에게 이어서 물어볼 말. AI 답에 잘 나오지 않는 환율과 물가를 대신 적어 줍니다. */
+export function askLine(c, why, budget, distortion) {
+  const r = weigh(c, budget, distortion);
+  const fx = r.status === 'nofx' ? '' : ` 지금 환율로 ${r.money}이고,${r.status === 'ok' ? ` 최근 10년 평균 환율보다 ${r.pct.replace(/^(약 )?[+−]/, '$1')} ${r.heavy ? '유리해' : '불리해'}.` : ' 환율보다 현지 물가를 더 따져야 하는 나라야.'}`;
+  return `${c.name} 여행 일정을 짜줘. 여행 이유는 '${why}'이고, 항공권을 뺀 예산은 ${whole(budget)}만 원이야.${fx}${r.local ? ` 현지 물가로는 한국에서 ${r.local}만 원 쓰는 것과 비슷해.` : ''} 이 돈에 맞춰 하루에 쓸 돈도 나눠줘.`;
+}
+
+/** 자료 상태를 알리는 문구. 오류를 숨기지 않고, 지금 무엇을 보고 있는지 적습니다. */
+export const NOTICE = {
+  slow: '10년 기록을 불러오는 데 시간이 걸리고 있어요. 저울과 꼬리표는 그대로 쓸 수 있어요.',
+  loading: '10년 기록을 불러오는 중이에요.',
+  offline: '인터넷 연결이 끊겨 10년 기록을 불러오지 못했어요. 연결되면 다시 불러올게요.',
+  failed: '10년 기록을 불러오지 못했어요. 저울과 꼬리표는 그대로 쓸 수 있어요.',
+  norecord: '이 나라는 환율만으로 무게를 잴 수 없어서 되감기를 쉬어요.',
+  newer: '그사이 새 자료가 나왔어요.',
+};

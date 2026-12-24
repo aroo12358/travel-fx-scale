@@ -44,8 +44,9 @@ export function buildModel(gr, fx) {
   for (const q of [...questions].sort((a, b) => (b.pair?.score || 0) - (a.pair?.score || 0))) { q.pair = bestPair(q, get, used) || q.pair; if (q.pair) used.add(q.pair.from); }
   const ok = questions.flatMap((q) => q.answers.filter((a) => a.status === 'ok').map((a) => ({ ...a, question: q })));
   const talk = { answers: ok.length, price: ok.filter((a) => a.price).length, rate: ok.filter((a) => a.rate).length, quotes: ok.filter((a) => a.quote) };
+  const spread = answerSpread(questions);
   const start = questions.filter((q) => q.pair).sort((a, b) => b.pair.score - a.pair.score)[0] || null;
-  return { ...gr, countries: list, byPath, questions, start, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
+  return { ...gr, countries: list, byPath, questions, start, spread, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
 }
 
 /** 질문을 '여행 이유'로 줄입니다. 처음 보는 질문이면 null을 돌려주고, 화면은 질문 문장을 그대로 씁니다. */
@@ -59,4 +60,29 @@ export function bestPair(q, get, skip = new Set()) {
     if (ais.length < 2 || skip.has(p) || s.status !== 'found') return [];
     return [{ from: p, to: t.p, score: ais.length * (t.power - weigh(get(p), 1).power) * (t.price.kind === 'dear' ? 0.1 : 1) }];
   }).sort((a, b) => b.score - a.score)[0] || null;
+}
+
+/**
+ * AI 답 하나에 함께 적힌 나라끼리 100만 원의 무게가 얼마나 다른지 잽니다. 잴 수 있는 나라가 둘 이상인 답만 셉니다.
+ * rows는 질문마다 차이가 가장 큰 답 하나씩입니다.
+ */
+export function answerSpread(questions) {
+  const all = questions.flatMap((q) => q.answers.flatMap((a) => {
+    const cs = a.picks.map((c) => ({ c, power: weigh(c, 1) })).filter((x) => x.power.status === 'ok').map((x) => ({ c: x.c, power: x.power.power })).sort((x, y) => y.power - x.power);
+    return cs.length < 2 ? [] : [{ q, ai: a.name, n: cs.length, hi: cs[0].c, lo: cs.at(-1).c, loPower: cs.at(-1).power, hiPower: cs[0].power, gap: 100 * (cs[0].power - cs.at(-1).power) }];
+  }));
+  if (!all.length) return null;
+  const rows = questions.map((q) => all.filter((x) => x.q === q).sort((a, b) => b.gap - a.gap)[0]).filter(Boolean).sort((a, b) => b.gap - a.gap);
+  return { answers: all.length, avg: all.reduce((s, x) => s + x.gap, 0) / all.length, big: all.filter((x) => x.gap >= 20).length, rows };
+}
+
+/** 되감기용 기록. 통화마다 달별 평균 환율로 잰 무게(천분율)를 적습니다. */
+export function monthly(list) {
+  const cur = new Map(); for (const c of list) if (c.weekly && weigh(c, 1).status === 'ok') cur.set(c.currency, c);
+  const months = [...new Set([...cur.values()].flatMap((c) => c.weekly.map(([d]) => d.slice(0, 7))))].sort(), k = {};
+  for (const [code, c] of cur) {
+    const sum = new Map(); for (const [d, v] of c.weekly) { const m = d.slice(0, 7), s = sum.get(m) || [0, 0]; sum.set(m, [s[0] + v, s[1] + 1]); }
+    k[code] = months.map((m) => (sum.has(m) ? Math.round((1000 * c.fx.avg * sum.get(m)[1]) / sum.get(m)[0]) : null));
+  }
+  return { months, k };
 }

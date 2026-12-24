@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one, gain, ro, swaps, swapHtml } from '../src/shared.mjs';
+import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one, gain, ro, swaps, swapHtml, rewindText, askLine } from '../src/shared.mjs';
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
-import { buildModel, purpose } from '../src/model.mjs';
+import { buildModel, purpose, answerSpread, monthly } from '../src/model.mjs';
 
 const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
 
@@ -130,12 +130,31 @@ test('대신 갈 나라: 차이는 화면에 찍힌 두 숫자를 뺀 값이고,
   assert.equal(gain(find('이집트'), find('일본'), 100), null);
   const on = swapHtml('스위스', '호주', ask, find, 100);
   assert.match(on.lead, /스위스 대신 <b>호주면<\/b>.*20만 원어치/); assert.match(on.lead, /다만 현지 물가는 스위스보다 25% 높아요/);
-  assert.doesNotMatch(on.lead, /함께 추천/); assert.match(on.lead, /&lt;좋아&gt;/);
-  assert.match(swapHtml('스위스', '일본', ask, find, 100).lead, /현지 물가도 스위스보다 50% 낮아요.*6곳 중 4곳이 추천했고, 그중 3곳은 스위스도 함께/s);
+  assert.doesNotMatch(on.why, /함께 추천/); assert.match(on.why, /&lt;좋아&gt;/);
+  assert.match(swapHtml('스위스', '일본', ask, find, 100).lead, /현지 물가도 스위스보다 50% 낮아요/); assert.match(swapHtml('스위스', '일본', ask, find, 100).why, /6곳 중 4곳이 추천했고, 그중 3곳은 스위스도 함께/s);
   assert.match(swapHtml('일본', '일본', ask, find, 100).lead, /꼬리표를 그대로 두세요/);
   assert.match(swapHtml('이집트', '이집트', ask, find, 100).lead, /무게 차이를 적지 못해요/);
 });
 test('조사와 여행 이유 이름', () => {
   assert.deepEqual(['일본', '이탈리아', '네팔'].map(ro), ['일본으로', '이탈리아로', '네팔로']);
   assert.equal(purpose('신혼여행 가기 좋은 나라 추천해 줘'), '신혼여행'); assert.equal(purpose('비자 없이 갈 수 있는 나라는?'), null);
+});
+
+// 답 하나 안의 차이, 되감기, 이어서 물어볼 말
+test('답 하나 안의 차이: 잴 수 있는 나라가 둘 이상인 답만 세고, 질문마다 가장 큰 답을 고른다', () => {
+  const c = (n) => find(n), qs = [{ text: 'ㄱ', answers: [{ name: 'A', picks: [c('스위스'), c('일본'), c('이집트')] }, { name: 'B', picks: [c('인도'), c('스위스')] }] }, { text: 'ㄴ', answers: [{ name: 'A', picks: [c('일본'), c('이집트')] }] }];
+  const s = answerSpread(qs);
+  assert.equal(s.answers, 2); assert.equal(s.rows.length, 1); assert.equal(s.rows[0].ai, 'B'); assert.equal(s.rows[0].hi.name, '인도'); assert.equal(s.avg.toFixed(1), '35.0'); assert.equal(s.big, 2);
+  assert.equal(answerSpread([]), null);
+});
+test('되감기: 달마다 평균 환율로 잰 무게를 적고, 빈 달은 비운다', () => {
+  const a = { currency: 'AAA', fx: { now: 100, avg: 100, better: 1, days: 9 }, weekly: [['2025-01-03', 100], ['2025-01-10', 300], ['2025-02-07', 50]] }, b = { currency: 'BBB', fx: { now: 10, avg: 10, better: 1, days: 9 }, weekly: [['2025-02-07', 10]] };
+  assert.deepEqual(monthly([a, b, { currency: 'CCC', fx: null }]), { months: ['2025-01', '2025-02'], k: { AAA: [500, 2000], BBB: [null, 1000] } });
+  assert.match(rewindText('일본', '2019-06', 0.912, 1.196, 100), /2019년 6월<\/b>에 일본으로 갔다면 100만 원이 91.2만 원어치. 지금이 .*28.4만/);
+  assert.match(rewindText('스위스', '2018-04', 1.29, 0.893, 100), /그때가 <b>39.7만 원어치<\/b> 더 무거웠어요/);
+  assert.match(rewindText('대만', '2020-01', 1.02, 1.02, 100), /거의 같아요/);
+});
+test('이어서 물어볼 말에는 지금 환율과 물가가 들어간다', () => {
+  assert.equal(askLine({ ...find('일본'), priceYear: 2025 }, '신혼여행', 100), "일본 여행 일정을 짜줘. 여행 이유는 '신혼여행'이고, 항공권을 뺀 예산은 100만 원이야. 지금 환율로 1,000원이고, 최근 10년 평균 환율보다 20.0% 유리해. 현지 물가로는 한국에서 100만 원 쓰는 것과 비슷해. 이 돈에 맞춰 하루에 쓸 돈도 나눠줘.");
+  assert.doesNotMatch(askLine(find('이집트'), '신혼여행', 100), /undefined|환율/);
 });
