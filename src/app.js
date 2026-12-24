@@ -61,6 +61,8 @@ if (input) {
   input.addEventListener('blur', () => { input.value = budget; $('#krw-err').hidden = true; input.removeAttribute('aria-invalid'); });
 }
 if (why) {
+  const have = new Set([...$('#from').options].map((o) => o.value)), group = el('optgroup'); group.label = '그 밖의 나라';
+  group.append(...D.countries.filter((c) => !have.has(c.p)).sort((a, b) => a.name.localeCompare(b.name, 'ko')).map((c) => { const o = el('option', c.name); o.value = c.p; return o; })); $('#from').append(group);
   $('#from').value = from.p; $('#why').value = why.key;
   $('#from').addEventListener('change', (e) => { from = current = by.get(e.target.value); draw(true); remember(); });
   $('#why').addEventListener('change', (e) => { why = qs.get(e.target.value); current = from; draw(true); remember(); });

@@ -63,7 +63,7 @@ test('홈 화면에 추가와 끊긴 인터넷: 적어 둔 파일이 모두 있�
   const man = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8')); for (const x of man.icons) assert.ok(readFileSync(join(dist, x.src)).length > 1000);
   const sw = readFileSync(join(dist, 'sw.js'), 'utf8'); assert.doesNotMatch(sw, /__VERSION__/);
   for (const f of sw.match(/const CORE = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map((x) => x.slice(1, -1)).filter((x) => x !== './')) assert.ok(readFileSync(join(dist, f.replace(/\/$/, '/index.html'))).length > 100, f);
-  for (const f of ['app.js', 'shared.js', 'states.js', 'quiz.js', 'draw.js', 'today.js']) assert.doesNotMatch(readFileSync(join(dist, 'assets', f), 'utf8'), /from '\.\/[a-z]+\.mjs'/, f);
+  for (const f of ['app.js', 'shared.js', 'states.js', 'quiz.js', 'draw.js', 'tilt.js', 'today.js']) assert.doesNotMatch(readFileSync(join(dist, 'assets', f), 'utf8'), /from '\.\/[a-z]+\.mjs'/, f);
 });
 test('맞히기 페이지는 첫 문제를 HTML에 담고, 문제에 나올 나라를 모두 싣는다', opt, () => {
   const h = pages.find(([f]) => f === 'today/index.html')[1], d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), known = new Set(d.countries.map((c) => c.p));
@@ -86,7 +86,7 @@ test('글꼴은 사이트 안에 담고, 다른 곳에서 아무것도 불러오
 test('순위에서 빠진 나라도 주소가 남고, 고를 수 있고, 순위에 없다고 말한다', opt, () => {
   const h = pages.find(([f]) => f === 'index.html')[1], d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), rest = d.countries.filter((c) => c.rank === null); assert.ok(rest.length);
   for (const c of d.countries) assert.ok(pages.some(([f]) => f === `country/${c.p}/index.html`), c.p);
-  for (const c of rest) { const [, p] = pages.find(([f]) => f === `country/${c.p}/index.html`); assert.match(p, /AI 추천 순위에는 없는 나라/, c.p); assert.doesNotMatch(p, /추천한 AI<\/h2>|추천 null/, c.p); assert.match(h, new RegExp(`<option value="${c.p}"`)); assert.equal(p.includes('content="noindex"'), !c.fx || h.includes('content="noindex"'), c.p); }
+  for (const c of rest) { const [, p] = pages.find(([f]) => f === `country/${c.p}/index.html`); assert.match(p, /AI 추천 순위에는 없는 나라/, c.p); assert.doesNotMatch(p, /추천한 AI<\/h2>|추천 null/, c.p); assert.equal(p.includes('content="noindex"'), !c.fx || h.includes('content="noindex"'), c.p); }
 });
 test('404는 깊은 주소에서도 온전한 주소로 이어진다', { skip: opt.skip || !process.env.SITE_URL }, () => {
   const h = pages.find(([f]) => f === '404.html')[1]; assert.match(h, /noindex/); for (const [, u] of h.replace(/href="#main"/, '').matchAll(/(?:href|src)="([^"]+)"/g)) assert.match(u, /^https:/, u);

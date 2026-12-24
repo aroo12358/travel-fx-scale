@@ -97,9 +97,9 @@ function scale(m, c, h1) {
 function desk(m, c, q) {
   const s = swapHtml(c.path, c.path, { ...q, url: genrankUrl.question(q.slug) }, (p) => m.byPath.get(p), B, config.distortion);
   const opt = (x) => `<option value="${x.path}"${x === c ? ' selected' : ''}>${esc(x.name)}</option>`;
-  const often = [...new Set([...m.countries.slice(0, 15), c])], rest = [...m.countries, ...m.rest].filter((x) => !often.includes(x)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const often = [...new Set([...m.countries.slice(0, 15), c])]; // 그 밖의 나라는 브라우저가 채웁니다(app.js).
   return `<section class="sky"><div class="wrap two"><div class="lead"><h1>가려던 나라 대신<br>내 돈이 더 무거운 곳은?</h1><p class="sub">AI가 추천한 나라를 지금 환율로 달아봐요.</p>
-<form class="desk" onsubmit="return false"><p><label for="from">가려던 나라</label><select id="from" name="from"><optgroup label="AI가 자주 추천한 나라">${often.map(opt).join('')}</optgroup><optgroup label="그 밖의 나라">${rest.map(opt).join('')}</optgroup></select></p><p><label for="why">여행 이유</label><select id="why" name="why">${m.questions.map((x) => `<option value="${esc(x.key)}"${x === q ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></p></form></div>${bagOf(c)}</div></section>
+<form class="desk" onsubmit="return false"><p><label for="from">가려던 나라</label><select id="from" name="from"><optgroup label="AI가 자주 추천한 나라">${often.map(opt).join('')}</optgroup></select></p><p><label for="why">여행 이유</label><select id="why" name="why">${m.questions.map((x) => `<option value="${esc(x.key)}"${x === q ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></p></form></div>${bagOf(c)}</div></section>
 <section class="counter"><div class="wrap two home"><div class="readout"><form class="mine" onsubmit="return false">${krwInput().replace('id=', 'aria-label="여행 예산, 만 원" id=')}<span>만 원은</span><output id="readout" for="krw from why"${display(c).length > 9 ? ' class="long"' : ''}>${display(c)}</output></form>${krwError}</div>
 <div class="result main"><div><h2 class="hint" id="hint">같은 이유로 추천받은 나라로 바꿔 달기</h2><div class="tags" id="tags" role="group" aria-labelledby="hint">${s.tags}</div></div><div id="lead" aria-live="polite">${s.lead}</div><p class="week" id="week">${weekText(c, B, config.distortion)}</p>
 <div class="rewind"><label for="when">언제 갔다면 더 무거웠을까</label><input type="range" id="when" min="0" max="1" value="1" disabled><p class="ends"><span id="when-from">10년 전</span><span>지금</span></p><p id="then" aria-live="polite">10년 기록을 불러오면 손잡이를 밀어 그때의 무게로 돌아갈 수 있어요.</p></div></div>
@@ -175,14 +175,14 @@ const firstTask = (m) => daily(m.questions, (p) => m.byPath.get(p), config.disto
 function teaser(m) {
   const t = firstTask(m); if (!t) return '';
   const a = m.byPath.get(t.left), b = m.byPath.get(t.right), side = (c, s) => `<a data-side="${s}" href="./today/index.html?pick=${c.path}">${pairBag(c.name)}</a>`;
-  return `<section class="tease" id="today"><div class="wrap"><div><h2>둘 중 어느 가방이<br>더 무거울까요?</h2><p class="intro" id="tease-p">AI가 나란히 추천한 두 나라예요. 내 돈이 더 무거울 것 같은 가방을 누르면 저울이 기울어요. 날마다 다섯 문제가 새로 나와요.</p><p><a class="go" id="tease-go" href="./today/index.html">오늘의 문제 풀기</a></p></div><div class="duo">${side(a, 'left')}${side(b, 'right')}</div></div></section>`;
+  return `<section class="tease" id="today"><div class="wrap"><div><h2>둘 중 어느 가방이<br>더 무거울까요?</h2><p class="intro" id="tease-p">AI가 나란히 추천한 두 나라예요. 내 돈이 더 무거울 것 같은 가방을 누르면 저울이 기울어요. 휴대폰을 저울처럼 기울여 답할 수도 있어요. 날마다 다섯 문제가 새로 나와요.</p><p><a class="go" id="tease-go" href="./today/index.html">오늘의 문제 풀기</a></p></div><div class="duo">${side(a, 'left')}${side(b, 'right')}</div></div></section>`;
 }
 export function today(m) {
   const get = (p) => m.byPath.get(p), t = firstTask(m), all = answerPairs(m.questions, get, config.distortion), wide = all.filter((x) => x.gap >= MIN_GAP).length, q = t && m.questions.find((x) => x.slug === t.slug);
   const pan = (c, s) => `<button type="button" class="pan ${s}" data-side="${s}" >${pairBag(c.name)}<span class="plate" aria-hidden="true">?</span></button>`;
   return layout(m, {
     path: 'today/', og: m.og?.has('today.png') ? 'today' : 'home', title: '오늘의 가방 맞히기: 내 돈이 더 무거운 나라는?', quiz: true, off: '문제를 풀 수 없어요. 나라마다 잰 무게는 첫 화면 아래 목록에 모두 적혀 있어요.', broken: '화면 기능을 불러오지 못했어요. 다시 불러오면 문제를 풀 수 있어요.', ld: crumbs('오늘의 가방 맞히기'),
-    desc: `AI가 한 답에 나란히 추천한 두 나라, 100만 원은 어디서 더 무거울까요? 지금 환율로 재는 문제가 날마다 다섯 개씩 새로 나와요.`,
+    desc: `AI가 한 답에 나란히 추천한 두 나라, 100만 원은 어디서 더 무거울까요? 지금 환율로 재는 문제가 날마다 다섯 개씩 나오고, 휴대폰을 저울처럼 기울여 답할 수 있어요.`,
     data: { page: 'today', week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: [...m.countries, ...m.rest].map(clientCountry), ...quizData(m) }, // 풀던 문제의 나라가 새 주에 빠져도 이어서 풀 수 있게 모두 싣습니다
     body: t ? `<section class="sky game"><div class="wrap"><h1 id="ask">어느 가방이 더 무거울까?</h1><p class="sub" id="whose">${askOf(q.text, m.models[t.ai].name)}</p>
 <div id="play"><div class="board" id="board"><i class="post"></i><i class="beam"></i>${pan(get(t.left), 'left')}${pan(get(t.right), 'right')}</div></div><div id="over" hidden><ul class="recap" id="recap"></ul></div></div></section>
@@ -307,7 +307,7 @@ export function about(m) {
 <h2>자료</h2><ul><li>AI 추천: ${ext('https://www.genrank.com', 'GenRank.com')}, ${day(m.week)} 주</li><li>환율: ${ext('https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html', '유럽중앙은행 기준환율')}, ${day(m.fxAsOf)}. 유로 기준 값을 원화 기준으로 바꿔 썼어요.</li><li>유럽중앙은행이 고시하지 않는 통화: ${ext('https://data.bis.org/topics/XRU', '국제결제은행(BIS) 환율 통계')}. ${bisLine(m)} 통화 이름의 번역은 BIS의 공식 번역이 아니에요.</li><li>물가: ${ext('https://data.worldbank.org/indicator/PA.NUS.PRVT.PP', '세계은행 PA.NUS.PRVT.PP')}, CC BY 4.0</li><li>여행비 짐작과 실제: ${ext(SURVEY.url, '컨슈머인사이트 2024년 7월 29일 보도자료')}. 만든 사람의 경험이 아니라 여행자 조사 결과예요.</li><li>글꼴: Gothic A1 (<a href="../assets/fonts/OFL.txt">SIL Open Font License</a>). 이 사이트가 쓰는 글자만 떼어 함께 올렸어요.</li></ul>
 <h2>되감기는 이렇게 재요</h2><p>첫 화면에서 손잡이를 밀면, 그달의 평균 환율로 100만 원을 다시 재요. 기준은 지금 저울과 같은 최근 10년 평균 환율이라 두 숫자를 바로 견줄 수 있어요. 그때의 물가는 들어 있지 않아요.</p>
 <h2>들어보기는 이렇게 만들었어요</h2><p>가방을 꾹 누르면 무거운 가방일수록 천천히, 조금만 들려요. 차이를 손으로 알 수 있게 실제 비율보다 크게 벌렸고, 숫자는 저울에 찍힌 값이 맞아요. 진동은 안드로이드 휴대폰에서만 울려요.</p>
-<h2>오늘의 가방 맞히기는 이렇게 내요</h2><p>AI가 답 하나에 함께 추천한 나라끼리 짝을 짓고, 100만 원의 무게가 ${MIN_GAP}만 원어치 넘게 차이 나는 짝에서 날마다 다섯 개를 뽑아요. 한국 시각 0시에 바뀌고, 같은 날에는 누구나 같은 문제를 받아요. 점수와 이어서 푼 날은 이 브라우저에만 저장하고 어디에도 보내지 않아요.</p>
+<h2>오늘의 가방 맞히기는 이렇게 내요</h2><p>AI가 답 하나에 함께 추천한 나라끼리 짝을 짓고, 100만 원의 무게가 ${MIN_GAP}만 원어치 넘게 차이 나는 짝에서 날마다 다섯 개를 뽑아요. 한국 시각 0시에 바뀌고, 같은 날에는 누구나 같은 문제를 받아요. 점수와 이어서 푼 날은 이 브라우저에만 저장하고 어디에도 보내지 않아요. 휴대폰을 기울여 고를 때는 수평으로 한 번 든 다음 한쪽으로 20도 넘게 기울여 0.5초 멈춰야 답으로 세요. 기울기는 단추를 눌렀을 때만 읽고, 어디로도 보내지 않아요.</p>
 <h2>만든 방법</h2><p>주제와 화면 방향은 사람이 골랐고, 기획 초안, 코드, 그림, 글은 Claude Code로 만들었어요. 그림은 모두 코드로 그린 SVG예요.</p></div></section>${guess()}`,
   });
 }

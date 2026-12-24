@@ -1,6 +1,7 @@
 // 오늘의 가방 맞히기. 문제와 채점은 quiz.mjs가 하고, 여기서는 저울을 기울이고 기록을 남깁니다.
 import { weigh, bagTone, bagScale, esc } from './shared.mjs';
 import { smallBag, labelSize } from './draw.mjs';
+import { roll, leaning } from './tilt.mjs';
 import { daily, answerHtml, askOf, cheer, kst, shareText, streak } from './quiz.mjs';
 const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
 const D = JSON.parse($('#data').textContent), by = new Map((D.countries || []).map((c) => [c.p, c])), get = (p) => by.get(p), qs = new Map((D.questions || []).map((q) => [q.slug, q]));
@@ -42,27 +43,46 @@ if (board) {
   const dots = () => { $('#marks').replaceChildren(...tasks.map((_, i) => { const li = el('li', '', i < marks.length ? (marks[i] ? 'hit' : 'miss') : i === marks.length ? 'now' : ''); li.setAttribute('aria-label', `${i + 1}번 ${i < marks.length ? (marks[i] ? '맞음' : '틀림') : i === marks.length ? '지금 문제' : '남은 문제'}`); return li; })); };
   const tilt = (deg) => { board.style.setProperty('--r', `${deg}deg`); board.style.setProperty('--t', `${(Math.sin((deg * Math.PI) / 180) * board.clientWidth) / 4}px`); };
   const button = (text, on, cls = '') => { const b = el('button', text, cls); b.type = 'button'; b.addEventListener('click', on); return b; };
+  // 휴대폰을 저울처럼 기울여 고르기. 손가락으로 쓰는 기기에서만, 사람이 켰을 때만 기울기를 읽습니다. 값은 화면 밖으로 나가지 않습니다.
+  const lean = leaning(), Sensor = window.DeviceOrientationEvent, able = Boolean(Sensor) && window.isSecureContext && matchMedia('(pointer: coarse)').matches;
+  let tilting = false, heard = false;
+  const read = (e) => {
+    if (e.beta === null || e.gamma === null) return;
+    heard = true; if (!open) return;
+    const deg = roll(e.beta, e.gamma, screen.orientation?.angle ?? window.orientation ?? 0), s = lean.feed(deg, performance.now());
+    tilt(Math.max(-9, Math.min(9, deg * 0.4))); for (const b of all('.pan')) b.classList.toggle('lean', b.dataset.side === s.side);
+    if (s.picked) choose(s.picked);
+  };
+  const guide = (t) => $('#told').replaceChildren(el('p', t, 'say'));
+  function tiltOff(why) { tilting = false; removeEventListener('deviceorientation', read); board.classList.remove('live'); if (open) { tilt(0); offer(); guide(why || '더 무거울 것 같은 가방을 눌러보세요.'); } }
+  async function tiltOn() {
+    try { if (Sensor.requestPermission && (await Sensor.requestPermission()) !== 'granted') throw new Error('denied'); } catch { return tiltOff('기울기를 읽도록 허락받지 못했어요. 가방을 눌러 골라주세요.'); }
+    tilting = true; heard = false; lean.reset(); board.classList.add('live'); addEventListener('deviceorientation', read); offer();
+    guide('휴대폰을 저울처럼 들고, 더 무거울 것 같은 쪽으로 기울인 채 잠깐 멈춰보세요.');
+    setTimeout(() => { if (tilting && !heard) tiltOff('이 기기에서는 기울기를 읽지 못해요. 가방을 눌러 골라주세요.'); }, 1500);
+  }
+  function offer() { $('#after').replaceChildren(...(able ? [tilting ? button('눌러서 고르기', () => tiltOff(), 'dim') : button('휴대폰을 기울여 고르기', tiltOn, 'dim')] : [])); }
   function ask(keyboard) {
     if (marks.length >= tasks.length) return finish();
-    const t = tasks[marks.length]; open = true; tilt(0); dots();
+    const t = tasks[marks.length]; open = true; lean.reset(); board.classList.toggle('live', tilting); tilt(0); dots();
     $('#over').hidden = true; $('#play').hidden = false; $('#ask').textContent = '어느 가방이 더 무거울까?';
     $('#whose').textContent = ''; $('#whose').insertAdjacentHTML('afterbegin', askOf(qs.get(t.slug).text, D.ais[t.ai]));
     for (const b of all('.pan')) {
-      const p = t[b.dataset.side]; dress(b, p); b.querySelector('.plate').textContent = '?'; b.querySelector('.plate').setAttribute('aria-hidden', 'true'); b.removeAttribute('aria-pressed'); b.disabled = false; b.classList.remove('picked', 'heavy');
+      const p = t[b.dataset.side]; dress(b, p); b.querySelector('.plate').textContent = '?'; b.querySelector('.plate').setAttribute('aria-hidden', 'true'); b.removeAttribute('aria-pressed'); b.disabled = false; b.classList.remove('picked', 'heavy', 'lean');
       const g = b.querySelector('.drop'); g.classList.remove('go'); g.getBoundingClientRect(); g.classList.add('go');
     }
     if (keyboard === true) $('.pan.left').focus({ preventScroll: true });
-    if (marks.length) $('#told').replaceChildren(el('p', '이번에는 어느 쪽일까요? 더 무거울 것 같은 가방을 눌러보세요.', 'say'));
-    $('#after').replaceChildren(); $('#done').textContent = ''; $('#proof').textContent = `${week} 주 측정, 출처: GenRank.com`;
+    if (marks.length) guide(tilting ? '이번에는 어느 쪽일까요? 수평으로 들었다가 더 무거울 것 같은 쪽으로 기울여 보세요.' : '이번에는 어느 쪽일까요? 더 무거울 것 같은 가방을 눌러보세요.');
+    offer(); $('#done').textContent = ''; $('#proof').textContent = `${week} 주 측정, 출처: GenRank.com`;
     $('#round').textContent = practice ? `연습 ${practice}` : `${day(date)[1]} 문제`;
   }
   function choose(side, keyboard) {
-    if (!open) return; open = false;
+    if (!open) return; open = false; board.classList.remove('live');
     const t = tasks[marks.length], right = t[side] === t.heavy, gap = 100 * Math.abs(power(t.left) - power(t.right)), q = qs.get(t.slug);
     marks.push(right); if (marks.length === tasks.length && !practice) last = { d: date, run: streak(last, date) }; keep(); dots();
     for (const b of all('.pan')) {
       const p = t[b.dataset.side]; dress(b, p, true); b.querySelector('.plate').removeAttribute('aria-hidden');
-      b.querySelector('.plate').textContent = `${weigh(get(p), 100, D.distortion).worth}만`; b.setAttribute('aria-pressed', String(b.dataset.side === side)); b.classList.toggle('picked', b.dataset.side === side); b.classList.toggle('heavy', p === t.heavy);
+      b.querySelector('.plate').textContent = `${weigh(get(p), 100, D.distortion).worth}만`; b.setAttribute('aria-pressed', String(b.dataset.side === side)); b.classList.toggle('picked', b.dataset.side === side); b.classList.toggle('heavy', p === t.heavy); b.classList.remove('lean');
     }
     tilt((t.heavy === t.left ? -1 : 1) * (4 + Math.min(9, gap * 0.3))); setTimeout(() => buzz(Math.round(20 + Math.min(110, gap * 3.5))), still ? 0 : 260);
     $('#told').innerHTML = `<p class="say">${answerHtml(t, right, get, D.distortion)}</p>`; // 나라 이름은 quiz.mjs가 이스케이프합니다.

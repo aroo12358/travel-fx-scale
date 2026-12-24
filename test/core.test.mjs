@@ -6,6 +6,7 @@ import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
+import { roll, leaning } from '../src/tilt.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
 import { buildModel, purpose, answerSpread, monthly, lastWeek, movers } from '../src/model.mjs';
 
@@ -208,4 +209,18 @@ test('맞히기: 보내는 글에는 점수만 있고 답은 없다', () => {
 test('주소로 지정한 꼬리표는 세 번째 밖이어도 보여주고, 조건에 맞지 않으면 보여주지 않는다', () => {
   const q = { slug: 'q', text: 'q', n: 2, by: Object.fromEntries('abcde'.split('').map((x) => [x, [0, 1]])) }, list = (must) => swaps('d', q, pick, 1.15, 3, must).list.map((x) => x.p);
   assert.deepEqual(list(), ['a', 'b', 'e']); assert.deepEqual(list('c'), ['a', 'b', 'c']); assert.deepEqual(list('a'), ['a', 'b', 'e']); assert.deepEqual(list('d'), ['a', 'b', 'e']); assert.deepEqual(list('zz'), ['a', 'b', 'e']);
+});
+test('기울기: 눕혀 들든 세워 들든, 화면을 돌리든 오른쪽이 내려가면 +다', () => {
+  const near = (a, b, d = 0.6) => assert.ok(Math.abs(a - b) < d, `${a} ${b}`);
+  near(roll(0, 25), 25); near(roll(0, -25), -25); near(roll(0, 0), 0); near(roll(60, 0), 0); near(roll(90, 40), 0); // 세워 든 채로는 gamma만으로 기울지 않습니다
+  // 60도로 세워 들고 화면을 오른쪽으로 25도 돌린 자세를 beta, gamma로 바꾼 값
+  const tip = (pitch, r) => { const p = (pitch * Math.PI) / 180, k = (r * Math.PI) / 180, x = Math.sin(k), y = -Math.sin(p) * Math.cos(k), z = -Math.cos(p) * Math.cos(k); return [(Math.asin(-y) * 180) / Math.PI, (Math.atan2(x, -z) * 180) / Math.PI]; };
+  for (const p of [0, 30, 60, 80]) for (const r of [-35, -20, 0, 20, 35]) near(roll(...tip(p, r)), r);
+  near(roll(25, 0, 90), 25); near(roll(25, 0, 270), -25); near(roll(25, 0, -90), -25); near(roll(0, 25, 180), -25);
+});
+test('기울기: 수평으로 한 번 든 뒤 0.5초 멈춰야 고른 것으로 본다', () => {
+  const a = leaning(); assert.equal(a.feed(30, 0).picked, null); assert.equal(a.feed(30, 900).picked, null); assert.equal(a.feed(3, 1000).ready, true);
+  assert.equal(a.feed(24, 1100).side, 'right'); assert.equal(a.feed(24, 1400).picked, null); assert.equal(a.feed(5, 1450).side, null); // 스쳐 지나감
+  a.feed(-22, 1500); a.feed(-17, 1800); assert.equal(a.feed(-21, 2010).picked, 'left'); a.reset(); assert.equal(a.feed(-21, 3000).picked, null);
+  const b = leaning(); b.feed(0, 0); b.feed(25, 100); b.feed(-25, 400); assert.equal(b.feed(-25, 700).picked, null); assert.equal(b.feed(-25, 901).picked, 'left'); // 반대로 넘기면 처음부터 다시 셉니다
 });

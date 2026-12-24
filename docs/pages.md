@@ -20,7 +20,7 @@
 |---|---|---|---|
 | [/](https://aroo12358.github.io/travel-fx-scale/) | 여행 환율 저울 | 가려던 나라와 여행 이유를 고르면, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아요. 싱가포르 대신 일본이면 100만 원에 28.9만 원어치 더. | [home.png](../og/home.png) |
 | [/about/](https://aroo12358.github.io/travel-fx-scale/about/) | 재는 법과 만든 방법  | 여행 환율 저울이 어떤 자료로, 어떤 식으로 무게를 재는지, 무엇을 재지 않는지 적었어요. | [home.png](../og/home.png) |
-| [/today/](https://aroo12358.github.io/travel-fx-scale/today/) | 오늘의 가방 맞히기: 내 돈이 더 무거운 나라는?  | AI가 한 답에 나란히 추천한 두 나라, 100만 원은 어디서 더 무거울까요? 지금 환율로 재는 문제가 날마다 다섯 개씩 새로 나와요. | [today.png](../og/today.png) |
+| [/today/](https://aroo12358.github.io/travel-fx-scale/today/) | 오늘의 가방 맞히기: 내 돈이 더 무거운 나라는?  | AI가 한 답에 나란히 추천한 두 나라, 100만 원은 어디서 더 무거울까요? 지금 환율로 재는 문제가 날마다 다섯 개씩 나오고, 휴대폰을 저울처럼 기울여 답할 수 있어요. | [today.png](../og/today.png) |
 
 ## 나라
 

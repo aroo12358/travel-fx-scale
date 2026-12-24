@@ -25,7 +25,7 @@ await rm(at('dist/'), { recursive: true, force: true });
 for (const [p, html] of Object.entries({ ...pages, ...old })) { await mkdir(new URL('.', at(`dist/${p}`)), { recursive: true }); await writeFile(at(`dist/${p}`), html); }
 await mkdir(at('dist/assets/'), { recursive: true });
 for (const [from, to] of [['src/icons/icon-180.png', 'icon-180.png'], ['src/icons/icon-192.png', 'icon-192.png'], ['src/icons/icon-512.png', 'icon-512.png'], ['src/icon.svg', 'icon.svg']]) await cp(at(from), at(`dist/assets/${to}`));
-for (const [from, to] of [['src/app.js', 'app.js'], ['src/shared.mjs', 'shared.js'], ['src/states.mjs', 'states.js'], ['src/quiz.mjs', 'quiz.js'], ['src/draw.mjs', 'draw.js'], ['src/today.js', 'today.js']]) await writeFile(at(`dist/assets/${to}`), (await readFile(at(from), 'utf8')).replace(/'\.\/(shared|states|quiz|draw)\.mjs'/g, "'./$1.js'"));
+for (const [from, to] of [['src/app.js', 'app.js'], ['src/shared.mjs', 'shared.js'], ['src/states.mjs', 'states.js'], ['src/quiz.mjs', 'quiz.js'], ['src/draw.mjs', 'draw.js'], ['src/tilt.mjs', 'tilt.js'], ['src/today.js', 'today.js']]) await writeFile(at(`dist/assets/${to}`), (await readFile(at(from), 'utf8')).replace(/'\.\/(shared|states|quiz|draw|tilt)\.mjs'/g, "'./$1.js'"));
 await cp(at('src/fonts/'), at('dist/assets/fonts/'), { recursive: true });
 // 홈 화면에 추가하면 앱처럼 열리고, 인터넷이 끊겨도 마지막에 본 환율로 잽니다.
 await writeFile(at('dist/manifest.webmanifest'), JSON.stringify({ name: config.name, short_name: '환율 저울', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: '#57B6E0', theme_color: '#57B6E0', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }));
