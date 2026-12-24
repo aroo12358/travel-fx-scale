@@ -230,4 +230,5 @@ test('맨 먼저 말한 나라: 답에 나온 순서의 첫 나라를 같은 답
   const q = { answers: [ans('1', a, d, b), ans('2', a, d), ans('3', b, a), ans('4', x, a, b), ans('5', a)] }, f = firstPicks([q]);
   assert.deepEqual(f.rows.map((r) => [r.ai, r.first.name, r.top?.name || null]), [['1', '가', '나'], ['2', '가', null], ['3', '나', null]]);
   assert.equal(f.answers, 3); assert.equal(f.beaten, 1);
+  assert.equal(firstPicks([{ answers: [ans('1', { ...a, est: { month: '2026-10', max: 12 } }, b)] }]).beaten, 0, '차이가 어림 오차보다 작으면 세지 않는다');
 });

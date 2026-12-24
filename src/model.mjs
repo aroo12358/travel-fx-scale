@@ -86,13 +86,15 @@ export function answerSpread(questions) {
 /**
  * AI가 맨 먼저 적은 나라가 그 답에서 내 돈이 가장 무거운 나라였는지 봅니다. GenRank의 답 안 순번(rank)은 답에 나온 순서입니다.
  * 맨 먼저 적은 나라를 환율로 잴 수 없거나 견줄 나라가 없는 답은 뺍니다. 3% 넘게 무거워야 더 무거운 나라로 칩니다(저울과 같은 기준).
+ * 환율을 어림한 나라가 끼면 차이가 어림 오차보다도 커야 셉니다.
  */
 export function firstPicks(questions) {
   const rows = questions.flatMap((q) => q.answers.flatMap((a) => {
     const ok = a.picks.map((c) => ({ c, r: weigh(c, 1) })).filter((x) => x.r.status === 'ok'), first = ok.find((x) => x.c === a.first);
     if (!first || ok.length < 2) return [];
     const top = ok.reduce((x, y) => (y.r.power > x.r.power ? y : x));
-    return [{ q, ai: a.name, first: first.c, top: top.r.power / first.r.power > 1.03 ? top.c : null }];
+    const sure = 1 + Math.max(3, (first.c.est?.max || 0) + (top.c.est?.max || 0)) / 100;
+    return [{ q, ai: a.name, first: first.c, top: top.r.power / first.r.power > sure ? top.c : null }];
   }));
   return { rows, answers: rows.length, beaten: rows.filter((x) => x.top).length };
 }

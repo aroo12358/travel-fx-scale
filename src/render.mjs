@@ -312,16 +312,16 @@ ${firstTable(m, q, root)}<section class="who"><div class="wrap"><h2>무거운 �
 <section class="near"><div class="wrap"><a href="${root}index.html#questions">다른 질문 보기</a></div></section>`,
   });
 }
-/** AI마다 맨 먼저 말한 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라. 맨 먼저 말한 나라가 이미 가장 무거운 답은 한 줄로 묶습니다. */
+/** AI마다 맨 먼저 말한 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라. 더 무거운 나라가 없는 답은 한 줄로 묶습니다. */
 function firstTable(m, q, root) {
   const rows = m.firsts.rows.filter((x) => x.q === q), more = rows.filter((x) => x.top), n = rows.length, k = more.length; if (n < 2) return '';
   const cell = (c, num, extra = '') => `<a href="${root}country/${c.path}/index.html">${smallBag(kind(c), bagScale(w(c).power))}<span><b>${esc(c.name)}</b>${num}${extra}</span></a>`;
   const same = new Map(); for (const x of rows) if (!x.top) same.set(x.first, (same.get(x.first) || 0) + 1);
   const kept = [...same].sort((a, b) => b[1] - a[1]).map(([c, t]) => `<span class="nb"><a href="${root}country/${c.path}/index.html">${esc(c.name)}</a>(${t}곳)</span>`).join(', ');
-  const title = k === n ? `AI ${n}곳 모두<br>더 무거운 나라를 뒤에 적었어요` : k ? `AI ${n}곳 중 ${k}곳은<br>더 무거운 나라를 뒤에 적었어요` : '맨 먼저 말한 나라가<br>가장 무거웠어요';
-  return `<section class="qs"><div class="wrap"><h2>${title}</h2><p class="intro">AI 답은 맨 앞에 나온 나라부터 눈에 들어와요. 그 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라를 견줬어요.</p>
+  const title = k === n ? `AI ${n}곳 모두<br>더 무거운 나라를 뒤에 적었어요` : k ? `AI ${n}곳 중 ${k}곳은<br>더 무거운 나라를 뒤에 적었어요` : '맨 먼저 말한 나라보다<br>무거운 나라는 없었어요';
+  return `<section class="qs"><div class="wrap"><h2>${title}</h2><p class="intro">AI 답은 맨 앞에 나온 나라부터 눈에 들어와요. 그 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라를 견줬어요. 3% 넘게 차이 날 때만 셌어요.</p>
 ${k ? `<table class="firsts"><thead><tr><th scope="col">AI</th><th scope="col">맨 먼저 말한 나라</th><th scope="col">같은 답에서 가장 무거운 나라</th></tr></thead><tbody>${more.map((x) => `<tr><th scope="row">${esc(x.ai)}</th><td>${cell(x.first, `<i data-worth="${x.first.path}">${w(x.first).worth}만</i>`)}</td><td>${cell(x.top, `<i class="more" data-gain="${x.first.path}|${x.top.path}">${plus(gain(x.first, x.top, B, config.distortion))}만</i>`, `<small>${priceGap(x.first, x.top).short}</small>`)}</td></tr>`).join('')}</tbody></table>` : ''}
-${kept ? `<p class="off">맨 먼저 말한 나라가 가장 무거웠던 답: ${kept}</p>` : ''}</div></section>
+${kept ? `<p class="off">맨 먼저 말한 나라보다 무거운 나라가 없던 답: ${kept}</p>` : ''}</div></section>
 `;
 }
 function mostPicked(m, q) {
