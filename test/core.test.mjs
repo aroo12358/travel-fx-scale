@@ -8,7 +8,7 @@ import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
 import { roll, leaning } from '../src/tilt.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
-import { buildModel, purpose, answerSpread, monthly, lastWeek, movers } from '../src/model.mjs';
+import { buildModel, purpose, answerSpread, firstPicks, monthly, lastWeek, movers } from '../src/model.mjs';
 
 const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
 
@@ -223,4 +223,11 @@ test('기울기: 수평으로 한 번 든 뒤 0.5초 멈춰야 고른 것으로 
   assert.equal(a.feed(24, 1100).side, 'right'); assert.equal(a.feed(24, 1400).picked, null); assert.equal(a.feed(5, 1450).side, null); // 스쳐 지나감
   a.feed(-22, 1500); a.feed(-17, 1800); assert.equal(a.feed(-21, 2010).picked, 'left'); a.reset(); assert.equal(a.feed(-21, 3000).picked, null);
   const b = leaning(); b.feed(0, 0); b.feed(25, 100); b.feed(-25, 400); assert.equal(b.feed(-25, 700).picked, null); assert.equal(b.feed(-25, 901).picked, 'left'); // 반대로 넘기면 처음부터 다시 셉니다
+});
+test('맨 먼저 말한 나라: 답에 나온 순서의 첫 나라를 같은 답의 가장 무거운 나라와 견주고, 잴 수 없으면 뺀다', () => {
+  const c = (name, power) => ({ name, unit: '원', currency: name, fx: power && { now: 1, avg: power, better: 0, days: 10 }, est: null, price: null, real: null });
+  const [a, b, d, x] = [c('가', 1), c('나', 1.1), c('다', 1.02), c('라', null)], ans = (name, ...picks) => ({ name, status: 'ok', picks, first: picks[0] });
+  const q = { answers: [ans('1', a, d, b), ans('2', a, d), ans('3', b, a), ans('4', x, a, b), ans('5', a)] }, f = firstPicks([q]);
+  assert.deepEqual(f.rows.map((r) => [r.ai, r.first.name, r.top?.name || null]), [['1', '가', '나'], ['2', '가', null], ['3', '나', null]]);
+  assert.equal(f.answers, 3); assert.equal(f.beaten, 1);
 });

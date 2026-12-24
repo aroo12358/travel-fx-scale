@@ -34,9 +34,9 @@ export function buildModel(gr, fx) {
   const questions = gr.questions.map((q) => {
     const by = {};
     const answers = q.answers.map((a) => {
-      const picks = [], ai = gr.models.findIndex((m) => m.id === a.model);
+      const picks = [], ai = gr.models.findIndex((m) => m.id === a.model), head = a.picks.find((p) => slugToPath.has(p.slug) || findCountry(p.name));
       for (const p of a.picks) { const c = place(p); if (c && !picks.includes(c)) { picks.push(c); (by[c.path] ||= []).push(ai); } }
-      return { ...a, name: gr.models[ai]?.name || a.model, picks };
+      return { ...a, name: gr.models[ai]?.name || a.model, picks, first: head ? place(head) : null };
     });
     return { ...q, answers, by, n: answers.filter((a) => a.picks.length).length };
   }).filter((q) => q.n);
@@ -49,9 +49,9 @@ export function buildModel(gr, fx) {
   for (const q of [...questions].sort((a, b) => (b.pair?.score || 0) - (a.pair?.score || 0))) { q.pair = bestPair(q, get, used) || q.pair; if (q.pair) used.add(q.pair.from); }
   const ok = questions.flatMap((q) => q.answers.filter((a) => a.status === 'ok').map((a) => ({ ...a, question: q })));
   const talk = { answers: ok.length, price: ok.filter((a) => a.price).length, rate: ok.filter((a) => a.rate).length, quotes: ok.filter((a) => a.quote) };
-  const spread = answerSpread(questions);
+  const spread = answerSpread(questions), firsts = firstPicks(questions);
   const start = questions.filter((q) => q.pair).sort((a, b) => b.pair.score - a.pair.score)[0] || null;
-  return { ...gr, countries: list, rest, byPath, questions, start, spread, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
+  return { ...gr, countries: list, rest, byPath, questions, start, spread, firsts, talk, skipped, fxAsOf: fx.asOf, fxFrom: fx.from, pppYear: list.find((c) => c.priceYear)?.priceYear || null, known: countries.length };
 }
 
 /** 질문을 '여행 이유'로 줄입니다. 처음 보는 질문이면 null을 돌려주고, 화면은 질문 문장을 그대로 씁니다. */
@@ -81,6 +81,20 @@ export function answerSpread(questions) {
   if (!all.length) return null;
   const rows = questions.map((q) => all.filter((x) => x.q === q).sort((a, b) => b.gap - a.gap)[0]).filter(Boolean).sort((a, b) => b.gap - a.gap);
   return { answers: all.length, avg: all.reduce((s, x) => s + x.gap, 0) / all.length, big: all.filter((x) => x.gap >= 20).length, rows };
+}
+
+/**
+ * AI가 맨 먼저 적은 나라가 그 답에서 내 돈이 가장 무거운 나라였는지 봅니다. GenRank의 답 안 순번(rank)은 답에 나온 순서입니다.
+ * 맨 먼저 적은 나라를 환율로 잴 수 없거나 견줄 나라가 없는 답은 뺍니다. 3% 넘게 무거워야 더 무거운 나라로 칩니다(저울과 같은 기준).
+ */
+export function firstPicks(questions) {
+  const rows = questions.flatMap((q) => q.answers.flatMap((a) => {
+    const ok = a.picks.map((c) => ({ c, r: weigh(c, 1) })).filter((x) => x.r.status === 'ok'), first = ok.find((x) => x.c === a.first);
+    if (!first || ok.length < 2) return [];
+    const top = ok.reduce((x, y) => (y.r.power > x.r.power ? y : x));
+    return [{ q, ai: a.name, first: first.c, top: top.r.power / first.r.power > 1.03 ? top.c : null }];
+  }));
+  return { rows, answers: rows.length, beaten: rows.filter((x) => x.top).length };
 }
 
 /** 되감기용 기록. 통화마다 달별 평균 환율로 잰 무게(천분율)를 적습니다. */

@@ -102,3 +102,7 @@ test('나라 페이지는 같은 말을 줄마다 되풀이하지 않고, 바꿔
 test('화면 코드에 옛 휴대폰 브라우저(iOS 15.4, 삼성 인터넷 16)가 모르는 문법이 없다', opt, () => {
   for (const f of files.filter((x) => /assets\/[a-z]+\.js$/.test(x))) assert.doesNotMatch(readFileSync(f, 'utf8'), /\b(?:q|params|query)\.size\b|toSorted|toReversed|groupBy|structuredClone|findLast|\(\?<[=!]|AbortSignal\.(?:timeout|any)/, f);
 });
+test('맨 먼저 말한 나라: 질문 페이지의 줄 수를 더하면 첫 화면에 적은 수가 된다', opt, () => {
+  const home = pages.find(([x]) => x === 'index.html')[1].match(/답 (\d+)개 중 <b>(\d+)개<\/b>는 맨 먼저 말한/), rows = pages.filter(([f]) => f.startsWith('question/')).reduce((n, [, h]) => n + (h.match(/<tr><th scope="row">/g) || []).length, 0);
+  if (home) { assert.equal(rows, Number(home[2])); assert.ok(rows <= Number(home[1])); } else assert.equal(rows, 0);
+});

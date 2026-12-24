@@ -116,6 +116,8 @@ table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 @media(max-width:359px){.pan{font-size:13px}.top nav{gap:10px}}
 .top nav{gap:4px}.top nav a{min-width:44px;padding:0 7px;justify-content:center;margin-right:0}.top nav a:last-child{padding-right:0}.qlist.alts a{padding:9px 0}
 .foot{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+.firsts{width:100%;max-width:760px;margin-top:20px;font-size:16px;border-top:2px solid var(--ink)}.firsts th,.firsts td{padding:12px 10px 12px 0;border-color:#C3CED4;vertical-align:middle;line-height:1.35}.firsts thead th{font-size:14px;font-weight:500;color:var(--mute);padding:8px 10px 8px 0;vertical-align:bottom}.firsts tbody th{width:25%;font-weight:700;font-size:15px}.firsts td:last-child{width:42%;padding-right:0}.firsts a{display:flex;align-items:center;gap:8px;min-height:48px;text-decoration:none}.firsts a:hover b{text-decoration:underline}.firsts svg{flex:none;width:34px;height:39px}.firsts a>span{display:grid}.firsts i{font-style:normal}.firsts .more{font-weight:900}.firsts small{font-size:14px;color:var(--mute)}
+@media(max-width:359px){.firsts{font-size:15px}.firsts svg{width:20px;height:23px}.firsts a{gap:5px}.firsts th,.firsts td{padding-right:7px}.firsts tbody th{font-size:14px;width:28%}}
 /* 휴대폰을 가로로 눕혔을 때: 글은 왼쪽, 저울은 오른쪽. 화면이 파인 쪽도 비켜 갑니다. */
 @media(orientation:landscape) and (max-height:480px) and (min-width:560px){.wrap,.top{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 .sky:not(.game):not(.plain) .two{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0 28px;align-items:end}.sky h1{font-size:29px}.sky .lead{padding:6px 0 20px}.stage{width:280px}
