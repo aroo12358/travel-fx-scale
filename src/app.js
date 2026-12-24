@@ -42,14 +42,14 @@ function draw(drop) {
   document.querySelectorAll('a[href*="index.html"]').forEach((a) => {
     const [path, hash] = a.getAttribute('href').split('#'), [file, query] = path.split('?'), q = new URLSearchParams(query);
     if (budget === 100) q.delete('krw'); else q.set('krw', budget);
-    a.setAttribute('href', file + (q.size ? `?${q}` : '') + (hash ? `#${hash}` : ''));
+    a.setAttribute('href', file + (String(q) && `?${q}`) + (hash ? `#${hash}` : ''));
   });
 }
 function remember() {
   const q = new URLSearchParams();
   if (budget !== 100) q.set('krw', budget);
   if (why && (from.p !== D.first || why.key !== D.why || current !== from)) { q.set('to', from.p); q.set('for', why.key); if (current !== from) q.set('tag', current.p); }
-  try { history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash); } catch { /* 파일로 열었을 때 */ }
+  try { history.replaceState(null, '', location.pathname + (String(q) && `?${q}`) + location.hash); } catch { /* 파일로 열었을 때 */ }
 }
 if (input) {
   input.value = budget;

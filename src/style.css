@@ -114,3 +114,9 @@ table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .board.live .beam,.board.live .pan{transition:transform .12s linear}.pan.lean .plate{background:#fff;border-bottom-color:var(--red)}
 @media(prefers-reduced-motion:reduce){.beam,.pan,.pan .pb,.duo .pb{transition:none}}
 @media(max-width:359px){.pan{font-size:13px}.top nav{gap:10px}}
+.top nav{gap:4px}.top nav a{min-width:44px;padding:0 7px;justify-content:center;margin-right:0}.top nav a:last-child{padding-right:0}.qlist.alts a{padding:9px 0}
+.foot{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+/* 휴대폰을 가로로 눕혔을 때: 글은 왼쪽, 저울은 오른쪽. 화면이 파인 쪽도 비켜 갑니다. */
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px){.wrap,.top{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.sky:not(.game):not(.plain) .two{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0 28px;align-items:end}.sky h1{font-size:29px}.sky .lead{padding:6px 0 20px}.stage{width:280px}
+.game{padding-top:4px}.game .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,46%);gap:0 24px;text-align:left}.game h1{align-self:end;font-size:29px}.game .sub{margin:8px 0 0}#play{grid-area:1/2/3/3}#over{grid-column:1/3}.board{width:100%;height:250px;margin-top:0}.pan .pb{width:min(70%,128px)}.plate{width:min(88%,164px)}}

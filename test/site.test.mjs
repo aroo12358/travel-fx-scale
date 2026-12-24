@@ -99,3 +99,6 @@ test('나라 페이지는 같은 말을 줄마다 되풀이하지 않고, 바꿔
     for (const [, to, why, tag] of h.matchAll(/index\.html\?to=([a-z-]+)&amp;for=([^&"]+)&amp;tag=([a-z-]+)"/g)) { const q = D.questions.find((x) => x.key === decodeURIComponent(why)), hit = swaps(to, q, get, D.distortion, 3, tag).list.find((x) => x.p === tag); assert.ok(hit, `${f} ${to} ${tag}`); assert.notEqual(hit.price.kind, 'dear'); }
   }
 });
+test('화면 코드에 옛 휴대폰 브라우저(iOS 15.4, 삼성 인터넷 16)가 모르는 문법이 없다', opt, () => {
+  for (const f of files.filter((x) => /assets\/[a-z]+\.js$/.test(x))) assert.doesNotMatch(readFileSync(f, 'utf8'), /\b(?:q|params|query)\.size\b|toSorted|toReversed|groupBy|structuredClone|findLast|\(\?<[=!]|AbortSignal\.(?:timeout|any)/, f);
+});
