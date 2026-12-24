@@ -1,6 +1,6 @@
 # 여행 환율 저울
 
-**바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (신혼여행지를 스위스에서 이탈리아로 바꿔 단 화면: [`?to=switzerland&for=travel-countries-best-general-6&tag=italy`](https://aroo12358.github.io/travel-fx-scale/?to=switzerland&for=travel-countries-best-general-6&tag=italy))
+**바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (신혼여행지를 스위스에서 이탈리아로 바꿔 단 화면: [`?to=switzerland&for=honeymoon&tag=italy`](https://aroo12358.github.io/travel-fx-scale/?to=switzerland&for=honeymoon&tag=italy), 오늘의 문제: [`/today/`](https://aroo12358.github.io/travel-fx-scale/today/))
 
 **시연 영상(72초): https://youtu.be/HxWy5e80Zf8**
 
@@ -14,13 +14,27 @@
 | **정한 다음 할 일** | **AI 답 하나 안의 차이** | **지난주보다 무거워진 가방** |
 | ![항공권 찾아보기, 환율 넣은 질문 복사하기, 가방 맡겨두기 버튼](docs/next.png) | ![AI 답 하나에 적힌 나라끼리 무게 차이를 자 위에 올린 화면](docs/finding.png) | ![지난주보다 무게가 많이 바뀐 가방 세 개](docs/week.png) |
 
-화면 여섯 장은 모두 폭 390px 휴대폰 크기로 찍었습니다.
+화면은 모두 폭 390px 휴대폰 크기로 찍었습니다.
 
 ## 환율을 손으로 들어보기
 
 환율은 숫자로만 봐서는 감이 오지 않습니다. 그래서 가방을 **꾹 누르면 들리게** 만들었습니다. 내 돈이 가벼운 싱가포르 가방은 휙 들리고, 무거운 일본 가방은 덜덜 떨며 조금만 들립니다. 드는 동안 저울은 0이 되고, 놓으면 떨어지면서 숫자가 다시 찍힙니다. 안드로이드 휴대폰에서는 무거울수록 진동이 길어집니다.
 
 차이를 손으로 알 수 있게 실제 비율보다 크게 벌렸고, 재는 법 페이지에 그렇게 적었습니다. 계산은 `src/shared.mjs`의 `heft()`, 움직임은 `src/app.js`에 있습니다. 키보드(스페이스)로도 들 수 있고, 움직임 줄이기를 켜면 떨림 없이 들립니다.
+
+## 오늘의 가방 맞히기
+
+AI가 한 답에 나란히 추천한 두 나라 중 내 돈이 더 무거운 쪽을 고르는 문제가 **날마다 다섯 개** 새로 나옵니다. 누르면 저울이 진짜 무게만큼 기울고, 점수는 답을 가린 채 친구에게 보낼 수 있습니다. 다 풀면 문제에 나온 나라를 저울에 올려 대신 갈 나라까지 이어 봅니다.
+
+| 고르기 전 | 고른 뒤 | 다 푼 뒤 |
+|---|---|---|
+| ![저울 양쪽에 무게를 가린 가방 두 개가 놓인 문제 화면](docs/quiz.png) | ![저울이 무거운 쪽으로 기울고 두 나라의 무게가 찍힌 화면](docs/quiz-answer.png) | ![다섯 문제의 정답과 점수 보내기 버튼이 있는 마지막 화면](docs/quiz-done.png) |
+
+- **문제가 나오는 곳**: GenRank의 답 42개에서 한 답에 함께 적힌 나라 짝은 301쌍이고, 그중 100만 원에 3만 원어치 넘게 벌어지는 219쌍에서 뽑습니다. 문제마다 어느 AI의 어떤 답인지 적고 원문으로 잇습니다.
+- **서버 없이 모두 같은 문제**: 날짜와 나라 이름으로 순서를 정해서, 같은 날에는 누가 열어도 같은 문제가 나옵니다. 푼 기록은 브라우저에만 남습니다.
+- **물가가 거꾸로면 알려줍니다**: 환율로는 더 무거운데 물가가 더 비싼 나라면, 정답을 보여줄 때 그 말도 함께 적습니다.
+
+문제를 뽑는 규칙은 `src/quiz.mjs`의 `daily()`, 화면은 `src/today.js`에 있습니다.
 
 ## 두 자료를 합쳐야 보이는 것
 
@@ -39,6 +53,7 @@ AI가 한 답에 나란히 적은 나라들인데, 어느 나라를 고르느냐
 
 - **항공권 찾아보기**: 저울에 올린 나라의 항공권 검색을 새 창으로 엽니다.
 - **환율 넣은 질문 복사하기**: 지금 환율, 평소와의 차이, 현지 물가를 넣은 질문을 복사합니다. AI 답이 잘 말하지 않는 숫자를 대신 적어 줍니다.
+- **오늘의 가방 맞히기**: 자정마다 문제 다섯 개가 새로 나오고, 이어서 푼 날을 셉니다.
 - **지난주보다 바뀐 가방**: 지금 단 나라가 지난주보다 얼마나 무거워졌는지 늘 보이고, 자주 추천받는 20곳 중 가장 많이 바뀐 셋을 따로 보여줍니다. 환율이 나오는 날마다 바뀝니다.
 - **가방 맡겨두기**: 나라와 오늘 무게를 브라우저에 저장합니다. 다시 오면 맨 위에 "12월 20일에는 115만 원어치, 지금은 119.6만 원어치"처럼 그사이 달라진 무게가 뜹니다. 서버로 보내는 것은 없습니다.
 - **월요일마다 다시 재기**: 환전하기 전 4주 동안 월요일 아침에 알려주는 달력 파일을 받습니다.
@@ -70,29 +85,31 @@ AI가 한 답에 나란히 적은 나라들인데, 어느 나라를 고르느냐
 
 ## 페이지와 주소
 
-나라 64곳과 질문 7개가 저마다 주소를 갖습니다. 첫 화면과 재는 법을 더해 모두 73쪽이고, `scripts/build.mjs`가 완성된 HTML로 만들어 자바스크립트 없이도 내용이 읽힙니다. **73쪽의 주소, 제목, 설명, 공유 그림은 [docs/pages.md](docs/pages.md)에 모두 적었습니다.**
+나라 64곳과 질문 7개가 저마다 읽을 수 있는 주소를 갖습니다. 첫 화면, 오늘의 가방 맞히기, 재는 법을 더해 모두 74쪽이고, `scripts/build.mjs`가 완성된 HTML로 만들어 자바스크립트 없이도 내용이 읽힙니다. **74쪽의 주소, 제목, 설명, 공유 그림은 [docs/pages.md](docs/pages.md)에 모두 적었습니다.**
 
 | 주소 | 제목 | 공유 그림 |
 |---|---|---|
 | [`/`](https://aroo12358.github.io/travel-fx-scale/) 첫 화면 | 여행 환율 저울 | [home.png](og/home.png) |
 | [`/country/japan/`](https://aroo12358.github.io/travel-fx-scale/country/japan/) 나라 64쪽 중 하나 | 일본 여행 환율과 대신 갈 나라 | [japan.png](og/japan.png) |
 | [`/country/switzerland/`](https://aroo12358.github.io/travel-fx-scale/country/switzerland/) 나라 64쪽 중 하나 | 스위스 여행 환율과 대신 갈 나라 | [switzerland.png](og/switzerland.png) |
-| [`/question/travel-countries-best-general-6/`](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general-6/) 질문 7쪽 중 하나 | 신혼여행 가기 좋은 나라 추천해 줘 | [q-travel-countries-best-general-6.png](og/q-travel-countries-best-general-6.png) |
-| [`/question/travel-countries-best-general-4/`](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general-4/) 질문 7쪽 중 하나 | 물가 싸고 여행하기 좋은 나라 추천해 줘 | [q-travel-countries-best-general-4.png](og/q-travel-countries-best-general-4.png) |
+| [`/question/honeymoon/`](https://aroo12358.github.io/travel-fx-scale/question/honeymoon/) 질문 7쪽 중 하나 | 신혼여행 가기 좋은 나라 추천해 줘 | [q-honeymoon.png](og/q-honeymoon.png) |
+| [`/question/budget/`](https://aroo12358.github.io/travel-fx-scale/question/budget/) 질문 7쪽 중 하나 | 물가 싸고 여행하기 좋은 나라 추천해 줘 | [q-budget.png](og/q-budget.png) |
+| [`/today/`](https://aroo12358.github.io/travel-fx-scale/today/) 맞히기 | 오늘의 가방 맞히기: 내 돈이 더 무거운 나라는? | [today.png](og/today.png) |
 | [`/about/`](https://aroo12358.github.io/travel-fx-scale/about/) 재는 법 | 재는 법과 만든 방법 | [home.png](og/home.png) |
 
-제목, 설명, 공유 그림이 쪽마다 다른지는 `test/site.test.mjs`가 빌드할 때마다 확인합니다. 주소 목록은 [sitemap.xml](https://aroo12358.github.io/travel-fx-scale/sitemap.xml)에 있고 `robots.txt`는 모든 검색 로봇을 허용합니다.
+제목, 설명, 공유 그림이 쪽마다 다른지는 `test/site.test.mjs`가 빌드할 때마다 확인합니다. 주소 목록은 [sitemap.xml](https://aroo12358.github.io/travel-fx-scale/sitemap.xml)에 있고 `robots.txt`는 모든 검색 로봇을 허용합니다. 쪽마다 검색 로봇이 읽는 구조화 데이터(JSON-LD)로 어느 묶음에 든 페이지인지 적습니다. 주소를 바꾸기 전의 질문 링크도 새 주소로 이어집니다.
 
 ## 휴대폰 화면
 
 여행지는 대개 휴대폰으로 고르니까 휴대폰 화면을 먼저 만들고, 넓은 화면은 그다음에 폈습니다.
 
 - **설명을 읽지 않아도 되는 첫 화면**: 폭 360, 390, 412px에서 고르는 칸 두 개, 가방, 저울 숫자, 꼬리표 네 장이 스크롤 없이 844px 높이에 들어옵니다. 예산은 "100만 원은 90.7만 원어치"라는 문장 속 숫자라서, 고치면 바로 뒤가 바뀝니다.
-- **정보의 순서**: 고르기 → 무게 → 대신 갈 나라 → 그 나라로 정한 다음 할 일 → 근거. 긴 목록은 네 개까지만 펼쳐 둡니다.
+- **정보의 순서**: 고르기 → 무게 → 대신 갈 나라 → 그 나라로 정한 다음 할 일 → 근거. 긴 목록은 두 개만 펼쳐 두고 나머지는 눌러서 봅니다.
 - **글꼴과 색**: Gothic A1 하나(굵기 500, 700, 900), 본문 15px 이상, 덧붙임 14px. 바탕은 공항 카운터의 하늘색과 남색이고, 무게에 따라 가방만 빨강(무거움), 노랑(비슷함), 회색(가벼움)으로 바뀝니다. 크기도 함께 바뀌어 색을 구분하지 못해도 읽힙니다.
 - **손가락**: 버튼과 입력 칸은 높이 44px 이상입니다. 가방 위에서 밀어도 화면은 평소처럼 넘어갑니다.
 - **확인한 것**: 폭 320, 360, 375, 390, 412, 820px에서 나라 64곳과 예산 네 가지를 모두 넣어 숫자가 넘치지 않는지, 나라 64곳과 여행 이유 7개를 모두 짝지어 꼬리표 1,446번을 눌러 문구가 깨지지 않는지 확인했습니다.
-- 스타일은 첫 HTML에 들어 있어서, 글꼴이나 스크립트가 늦어도 배치가 먼저 나옵니다.
+- **가벼움**: 다른 사이트에서 불러오는 것이 하나도 없습니다. 글꼴도 이 사이트가 쓰는 글자만 떼어 굵기마다 36KB로 줄였습니다. 스타일은 첫 HTML에 들어 있어서, 글꼴이나 스크립트가 늦어도 배치가 먼저 나옵니다.
+- **접근성**: 자동 검사(axe)에서 첫 화면, 맞히기, 나라, 질문, 재는 법 화면 모두 걸린 항목이 없었습니다. 맞히기도 키보드만으로 풀 수 있고, 답은 화면 낭독기가 읽어 줍니다.
 
 ## 자료가 늦거나 오지 않을 때
 
@@ -162,7 +179,7 @@ API 키는 데이터를 받을 때만 환경 변수로 읽습니다. 배포되�
 | 위에 없는 통화 | [국제결제은행(BIS) 환율 통계](https://data.bis.org/topics/XRU) | 출처 표기 |
 | 물가 | [세계은행 PA.NUS.PRVT.PP](https://data.worldbank.org/indicator/PA.NUS.PRVT.PP) | CC BY 4.0 |
 | 여행비 짐작과 실제 | [컨슈머인사이트 보도자료(2024-07-29)](https://www.consumerinsight.co.kr/leisure-travel/r_Newsview?no=3557&PageNo=1) | 숫자 네 개를 출처와 함께 인용. 만든 사람의 경험이 아니라 여행자 조사 결과 |
-| 글꼴 | Gothic A1 | SIL Open Font License |
+| 글꼴 | [Gothic A1](https://github.com/google/fonts/tree/main/ofl/gothica1) | SIL Open Font License, 전문은 [`src/fonts/OFL.txt`](src/fonts/OFL.txt) |
 
 ## 만든 방법
 
@@ -174,6 +191,8 @@ API 키는 데이터를 받을 때만 환경 변수로 읽습니다. 배포되�
 src/genrank.mjs    GenRank API 읽기        src/fx.mjs, bis.mjs  환율과 물가
 src/model.mjs      두 자료 합치기          src/shared.mjs   무게와 대신 갈 나라 계산(함께 씀)
 src/render.mjs     페이지                  src/app.js       꼬리표, 들어보기, 되감기, 맡겨두기, 차트
+src/quiz.mjs       오늘의 문제 뽑기        src/today.js     맞히기 화면
 src/states.mjs     오류와 빈 결과 문구     src/sw.js        끊긴 인터넷에서 열기
+src/fonts/         쓰는 글자만 담은 글꼴   src/draw.mjs     가방과 저울 그림
 scripts/           받기, 빌드, 공유 그림   test/            계산과 빌드 결과 확인
 ```

@@ -15,6 +15,15 @@ export function heroBag(name, scale, kind = 'heavy') {
 <g class="plate"><rect x="34" y="262" width="322" height="34" rx="6" fill="#E6EBED"/><rect x="34" y="290" width="322" height="6" fill="#AEBBC2"/></g></svg>`;
 }
 
+/** 맞히기 문제의 가방. 답을 고르기 전에는 모두 같은 색, 같은 크기입니다. */
+export const labelSize = (name) => (name.length > 6 ? 17 : name.length > 5 ? 21 : name.length > 4 ? 24 : 30);
+export function pairBag(name, kind = 'plain') {
+  return `<svg class="pb" style="${Object.entries(bagTone(kind)).map((x) => x.join(':')).join(';')}" viewBox="-95 -246 190 246" role="img" aria-label="${esc(name)}"><g class="size" transform="scale(.86)"><g class="drop">
+<path d="M-34 -196V-226Q-34 -238 -22 -238H22Q34 -238 34 -226V-196" fill="none" style="stroke:var(--h)" stroke-width="10"/><rect x="-88" y="-198" width="176" height="186" rx="20" style="fill:var(--a)"/><path d="M40 -198H68Q88 -198 88 -178V-32Q88 -12 68 -12H40Z" style="fill:var(--b)"/>
+<path d="M-54 -176V-34M-20 -176V-34M14 -176V-34" style="stroke:var(--b)" stroke-width="6" stroke-linecap="round"/><path d="M-74 -184H30" style="stroke:var(--l)" stroke-width="5" stroke-linecap="round"/><rect x="-70" y="-12" width="26" height="12" rx="5" fill="#10222E"/><rect x="44" y="-12" width="26" height="12" rx="5" fill="#10222E"/>
+<g transform="rotate(-4 0 -100)"><rect x="-76" y="-130" width="152" height="60" rx="7" fill="#fff"/><text class="name" x="0" y="-90" text-anchor="middle" font-size="${labelSize(name)}" font-weight="900" fill="#10222E">${esc(name)}</text></g></g></g></svg>`;
+}
+
 /** 벨트 위 작은 가방. 빨강 = 평소보다 무거움, 노랑 = 비슷함, 회청 = 가벼움, 점선 = 재지 못함 */
 export function smallBag(kind, scale = 0.86) {
   const [a, b, h] = Object.values(bagTone(kind));

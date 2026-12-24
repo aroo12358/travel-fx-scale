@@ -8,7 +8,7 @@ import { talkLine } from '../src/render.mjs';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const files = existsSync(dist) ? walk(dist) : [];
-const pages = files.filter((f) => f.endsWith('.html')).map((f) => [f.slice(dist.length), readFileSync(f, 'utf8')]);
+const every = files.filter((f) => f.endsWith('.html')).map((f) => [f.slice(dist.length), readFileSync(f, 'utf8')]), moved = every.filter(([, h]) => h.includes('http-equiv="refresh"')), pages = every.filter((x) => !moved.includes(x));
 const opt = { skip: pages.length ? false : 'dist가 없습니다' };
 
 test('페이지마다 제목과 설명이 다르고 h1은 하나다', opt, () => {
@@ -48,7 +48,7 @@ test('첫 화면은 대신 갈 나라를 첫 HTML에 담고, AI끼리 견주는 
   assert.match(h, /<select id="from"/); assert.match(h, /<select id="why"/); assert.match(h, /data-tag="[a-z-]+" aria-pressed="true"/); assert.match(h, /class="swap"/);
   assert.doesNotMatch(h, /class="ais"|class="belt"/);
   const d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), known = new Set(d.countries.map((c) => c.p));
-  assert.ok(known.has(d.first)); assert.ok(d.questions.some((q) => q.slug === d.why)); for (const q of d.questions) for (const p of Object.keys(q.by)) assert.ok(known.has(p), p);
+  assert.ok(known.has(d.first)); assert.ok(d.questions.some((q) => q.key === d.why)); for (const q of d.questions) for (const p of Object.keys(q.by)) assert.ok(known.has(p), p);
 });
 test('느림, 실패, 끊김 안내가 첫 HTML과 화면 코드에 있다', opt, () => {
   for (const [f, h] of pages) { for (const t of ['불러오는 데 시간이 걸리고 있어요', '화면 기능을 불러오지 못했어요', '인터넷이 끊겨', 'onerror="netFailed()"', '<noscript>']) assert.ok(h.includes(t), `${f} ${t}`); }
@@ -62,6 +62,23 @@ test('나라와 질문 페이지는 저마다 다른 공유 그림을 쓰고, �
 test('홈 화면에 추가와 끊긴 인터넷: 적어 둔 파일이 모두 있다', opt, () => {
   const man = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8')); for (const x of man.icons) assert.ok(readFileSync(join(dist, x.src)).length > 1000);
   const sw = readFileSync(join(dist, 'sw.js'), 'utf8'); assert.doesNotMatch(sw, /__VERSION__/);
-  for (const f of sw.match(/const CORE = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map((x) => x.slice(1, -1)).filter((x) => x !== './')) assert.ok(readFileSync(join(dist, f)).length > 100, f);
-  for (const f of ['app.js', 'shared.js', 'states.js']) assert.doesNotMatch(readFileSync(join(dist, 'assets', f), 'utf8'), /from '\.\/[a-z]+\.mjs'/, f);
+  for (const f of sw.match(/const CORE = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map((x) => x.slice(1, -1)).filter((x) => x !== './')) assert.ok(readFileSync(join(dist, f.replace(/\/$/, '/index.html'))).length > 100, f);
+  for (const f of ['app.js', 'shared.js', 'states.js', 'quiz.js', 'draw.js', 'today.js']) assert.doesNotMatch(readFileSync(join(dist, 'assets', f), 'utf8'), /from '\.\/[a-z]+\.mjs'/, f);
+});
+test('맞히기 페이지는 첫 문제를 HTML에 담고, 문제에 나올 나라를 모두 싣는다', opt, () => {
+  const h = pages.find(([f]) => f === 'today/index.html')[1], d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), known = new Set(d.countries.map((c) => c.p));
+  assert.equal((h.match(/class="pan (left|right)"/g) || []).length, 2); assert.match(h, /GenRank\.com/); for (const q of d.questions) for (const [p, ais] of Object.entries(q.by)) { assert.ok(known.has(p), p); for (const a of ais) assert.ok(d.ais[a]); }
+  const first = pages.find(([f]) => f === 'index.html')[1], [, a, b] = first.match(/pick=([a-z-]+)[\s\S]*?pick=([a-z-]+)/); assert.ok(known.has(a) && known.has(b)); assert.notEqual(a, b);
+});
+test('예전 질문 주소는 읽기 쉬운 새 주소로 이어진다', opt, () => {
+  for (const [f, h] of moved) { const to = h.match(/url=\.\.\/([a-z-]+)\//)[1]; assert.ok(pages.some(([p]) => p === `question/${to}/index.html`), f); assert.match(h, /noindex/); }
+  const d = JSON.parse(pages.find(([f]) => f === 'index.html')[1].match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]); assert.equal(new Set(d.questions.map((q) => q.key)).size, d.questions.length);
+  for (const q of d.questions) for (const k of [q.key, q.slug]) assert.ok(every.some(([p]) => p === `question/${k}/index.html`), k);
+});
+test('글꼴은 사이트 안에 담고, 다른 곳에서 아무것도 불러오지 않는다', opt, () => {
+  for (const [f, h] of pages) {
+    const base = join(dist, dirname(f)); for (const [, u] of h.matchAll(/url\((?!["']?data:)([^)]+)\)/g)) assert.ok(existsSync(join(base, u)), `${f} ${u}`);
+    assert.doesNotMatch(h, /<(?:script|img|iframe)[^>]+src="https?:|<link[^>]+rel="(?:stylesheet|preconnect|preload)"[^>]+href="https?:/, f);
+  }
+  assert.match(readFileSync(join(dist, 'assets/fonts/OFL.txt'), 'utf8'), /SIL Open Font License/i);
 });

@@ -1,7 +1,8 @@
 import { cp, mkdir, readFile, rm, writeFile, access, readdir } from 'node:fs/promises';
 import { config } from '../config.mjs';
 import { buildModel, monthly } from '../src/model.mjs';
-import { home, country, question, about, notFound } from '../src/render.mjs';
+import { home, country, question, about, today, movedTo, notFound } from '../src/render.mjs';
+import { kst } from '../src/quiz.mjs';
 
 const sample = process.argv.includes('--sample');
 const at = (p) => new URL(`../${p}`, import.meta.url);
@@ -11,18 +12,21 @@ if (!sample && gr.sample) throw new Error('견본 자료로는 공개용 사이�
 const m = buildModel(gr, await json('data/fx.json'));
 m.css = (await readFile(at('src/style.css'), 'utf8')).trim(); // 첫 화면이 스타일 파일을 기다리지 않도록 HTML에 함께 넣습니다.
 m.og = new Set(await readdir(at('og/')).catch(() => []));
+m.today = kst(Date.now());
 m.status = sample ? {} : await json('data/status.json').catch(() => ({}));
 if (m.countries.length < 3) throw new Error('저울에 올릴 나라가 너무 적습니다. 이름 표를 확인하세요.');
 
-const pages = { 'index.html': home(m), 'about/index.html': about(m), '404.html': notFound(m) };
+const pages = { 'index.html': home(m), 'about/index.html': about(m), 'today/index.html': today(m), '404.html': notFound(m) };
 for (const c of m.countries) pages[`country/${c.path}/index.html`] = country(m, c);
-for (const q of m.questions) pages[`question/${q.slug}/index.html`] = question(m, q);
+for (const q of m.questions) pages[`question/${q.key}/index.html`] = question(m, q);
+const old = Object.fromEntries(m.questions.filter((q) => q.key !== q.slug).map((q) => [`question/${q.slug}/index.html`, movedTo(q)]));
 
 await rm(at('dist/'), { recursive: true, force: true });
-for (const [p, html] of Object.entries(pages)) { await mkdir(new URL('.', at(`dist/${p}`)), { recursive: true }); await writeFile(at(`dist/${p}`), html); }
+for (const [p, html] of Object.entries({ ...pages, ...old })) { await mkdir(new URL('.', at(`dist/${p}`)), { recursive: true }); await writeFile(at(`dist/${p}`), html); }
 await mkdir(at('dist/assets/'), { recursive: true });
 for (const [from, to] of [['src/icons/icon-180.png', 'icon-180.png'], ['src/icons/icon-192.png', 'icon-192.png'], ['src/icons/icon-512.png', 'icon-512.png'], ['src/icon.svg', 'icon.svg']]) await cp(at(from), at(`dist/assets/${to}`));
-for (const [from, to] of [['src/app.js', 'app.js'], ['src/shared.mjs', 'shared.js'], ['src/states.mjs', 'states.js']]) await writeFile(at(`dist/assets/${to}`), (await readFile(at(from), 'utf8')).replace(/'\.\/(shared|states)\.mjs'/g, "'./$1.js'"));
+for (const [from, to] of [['src/app.js', 'app.js'], ['src/shared.mjs', 'shared.js'], ['src/states.mjs', 'states.js'], ['src/quiz.mjs', 'quiz.js'], ['src/draw.mjs', 'draw.js'], ['src/today.js', 'today.js']]) await writeFile(at(`dist/assets/${to}`), (await readFile(at(from), 'utf8')).replace(/'\.\/(shared|states|quiz|draw)\.mjs'/g, "'./$1.js'"));
+await cp(at('src/fonts/'), at('dist/assets/fonts/'), { recursive: true });
 // 홈 화면에 추가하면 앱처럼 열리고, 인터넷이 끊겨도 마지막에 본 환율로 잽니다.
 await writeFile(at('dist/manifest.webmanifest'), JSON.stringify({ name: config.name, short_name: '환율 저울', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: '#57B6E0', theme_color: '#57B6E0', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }));
 await writeFile(at('dist/sw.js'), (await readFile(at('src/sw.js'), 'utf8')).replace('__VERSION__', `${m.week}-${m.fxAsOf}`));

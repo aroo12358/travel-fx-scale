@@ -118,20 +118,21 @@ export function priceGap(from, to) {
  * 물가도 낮거나 비슷한 나라를 먼저, 물가가 더 높은 나라를 나중에 둡니다. 같은 묶음에서는 무거운 순입니다.
  * q = { n: 답한 AI 수, by: { 나라 경로: [추천한 AI 번호] } }, get(경로) = 나라
  */
-export function swaps(fromPath, q, get, distortion, limit = 3) {
+export function swaps(fromPath, q, get, distortion, limit = 3, must = null) {
   const from = get(fromPath), base = weigh(from, 1, distortion), mine = q.by[fromPath] || [];
   const order = { cheap: 0, same: 0, unknown: 1, dear: 2 };
-  const list = Object.entries(q.by).flatMap(([p, ais]) => {
+  const every = Object.entries(q.by).flatMap(([p, ais]) => {
     const c = p === fromPath || ais.length < 2 ? null : get(p), r = c && weigh(c, 1, distortion);
     if (r?.status !== 'ok' || (base.status === 'ok' && r.power / base.power <= 1.03)) return [];
     return [{ p, c, power: r.power, ais: ais.length, both: ais.filter((a) => mine.includes(a)).length, price: priceGap(from, c) }];
-  }).sort((a, b) => order[a.price.kind] - order[b.price.kind] || b.power - a.power).slice(0, limit);
+  }).sort((a, b) => order[a.price.kind] - order[b.price.kind] || b.power - a.power), list = every.slice(0, limit), extra = every.find((x) => x.p === must);
+  if (extra && !list.includes(extra)) list[list.length - 1] = extra; // 주소로 지정해서 온 꼬리표는 순서에서 밀려도 보여줍니다.
   return { status: base.status !== 'ok' ? 'unmeasured' : list.length ? 'found' : 'best', list };
 }
 
 /** 꼬리표들과 그 위 한 줄. worn은 지금 가방에 달린 꼬리표입니다. */
-export function swapHtml(fromPath, worn, q, get, budget, distortion) {
-  const from = get(fromPath), s = swaps(fromPath, q, get, distortion), on = s.list.find((x) => x.p === worn), ask = q.url ? `“<a class="ext" href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.text)}</a>”` : `“${esc(q.text)}”`;
+export function swapHtml(fromPath, worn, q, get, budget, distortion, must) {
+  const from = get(fromPath), s = swaps(fromPath, q, get, distortion, 3, must), on = s.list.find((x) => x.p === worn), ask = q.url ? `“<a class="ext" href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.text)}</a>”` : `“${esc(q.text)}”`;
   const g = on && gain(from, on.c, budget, distortion), top = s.list[0];
   const why = on ? `${ask}라는 질문에 AI ${q.n}곳 중 ${on.ais}곳이 추천했고${on.both ? `, 그중 ${on.both}곳은 ${esc(from.name)}도 함께 추천했어요` : '요'}.`.replace('했고요.', '했어요.') : '';
   let lead;

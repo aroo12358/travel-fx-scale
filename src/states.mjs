@@ -28,12 +28,12 @@ export function sourceStatus(status, week, fxAsOf) {
 }
 
 /** 화면 기능이 느리거나, 받지 못했거나, 인터넷이 끊겼을 때. 파일을 받기 전에도 떠야 해서 HTML에 바로 넣습니다. */
-export const netScript = (fxAsOf) => `(function () {
+export const netScript = (fxAsOf, broken = '화면 기능을 불러오지 못했어요. 지금 보이는 숫자는 맞지만 나라와 예산은 바꿀 수 없어요.') => `(function () {
   var box = document.getElementById('net');
   var off = function () { return navigator.onLine === false ? '인터넷이 끊겨 ${day(fxAsOf)} 환율로 재고 있어요. 저울은 그대로 쓸 수 있어요.' : ''; };
   var slow = setTimeout(function () { box.textContent = '화면 기능을 불러오는 데 시간이 걸리고 있어요. 지금 보이는 숫자는 그대로 보셔도 돼요.'; }, 4000);
   window.netReady = function () { clearTimeout(slow); box.textContent = off(); };
-  window.netFailed = function () { clearTimeout(slow); box.innerHTML = '화면 기능을 불러오지 못했어요. 지금 보이는 숫자는 맞지만 나라와 예산은 바꿀 수 없어요. <button type="button" onclick="location.reload()">다시 불러오기</button>'; };
+  window.netFailed = function () { clearTimeout(slow); box.innerHTML = '${broken} <button type="button" onclick="location.reload()">다시 불러오기</button>'; };
   addEventListener('offline', function () { box.textContent = off(); });
   addEventListener('online', function () { box.textContent = ''; });
 })();`;

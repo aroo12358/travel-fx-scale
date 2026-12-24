@@ -36,8 +36,9 @@ export function buildModel(gr, fx) {
     });
     return { ...q, answers, by, n: answers.filter((a) => a.picks.length).length };
   }).filter((q) => q.n);
+  // 여행 이유로 줄인 이름과 주소를 붙입니다. 처음 보는 질문이거나 이름이 겹치면 질문 문장과 GenRank의 주소를 그대로 씁니다.
   const names = questions.map((q) => purpose(q.text));
-  questions.forEach((q, i) => { q.label = names[i] && names.indexOf(names[i]) === names.lastIndexOf(names[i]) ? names[i] : q.text; });
+  questions.forEach((q, i) => { const own = names[i] && names.indexOf(names[i]) === names.lastIndexOf(names[i]); q.label = own ? names[i] : q.text; q.key = own ? purposeKey(q.text) : q.slug; });
   // 점수가 높은 질문부터 짝을 정하고, 이미 나온 나라는 다른 질문에서 되도록 다시 쓰지 않습니다.
   const get = (p) => byPath.get(p), used = new Set();
   for (const q of questions) q.pair = bestPair(q, get);
@@ -50,8 +51,10 @@ export function buildModel(gr, fx) {
 }
 
 /** 질문을 '여행 이유'로 줄입니다. 처음 보는 질문이면 null을 돌려주고, 화면은 질문 문장을 그대로 씁니다. */
-const PURPOSES = [[/신혼/, '신혼여행'], [/부모님|효도/, '부모님과 가는 여행'], [/첫 해외|처음 가는/, '첫 해외여행'], [/겨울.*따뜻|따뜻.*겨울/, '따뜻한 겨울 여행'], [/물가|가성비/, '물가 싼 여행'], [/역사|문화/, '역사와 문화 여행'], [/혼자/, '혼자 가는 여행'], [/비행/, '비행시간 짧은 여행'], [/아이/, '아이와 가는 여행'], [/가장 좋은/, '어디든 좋은 여행']];
+const PURPOSES = [[/신혼/, '신혼여행', 'honeymoon'], [/부모님|효도/, '부모님과 가는 여행', 'parents'], [/첫 해외|처음 가는/, '첫 해외여행', 'first-trip'], [/겨울.*따뜻|따뜻.*겨울/, '따뜻한 겨울 여행', 'warm-winter'], [/물가|가성비/, '물가 싼 여행', 'budget'], [/역사|문화/, '역사와 문화 여행', 'culture'], [/혼자/, '혼자 가는 여행', 'solo'], [/비행/, '비행시간 짧은 여행', 'short-flight'], [/아이/, '아이와 가는 여행', 'kids'], [/가장 좋은/, '어디든 좋은 여행', 'best']];
 export const purpose = (text) => PURPOSES.find(([re]) => re.test(text))?.[1] || null;
+/** 주소에 쓰는 짧은 이름. 예: ?for=honeymoon, /question/honeymoon/ */
+export const purposeKey = (text) => PURPOSES.find(([re]) => re.test(text))?.[2] || null;
 
 /** 이 질문에서 보여줄 짝 하나. 많은 AI가 추천했는데 바꿨을 때 차이가 큰 나라를 고르고, 물가가 더 높아지는 짝은 뒤로 미룹니다. */
 export function bestPair(q, get, skip = new Set()) {

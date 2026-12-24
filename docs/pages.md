@@ -1,4 +1,4 @@
-# 페이지 73쪽의 제목, 설명, 공유 그림
+# 페이지 74쪽의 제목, 설명, 공유 그림
 
 `npm run build && npm run pages`로 만든 목록입니다. 설명에 든 숫자는 환율이 바뀌면 함께 바뀝니다(2026-12-23 환율 기준).
 
@@ -6,20 +6,21 @@
 
 | 주소 | 제목 | 설명 | 공유 그림 |
 |---|---|---|---|
-| [/question/countries-visit-ko/](https://aroo12358.github.io/travel-fx-scale/question/countries-visit-ko/) | 여행하기 가장 좋은 나라는 어디인가?  | “여행하기 가장 좋은 나라는 어디인가?”라고 묻자 AI 6곳이 추천한 나라 23곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-countries-visit-ko.png](../og/q-countries-visit-ko.png) |
-| [/question/travel-countries-best-general/](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general/) | 역사와 문화 볼거리 많은 나라 추천해 줘  | “역사와 문화 볼거리 많은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 13곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-travel-countries-best-general.png](../og/q-travel-countries-best-general.png) |
-| [/question/travel-countries-best-general-2/](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general-2/) | 첫 해외여행으로 가기 좋은 나라 추천해 줘  | “첫 해외여행으로 가기 좋은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 5곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-travel-countries-best-general-2.png](../og/q-travel-countries-best-general-2.png) |
-| [/question/travel-countries-best-general-3/](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general-3/) | 부모님 모시고 효도여행 가기 좋은 나라 어디야?  | “부모님 모시고 효도여행 가기 좋은 나라 어디야?”라고 묻자 AI 6곳이 추천한 나라 9곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-travel-countries-best-general-3.png](../og/q-travel-countries-best-general-3.png) |
-| [/question/travel-countries-best-general-4/](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general-4/) | 물가 싸고 여행하기 좋은 나라 추천해 줘  | “물가 싸고 여행하기 좋은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 21곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-travel-countries-best-general-4.png](../og/q-travel-countries-best-general-4.png) |
-| [/question/travel-countries-best-general-5/](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general-5/) | 겨울에 따뜻하게 여행할 수 있는 나라 어디야?  | “겨울에 따뜻하게 여행할 수 있는 나라 어디야?”라고 묻자 AI 6곳이 추천한 나라 13곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 인도네시아, 100만 원이 114.5만 원어치예요. | [q-travel-countries-best-general-5.png](../og/q-travel-countries-best-general-5.png) |
-| [/question/travel-countries-best-general-6/](https://aroo12358.github.io/travel-fx-scale/question/travel-countries-best-general-6/) | 신혼여행 가기 좋은 나라 추천해 줘  | “신혼여행 가기 좋은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 15곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-travel-countries-best-general-6.png](../og/q-travel-countries-best-general-6.png) |
+| [/question/best/](https://aroo12358.github.io/travel-fx-scale/question/best/) | 여행하기 가장 좋은 나라는 어디인가?  | “여행하기 가장 좋은 나라는 어디인가?”라고 묻자 AI 6곳이 추천한 나라 23곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-best.png](../og/q-best.png) |
+| [/question/budget/](https://aroo12358.github.io/travel-fx-scale/question/budget/) | 물가 싸고 여행하기 좋은 나라 추천해 줘  | “물가 싸고 여행하기 좋은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 21곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-budget.png](../og/q-budget.png) |
+| [/question/culture/](https://aroo12358.github.io/travel-fx-scale/question/culture/) | 역사와 문화 볼거리 많은 나라 추천해 줘  | “역사와 문화 볼거리 많은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 13곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-culture.png](../og/q-culture.png) |
+| [/question/parents/](https://aroo12358.github.io/travel-fx-scale/question/parents/) | 부모님 모시고 효도여행 가기 좋은 나라 어디야?  | “부모님 모시고 효도여행 가기 좋은 나라 어디야?”라고 묻자 AI 6곳이 추천한 나라 9곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-parents.png](../og/q-parents.png) |
+| [/question/honeymoon/](https://aroo12358.github.io/travel-fx-scale/question/honeymoon/) | 신혼여행 가기 좋은 나라 추천해 줘  | “신혼여행 가기 좋은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 15곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-honeymoon.png](../og/q-honeymoon.png) |
+| [/question/first-trip/](https://aroo12358.github.io/travel-fx-scale/question/first-trip/) | 첫 해외여행으로 가기 좋은 나라 추천해 줘  | “첫 해외여행으로 가기 좋은 나라 추천해 줘”라고 묻자 AI 6곳이 추천한 나라 5곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 일본, 100만 원이 119.6만 원어치예요. | [q-first-trip.png](../og/q-first-trip.png) |
+| [/question/warm-winter/](https://aroo12358.github.io/travel-fx-scale/question/warm-winter/) | 겨울에 따뜻하게 여행할 수 있는 나라 어디야?  | “겨울에 따뜻하게 여행할 수 있는 나라 어디야?”라고 묻자 AI 6곳이 추천한 나라 13곳을 지금 환율로 쟀어요. 내 돈이 가장 무거운 곳은 인도네시아, 100만 원이 114.5만 원어치예요. | [q-warm-winter.png](../og/q-warm-winter.png) |
 
-## 첫 화면과 재는 법
+## 첫 화면, 맞히기, 재는 법
 
 | 주소 | 제목 | 설명 | 공유 그림 |
 |---|---|---|---|
 | [/](https://aroo12358.github.io/travel-fx-scale/) | 여행 환율 저울 | 가려던 나라와 여행 이유를 고르면, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아요. 싱가포르 대신 일본이면 100만 원에 28.9만 원어치 더. | [home.png](../og/home.png) |
 | [/about/](https://aroo12358.github.io/travel-fx-scale/about/) | 재는 법과 만든 방법  | 여행 환율 저울이 어떤 자료로, 어떤 식으로 무게를 재는지, 무엇을 재지 않는지 적었어요. | [home.png](../og/home.png) |
+| [/today/](https://aroo12358.github.io/travel-fx-scale/today/) | 오늘의 가방 맞히기: 내 돈이 더 무거운 나라는?  | AI가 한 답에 나란히 추천한 두 나라, 100만 원은 어디서 더 무거울까요? 지금 환율로 재는 문제가 날마다 다섯 개씩 새로 나와요. | [today.png](../og/today.png) |
 
 ## 나라
 

@@ -7,10 +7,10 @@ const by = new Map((D.countries || []).map((c) => [c.p, c]));
 const params = new URLSearchParams(location.search);
 const input = $('#krw');
 let budget = clampBudget(params.get('krw')) || 100;
-const get = (p) => by.get(p), qs = new Map((D.questions || []).map((q) => [q.slug, q]));
+const get = (p) => by.get(p), qs = new Map((D.questions || []).flatMap((q) => [[q.slug, q], [q.key, q]])); // 예전 주소와 맡긴 기록에는 긴 이름이 남아 있습니다
 let from = by.get(params.get('to')) || by.get(D.first); // 가려던 나라
 let why = qs.get(params.get('for')) || qs.get(D.why); // 여행 이유
-const canWear = (p) => why && swaps(from.p, why, get, D.distortion).list.some((x) => x.p === p);
+const must = params.get('tag'), canWear = (p) => why && swaps(from.p, why, get, D.distortion, 3, p).list.some((x) => x.p === p);
 let current = canWear(params.get('tag')) ? by.get(params.get('tag')) : from; // 지금 가방에 달린 꼬리표
 const start = !location.search;
 let past = null; // 되감은 달의 번호. null이면 지금
@@ -24,7 +24,7 @@ function draw(drop) {
     read(display(current, budget, D.distortion));
     // 아래 문구는 모두 빌드 때와 같은 함수가 만들고, 나라 이름과 질문은 그 안에서 이스케이프합니다.
     $('#result').innerHTML = resultHtml(current, budget, D.distortion);
-    if (why) { const s = swapHtml(from.p, current.p, why, get, budget, D.distortion); $('#lead').innerHTML = s.lead; $('#because').innerHTML = s.why; $('#week').innerHTML = weekText(current, budget, D.distortion); $('#tags').innerHTML = s.tags; }
+    if (why) { const s = swapHtml(from.p, current.p, why, get, budget, D.distortion, must); $('#lead').innerHTML = s.lead; $('#because').innerHTML = s.why; $('#week').innerHTML = weekText(current, budget, D.distortion); $('#tags').innerHTML = s.tags; }
     $('#bag').setAttribute('transform', `translate(180 262) scale(${(r.status === 'ok' ? bagScale(r.power) : 0.86).toFixed(3)})`);
     for (const [k, v] of Object.entries(bagTone(r.kind))) $('svg.bag').style.setProperty(k, v);
     const tag = $('#tag'); tag.textContent = current.name; tag.setAttribute('font-size', current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19);
@@ -48,7 +48,7 @@ function draw(drop) {
 function remember() {
   const q = new URLSearchParams();
   if (budget !== 100) q.set('krw', budget);
-  if (why && (from.p !== D.first || why.slug !== D.why || current !== from)) { q.set('to', from.p); q.set('for', why.slug); if (current !== from) q.set('tag', current.p); }
+  if (why && (from.p !== D.first || why.key !== D.why || current !== from)) { q.set('to', from.p); q.set('for', why.key); if (current !== from) q.set('tag', current.p); }
   try { history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash); } catch { /* 파일로 열었을 때 */ }
 }
 if (input) {
@@ -61,7 +61,7 @@ if (input) {
   input.addEventListener('blur', () => { input.value = budget; $('#krw-err').hidden = true; input.removeAttribute('aria-invalid'); });
 }
 if (why) {
-  $('#from').value = from.p; $('#why').value = why.slug;
+  $('#from').value = from.p; $('#why').value = why.key;
   $('#from').addEventListener('change', (e) => { from = current = by.get(e.target.value); draw(true); remember(); });
   $('#why').addEventListener('change', (e) => { why = qs.get(e.target.value); current = from; draw(true); remember(); });
   $('#tags').addEventListener('click', (e) => {
@@ -78,7 +78,7 @@ function next() {
   $('#fly').href = `https://www.google.com/search?q=${encodeURIComponent(`인천 ${current.name} 항공권`)}`;
   $('#ask-line').textContent = askLine(current, why.label, budget, D.distortion);
 }
-const here = () => { const u = new URL(location.pathname, location.href); u.search = new URLSearchParams({ ...(budget === 100 ? {} : { krw: budget }), to: from.p, for: why.slug, ...(current === from ? {} : { tag: current.p }) }); return u.href; };
+const here = () => { const u = new URL(location.pathname, location.href); u.search = new URLSearchParams({ ...(budget === 100 ? {} : { krw: budget }), to: from.p, for: why.key, ...(current === from ? {} : { tag: current.p }) }); return u.href; };
 const copy = (t) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('복사할 수 없는 브라우저')));
 
 // 가방 맡겨두기: 이 브라우저에만 저장하고, 다시 오면 그사이 달라진 무게를 맨 위에 보여줍니다.
@@ -150,12 +150,12 @@ async function picture(g) {
   const power = past === null ? weigh(current, 1, D.distortion).power : null, W = 1080, c = el('canvas'), x = c.getContext('2d'), svg = $('svg.bag').cloneNode(true);
   c.width = W; c.height = 1350; svg.querySelectorAll('text').forEach((t) => t.remove()); svg.setAttribute('width', 390); svg.setAttribute('height', 296); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.querySelector('.drop').removeAttribute('style');
   const img = new Image(); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`; await img.decode();
-  const k = 2.4, ox = (W - 390 * k) / 2, oy = 905 - 296 * k, put = (t, size, y, color, weight = 900) => { x.fillStyle = color; for (let z = size; z > 20; z -= 2) { x.font = `${weight} ${z}px 'Gothic A1', sans-serif`; if (x.measureText(t).width < W - 120) break; } x.fillText(t, W / 2, y); };
+  const k = 2.4, ox = (W - 390 * k) / 2, oy = 905 - 296 * k, put = (t, size, y, color, weight = 900) => { x.fillStyle = color; for (let z = size; z > 20; z -= 2) { x.font = `${weight} ${z}px 'Gothic A1', 'Gothic A1 Rest', sans-serif`; if (x.measureText(t).width < W - 120) break; } x.fillText(t, W / 2, y); };
   x.textAlign = 'center'; x.fillStyle = '#57B6E0'; x.fillRect(0, 0, W, 905); x.fillStyle = '#10222E'; x.fillRect(0, 905, W, 445);
   put(current === from ? `${why.label}, ${current.name}` : `${from.name} 대신 ${current.name}`, 84, 142, '#10222E');
   x.drawImage(img, ox, oy, 390 * k, 296 * k);
   x.save(); x.translate(ox, oy); x.scale(k, k); x.translate(180, 262); const s = bagScale(power ?? H.k[current.cur][past] / 1000); x.scale(s, s); x.translate(64, -150); x.rotate((8 * Math.PI) / 180); x.translate(-64, 150);
-  x.fillStyle = '#10222E'; x.font = `900 ${current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19}px 'Gothic A1', sans-serif`; x.fillText(current.name, 86, -126); x.restore();
+  x.fillStyle = '#10222E'; x.font = `900 ${current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19}px 'Gothic A1', 'Gothic A1 Rest', sans-serif`; x.fillText(current.name, 86, -126); x.restore();
   put(`${whole(budget)}만 원은 ${$('#readout').textContent}`, 74, 1035, '#fff');
   put(g ? `${g}만 원어치 더 무거워요` : past === null ? $('#week').textContent || '지금 환율로 달았어요' : `${monthLabel(H.months[past])} 환율`, 50, 1120, '#8FE0FF');
   put('여행 환율 저울  aroo12358.github.io/travel-fx-scale', 34, 1235, '#D5E0E6', 700); put(`환율 ${D.fxAsOf} 기준. AI 추천 출처: GenRank.com`, 28, 1285, '#B4C4CD', 500);
@@ -175,8 +175,8 @@ if (why) {
   $('#keep').addEventListener('click', () => {
     const r = weigh(current, 1, D.distortion);
     if (r.status !== 'ok') return done(`${current.name} 가방은 무게를 잴 수 없어서 맡아두지 못해요.`);
-    const now = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), rest = kept().filter((o) => !(o.c === current.p && o.f === from.p && o.q === why.slug));
-    done(store([{ c: current.p, f: from.p, q: why.slug, b: budget, w: r.power, d: now }, ...rest].slice(0, 5)) ? `${current.name} 가방을 맡아둘게요. 이 브라우저로 다시 오면 그사이 달라진 무게를 맨 위에 적어둘게요.` : '이 브라우저는 저장을 막아 둬서 맡길 수 없어요. 결과 보내기로 주소를 남겨 주세요.');
+    const now = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), rest = kept().filter((o) => !(o.c === current.p && o.f === from.p && qs.get(o.q) === why));
+    done(store([{ c: current.p, f: from.p, q: why.key, b: budget, w: r.power, d: now }, ...rest].slice(0, 5)) ? `${current.name} 가방을 맡아둘게요. 이 브라우저로 다시 오면 그사이 달라진 무게를 맨 위에 적어둘게요.` : '이 브라우저는 저장을 막아 둬서 맡길 수 없어요. 결과 보내기로 주소를 남겨 주세요.');
   });
   $('#cal').addEventListener('click', () => {
     const t = new Date(); t.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7));

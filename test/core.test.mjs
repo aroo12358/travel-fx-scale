@@ -179,3 +179,33 @@ test('자료 상태: GenRank API나 환율을 받지 못하면 어느 날짜 자
   const x = sourceStatus({ fx: ok, genrank: no }, '2026-12-20', '2026-12-23'); assert.equal(x.ok, false); assert.match(x.text, /12월 25일 1시 50분.*GenRank API가 응답하지 않아 2026년 12월 20일 주/); assert.doesNotMatch(x.text, /환율을 받지/);
   assert.match(sourceStatus({ fx: no, genrank: ok }, '2026-12-20', '2026-12-23').text, /환율을 받지 못해 2026년 12월 23일/);
 });
+
+// 오늘의 가방 맞히기
+const Q = await import('../src/quiz.mjs');
+const spot = (p, rank, cur, power) => ({ p, name: p, rank, cur, unit: '원', fx: { now: 100, avg: 100 * power, better: 10, days: 2500 } });
+const spots = [['a', 1, 'A', 1.2], ['b', 2, 'B', 1.18], ['c', 3, 'C', 1.0], ['d', 4, 'D', 0.9], ['e', 5, 'E', 1.1], ['f', 6, 'F', 0.95], ['g', 7, 'E', 1.1]].map((x) => spot(...x)), pick = (p) => spots.find((c) => c.p === p);
+const asked = [{ slug: 'q1', text: '첫째', by: { a: [0, 1], b: [0], c: [1], d: [0, 1], e: [0], f: [1], g: [0] } }];
+test('맞히기: 한 답에 함께 적힌 나라끼리만 짝을 짓고, 차이가 작은 짝은 내지 않는다', () => {
+  const all = Q.answerPairs(asked, pick, 1.15), keys = all.map((x) => x.k);
+  assert.ok(keys.includes('a|b')); assert.ok(!keys.includes('b|c')); assert.deepEqual(all.find((x) => x.k === 'a|d').seen, [['q1', 0], ['q1', 1]]);
+  for (let i = 0; i < 50; i++) for (const t of Q.daily(asked, pick, 1.15, `s${i}`)) {
+    assert.ok(Math.abs(pick(t.left).fx.avg - pick(t.right).fx.avg) >= 3); assert.equal(t.heavy, pick(t.left).fx.avg > pick(t.right).fx.avg ? t.left : t.right); assert.ok(keys.includes([t.left, t.right].sort().join('|')));
+  }
+});
+test('맞히기: 같은 날은 같은 문제, 다른 날은 다른 문제이고 쉬운 것부터 나온다', () => {
+  const day = (d) => Q.daily(asked, pick, 1.15, d), gaps = day('2026-12-25').map((t) => Math.abs(pick(t.left).fx.avg - pick(t.right).fx.avg));
+  assert.deepEqual(day('2026-12-25'), day('2026-12-25')); assert.deepEqual(gaps, [...gaps].sort((x, y) => y - x));
+  assert.ok(new Set(Array.from({ length: 30 }, (_, i) => JSON.stringify(day(`d${i}`).map((t) => t.key)))).size > 5); assert.deepEqual(Q.daily([], pick, 1.15, 'x'), []);
+});
+test('맞히기: 날짜는 한국 시각으로 바뀌고, 하루라도 거르면 이어 푼 날이 1부터다', () => {
+  assert.equal(Q.kst(Date.parse('2026-12-24T14:59:00Z')), '2026-12-24'); assert.equal(Q.kst(Date.parse('2026-12-24T15:00:00Z')), '2026-12-25');
+  assert.equal(Q.streak(null, '2026-12-25'), 1); assert.equal(Q.streak({ d: '2026-12-24', run: 3 }, '2026-12-25'), 4); assert.equal(Q.streak({ d: '2026-12-23', run: 3 }, '2026-12-25'), 1); assert.equal(Q.streak({ d: '2026-12-25', run: 4 }, '2026-12-25'), 4); assert.equal(Q.streak({ d: '2026-12-31', run: 1 }, '2027-01-01'), 2);
+});
+test('맞히기: 보내는 글에는 점수만 있고 답은 없다', () => {
+  const t = Q.shareText('2026-12-25', [true, false, true]); assert.match(t, /12월 25일/); assert.match(t, /2\/3/); for (const c of spots) assert.ok(!t.includes(`${c.name} `));
+  assert.match(Q.answerHtml({ heavy: 'a', light: 'd' }, false, pick, 1.15), /아쉬워요.*30만 원어치/);
+});
+test('주소로 지정한 꼬리표는 세 번째 밖이어도 보여주고, 조건에 맞지 않으면 보여주지 않는다', () => {
+  const q = { slug: 'q', text: 'q', n: 2, by: Object.fromEntries('abcde'.split('').map((x) => [x, [0, 1]])) }, list = (must) => swaps('d', q, pick, 1.15, 3, must).list.map((x) => x.p);
+  assert.deepEqual(list(), ['a', 'b', 'e']); assert.deepEqual(list('c'), ['a', 'b', 'c']); assert.deepEqual(list('a'), ['a', 'b', 'e']); assert.deepEqual(list('d'), ['a', 'b', 'e']); assert.deepEqual(list('zz'), ['a', 'b', 'e']);
+});
