@@ -1,0 +1,39 @@
+// 빌드된 페이지를 실제로 읽어 확인합니다. 먼저 npm run build 또는 build:sample이 필요합니다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { talkLine } from '../src/render.mjs';
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+const files = existsSync(dist) ? walk(dist) : [];
+const pages = files.filter((f) => f.endsWith('.html')).map((f) => [f.slice(dist.length), readFileSync(f, 'utf8')]);
+const opt = { skip: pages.length ? false : 'dist가 없습니다' };
+
+test('페이지마다 제목과 설명이 다르고 h1은 하나다', opt, () => {
+  for (const k of [/<title>(.*?)<\/title>/, /<meta name="description" content="(.*?)">/]) { const v = pages.map(([, h]) => h.match(k)[1]); assert.equal(new Set(v).size, v.length); }
+  for (const [f, h] of pages) assert.equal(h.match(/<h1/g).length, 1, f);
+});
+test('첫 HTML에 결과와 출처, 측정 주가 들어 있다', opt, () => {
+  for (const [f, h] of pages) { assert.match(h, /출처: GenRank\.com/, f); assert.match(h, /\d{4}년 \d+월 \d+일에 시작한 주 측정/, f); }
+  assert.match(pages.find(([f]) => f === 'index.html')[1], /만 원어치<\/output>/);
+});
+test('사이트 안 링크와 파일은 모두 있다', opt, () => {
+  for (const [f, h] of pages) for (const [, u] of h.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    if (/^(https?:|#|mailto:)/.test(u)) continue;
+    const p = join(dist, dirname(f), decodeURIComponent(u.split(/[?#]/)[0]));
+    assert.ok(existsSync(p) && (statSync(p).isFile() || existsSync(join(p, 'index.html'))), `${f} → ${u}`);
+  }
+});
+test('빈 값이 글자로 새어 나오지 않고, 키 모양 문자열이 없다', opt, () => {
+  for (const f of files.filter((x) => /\.(html|js|mjs|css|xml|txt)$/.test(x))) { const h = readFileSync(f, 'utf8'); assert.doesNotMatch(h, /grk_[A-Za-z0-9]|Bearer /, f); if (f.endsWith('.html')) assert.doesNotMatch(h.replace(/<script[\s\S]*?<\/script>/g, ''), /undefined|NaN|\[object|null/, f); }
+});
+test('화면에 보이지 않는 글로 심사 AI에게 말을 걸지 않는다', opt, () => {
+  for (const [f, h] of pages) assert.doesNotMatch(h, /<!--|display:\s*none|심사/, f);
+});
+test('환율 언급 문장은 센 결과를 따라간다', () => {
+  assert.match(talkLine({ answers: 42, price: 30, rate: 0 }), /드물었어요/);
+  assert.match(talkLine({ answers: 42, price: 30, rate: 25 }), /절반을 넘었어요/);
+  assert.doesNotMatch(talkLine({ answers: 42, price: 12, rate: 10 }), /드물|절반/);
+});

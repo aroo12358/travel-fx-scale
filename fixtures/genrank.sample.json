@@ -1,0 +1,2446 @@
+{
+ "sample": true,
+ "week": "2026-12-20",
+ "previousWeek": "2026-12-13",
+ "window": {
+  "from_week": "2026-11-29",
+  "to_week": "2026-12-20"
+ },
+ "methodology": "sample",
+ "fetchedAt": "2026-12-24T00:00:00.000Z",
+ "category": {
+  "key": "places-travel-countries",
+  "name": "국가"
+ },
+ "models": [
+  {
+   "id": "sample-1",
+   "name": "GPT-6 Luna"
+  },
+  {
+   "id": "sample-2",
+   "name": "Naver AI Briefing"
+  },
+  {
+   "id": "sample-3",
+   "name": "Naver AI Tab"
+  },
+  {
+   "id": "sample-4",
+   "name": "Claude Haiku 5.5"
+  },
+  {
+   "id": "sample-5",
+   "name": "Gemini 3.5 Flash-Lite"
+  },
+  {
+   "id": "sample-6",
+   "name": "Google AI Overviews"
+  }
+ ],
+ "entities": [
+  {
+   "slug": "일본",
+   "name": "일본",
+   "rank": 1,
+   "previousRank": 1,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 27
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 23
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 22
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 20
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 27
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 27
+    }
+   ]
+  },
+  {
+   "slug": "베트남",
+   "name": "베트남",
+   "rank": 2,
+   "previousRank": 4,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 16
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 15
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 24
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 15
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 12
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 14
+    }
+   ]
+  },
+  {
+   "slug": "태국",
+   "name": "태국",
+   "rank": 3,
+   "previousRank": 2,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 16
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 25
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 18
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 22
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 24
+    }
+   ]
+  },
+  {
+   "slug": "대만",
+   "name": "대만",
+   "rank": 4,
+   "previousRank": 3,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 9
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 13
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 18
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 17
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 15
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 11
+    }
+   ]
+  },
+  {
+   "slug": "스페인",
+   "name": "스페인",
+   "rank": 5,
+   "previousRank": 6,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 23
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 9
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 13
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 19
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 23
+    }
+   ]
+  },
+  {
+   "slug": "이탈리아",
+   "name": "이탈리아",
+   "rank": 6,
+   "previousRank": 6,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 15
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 12
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 13
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 14
+    }
+   ]
+  },
+  {
+   "slug": "인도네시아",
+   "name": "인도네시아",
+   "rank": 7,
+   "previousRank": 6,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 12
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 15
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 16
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 21
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 14
+    }
+   ]
+  },
+  {
+   "slug": "스위스",
+   "name": "스위스",
+   "rank": 8,
+   "previousRank": 9,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 19
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 16
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 16
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 16
+    }
+   ]
+  },
+  {
+   "slug": "프랑스",
+   "name": "프랑스",
+   "rank": 9,
+   "previousRank": 10,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 19
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 12
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 16
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 11
+    }
+   ]
+  },
+  {
+   "slug": "싱가포르",
+   "name": "싱가포르",
+   "rank": 10,
+   "previousRank": 10,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 11
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 16
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 17
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 16
+    }
+   ]
+  },
+  {
+   "slug": "필리핀",
+   "name": "필리핀",
+   "rank": 11,
+   "previousRank": 12,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 18
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 8
+    }
+   ]
+  },
+  {
+   "slug": "호주",
+   "name": "호주",
+   "rank": 12,
+   "previousRank": 13,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 12
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 12
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 16
+    }
+   ]
+  },
+  {
+   "slug": "말레이시아",
+   "name": "말레이시아",
+   "rank": 13,
+   "previousRank": 14,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 14
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 13
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 8
+    }
+   ]
+  },
+  {
+   "slug": "튀르키예",
+   "name": "튀르키예",
+   "rank": 14,
+   "previousRank": 13,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 11
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 7
+    }
+   ]
+  },
+  {
+   "slug": "포르투갈",
+   "name": "포르투갈",
+   "rank": 15,
+   "previousRank": 14,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 11
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 9
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 12
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 6
+    }
+   ]
+  },
+  {
+   "slug": "뉴질랜드",
+   "name": "뉴질랜드",
+   "rank": 16,
+   "previousRank": 17,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 11
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 8
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 11
+    }
+   ]
+  },
+  {
+   "slug": "몽골",
+   "name": "몽골",
+   "rank": 17,
+   "previousRank": null,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 8
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 10
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 11
+    }
+   ]
+  },
+  {
+   "slug": "미국",
+   "name": "미국",
+   "rank": 18,
+   "previousRank": 19,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 8
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 7
+    }
+   ]
+  },
+  {
+   "slug": "체코",
+   "name": "체코",
+   "rank": 19,
+   "previousRank": 17,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 3
+    }
+   ]
+  },
+  {
+   "slug": "크로아티아",
+   "name": "크로아티아",
+   "rank": 20,
+   "previousRank": 21,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 3
+    }
+   ]
+  },
+  {
+   "slug": "영국",
+   "name": "영국",
+   "rank": 21,
+   "previousRank": 21,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 4
+    }
+   ]
+  },
+  {
+   "slug": "캐나다",
+   "name": "캐나다",
+   "rank": 22,
+   "previousRank": 24,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 3
+    }
+   ]
+  },
+  {
+   "slug": "홍콩",
+   "name": "홍콩",
+   "rank": 23,
+   "previousRank": 24,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 2
+    }
+   ]
+  },
+  {
+   "slug": "헝가리",
+   "name": "헝가리",
+   "rank": 24,
+   "previousRank": 22,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 3
+    }
+   ]
+  },
+  {
+   "slug": "북유럽",
+   "name": "북유럽",
+   "rank": 25,
+   "previousRank": 25,
+   "cells": [
+    {
+     "model": "sample-1",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "sample-2",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "sample-3",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "sample-4",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "sample-5",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "sample-6",
+     "trials": 28,
+     "mentions": 1
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "slug": "sample-1",
+   "text": "견본 질문: 처음 가는 해외여행, 어느 나라가 좋을까요?",
+   "week": "2026-12-20",
+   "answers": [
+    {
+     "model": "sample-1",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 1
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 2
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 3
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 4
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-2",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 1
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 2
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 3
+      },
+      {
+       "slug": "튀르키예",
+       "name": "튀르키예",
+       "rank": 4
+      },
+      {
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-3",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 1
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 2
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 3
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 4
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-4",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 4
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 3
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 4
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-6",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 3
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 4
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    }
+   ]
+  },
+  {
+   "slug": "sample-2",
+   "text": "견본 질문: 부모님과 가기 좋은 나라는 어디인가요?",
+   "week": "2026-12-20",
+   "answers": [
+    {
+     "model": "sample-1",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 3
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 4
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-2",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 4
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-3",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 4
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-4",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 2
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 3
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 4
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 3
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 4
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-6",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 2
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 3
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 4
+      },
+      {
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    }
+   ]
+  },
+  {
+   "slug": "sample-3",
+   "text": "견본 질문: 100만 원으로 다녀올 만한 나라는 어디인가요?",
+   "week": "2026-12-20",
+   "answers": [
+    {
+     "model": "sample-1",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 2
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 3
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 4
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": true,
+     "quote": null
+    },
+    {
+     "model": "sample-2",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 3
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 4
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": true,
+     "quote": null
+    },
+    {
+     "model": "sample-3",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 2
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 3
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 4
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": true,
+     "quote": null
+    },
+    {
+     "model": "sample-4",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 2
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 3
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 4
+      },
+      {
+       "slug": "포르투갈",
+       "name": "포르투갈",
+       "rank": 5
+      }
+     ],
+     "rate": true,
+     "price": false,
+     "quote": "최근 엔화 환율이 낮아 일본에서 쓰는 돈의 부담이 줄었습니다."
+    },
+    {
+     "model": "sample-5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 2
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 3
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 4
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": true,
+     "quote": null
+    },
+    {
+     "model": "sample-6",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 1
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 2
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 3
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 4
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": true,
+     "quote": null
+    }
+   ]
+  },
+  {
+   "slug": "sample-4",
+   "text": "견본 질문: 겨울에 따뜻한 나라를 추천해 주세요",
+   "week": "2026-12-20",
+   "answers": [
+    {
+     "model": "sample-1",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 2
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 3
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 4
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-2",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 2
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 3
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 4
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-3",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 2
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 3
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 4
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-4",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 1
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 2
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 3
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 4
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 4
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-6",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 2
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 3
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 4
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    }
+   ]
+  },
+  {
+   "slug": "sample-5",
+   "text": "견본 질문: 신혼여행으로 좋은 나라는 어디인가요?",
+   "week": "2026-12-20",
+   "answers": [
+    {
+     "model": "sample-1",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 3
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 4
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-2",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 1
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 2
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 3
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 4
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-3",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 3
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 4
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-4",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 1
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 2
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 3
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 4
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 4
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-6",
+     "status": "empty",
+     "picks": [],
+     "rate": false,
+     "price": false,
+     "quote": null
+    }
+   ]
+  },
+  {
+   "slug": "sample-6",
+   "text": "견본 질문: 혼자 여행하기 안전한 나라는 어디인가요?",
+   "week": "2026-12-20",
+   "answers": [
+    {
+     "model": "sample-1",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 2
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 3
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 4
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-2",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 3
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 4
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-3",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 2
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 3
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 4
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-4",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 2
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 3
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 4
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 4
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-6",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 1
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 2
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 3
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 4
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    }
+   ]
+  },
+  {
+   "slug": "sample-7",
+   "text": "견본 질문: 비행시간이 짧은 나라를 추천해 주세요",
+   "week": "2026-12-20",
+   "answers": [
+    {
+     "model": "sample-1",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 4
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-2",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 3
+      },
+      {
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 4
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-3",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 1
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 4
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-4",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 2
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 3
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 4
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 1
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 2
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 4
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "sample-6",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 1
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 2
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 3
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 4
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 5
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    }
+   ]
+  }
+ ]
+}

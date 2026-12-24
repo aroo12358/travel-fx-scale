@@ -1,0 +1,44 @@
+name: 갱신하고 배포하기
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+  schedule:
+    - cron: '47 16 * * *' # 유럽중앙은행이 그날 환율을 올린 뒤(한국 시각 새벽 1시 47분)
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: false }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      # 받기에 실패하면 저장소에 있는 지난 자료로 계속 배포합니다. 화면에는 자료 날짜가 그대로 나옵니다.
+      - name: 환율 받기
+        run: npm run refresh:fx || echo "::warning::환율을 받지 못해 지난 자료를 씁니다"
+      - name: GenRank 새 주 확인
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: |
+          if [ -n "$GENRANK_API_KEY" ]; then node scripts/refresh.mjs --only=genrank || echo "::warning::GenRank를 받지 못해 지난 주 자료를 씁니다"
+          else echo "::warning::GENRANK_API_KEY가 없어 저장된 주를 씁니다"; fi
+      # 저장소 설정에서 Pages를 켜기 전에는 만들기와 확인까지만 하고, 배포는 건너뜁니다.
+      - id: pages
+        uses: actions/configure-pages@v6
+        continue-on-error: true
+      - name: 만들고 확인하기
+        env: { SITE_URL: '${{ steps.pages.outputs.base_url }}', REPO_URL: '${{ github.server_url }}/${{ github.repository }}' }
+        run: npm run build && npm test
+      - name: 새 주 자료 저장
+        run: |
+          git checkout -- data/fx.json
+          if [ -n "$(git status --porcelain data)" ]; then
+            git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add data; git commit -m '새 주 자료'; git push
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outcome == 'success'
+        with: { path: dist, include-hidden-files: true }
+      - id: deploy
+        if: steps.pages.outcome == 'success'
+        uses: actions/deploy-pages@v5

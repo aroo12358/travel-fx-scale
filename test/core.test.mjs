@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote } from '../src/shared.mjs';
+import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
+import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
+import { createClient, collect, readAnswer } from '../src/genrank.mjs';
+import { countries, findCountry } from '../src/countries.mjs';
+import { buildModel, meanPower } from '../src/model.mjs';
+
+const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
+
+test('평소 1엔 10원, 지금 8원이면 100만 원은 125만 원어치다', () => {
+  const w = weigh(jp, 100);
+  assert.equal(w.worth, '125'); assert.equal(w.pct, '+25.0%'); assert.equal(w.heavy, true);
+  assert.equal(w.money, '125,000엔'); assert.equal(w.usual, '100,000엔'); assert.equal(w.local, '103');
+});
+test('예산이 세 배면 결과도 세 배다', () => assert.equal(weigh(jp, 300).money, '375,000엔'));
+test('환율 자료가 없거나 통화 가치가 크게 무너진 나라는 재지 않는다', () => {
+  assert.equal(weigh({ unit: '동', fx: null }, 100).status, 'nofx');
+  assert.equal(weigh({ unit: '리라', fx: { now: 30, avg: 130, better: 0, days: 2558 } }, 100).status, 'distorted');
+});
+test('순위 문구는 날짜 수를 그대로 말한다', () => {
+  assert.match(daysText(0, 2558), /가장 유리/); assert.match(daysText(10, 2558), /10일뿐/);
+  assert.match(daysText(127, 2558), /95%의 날보다 유리/); assert.match(daysText(1958, 2558), /77%의 날이 지금보다 유리했어요/);
+});
+test('조사, 부호, 예산 범위', () => {
+  assert.equal(josa('일본', '은', '는'), '일본은'); assert.equal(josa('프랑스', '은', '는'), '프랑스는');
+  assert.equal(signed(-3.84), '−3.8%'); assert.equal(signed(0.04), '0.0%');
+  assert.equal(clampBudget('0'), null); assert.equal(clampBudget('abc'), null); assert.equal(clampBudget('12000'), 9999); assert.equal(clampBudget('150.7'), 150);
+  assert.ok(bagScale(5) <= 1 && bagScale(0.1) >= 0.74);
+});
+test('ECB XML을 읽어 원화 값으로 바꾼다', () => {
+  const xml = `<Cube><Cube time="2026-01-02"><Cube currency="USD" rate="1.25"/><Cube currency="KRW" rate="1500"/></Cube><Cube time='2026-01-05'><Cube currency='KRW' rate='1600'/></Cube></Cube>`;
+  const d = parseEcb(xml);
+  assert.deepEqual(ecbSeries(d, 'USD'), [['2026-01-02', 1200]]);
+  assert.deepEqual(ecbSeries(d, 'EUR'), [['2026-01-02', 1500], ['2026-01-05', 1600]]);
+});
+test('10년을 채우지 못한 시계열은 쓰지 않는다', () => {
+  assert.equal(summarize([['2020-01-02', 1], ['2026-01-02', 2]]), null);
+  const s = []; for (let t = Date.parse('2015-01-01'); t <= Date.parse('2026-01-02'); t += 864e5) s.push([new Date(t).toISOString().slice(0, 10), 10]);
+  s.at(-1)[1] = 8; const r = summarize(s);
+  assert.equal(r.better, 0); assert.equal(r.now, 8); assert.equal(r.yearAgo, 10); assert.ok(r.weekly.length > 515 && r.weekly.length < 530);
+});
+test('멈춘 파일이나 시험용 값이 섞인 ECB 파일은 거절한다', () => {
+  assert.throws(() => checkEcb(parseEcb(`<Cube time="2010-02-14"><Cube currency="KRW" rate="1.7"/></Cube>`)), /ECB 자료 이상/);
+});
+test('물가 비율은 연도가 크게 다르면 쓰지 않는다', () => {
+  assert.equal(priceRatio({ KOR: { 2024: 1, 2025: 880 }, JPN: { 2025: 100 } }, 'JPN', 8, new Date('2026-12-24')).ratio, 1.1);
+  assert.equal(priceRatio({ KOR: { 2011: 1, 2025: 880 }, JPN: { 2011: 100 } }, 'JPN', 8, new Date('2026-12-24')), null);
+});
+test('답에서 환율과 물가를 말했는지 구분하고 전문은 남기지 않는다', () => {
+  const a = readAnswer('**일본**은 가깝습니다. 최근 엔화 환율이 낮아 부담이 줄었습니다. ' + '가'.repeat(500));
+  assert.equal(a.rate, true); assert.match(a.quote, /환율/); assert.ok(a.quote.length <= 110);
+  assert.deepEqual(readAnswer('물가가 저렴합니다.'), { rate: false, price: true, quote: null });
+  assert.equal(readAnswer('**환전과 결제:** 트래블 카드가 있어 환전 수수료 걱정이 없습니다. 예산을 알려주세요.').rate, false);
+  assert.equal(readAnswer('예산과 비용을 알려주시면 추천해 드릴게요.').price, false);
+  assert.equal(readAnswer('- **환율도 영향을 줍니다.** 엔저가 이어져 일본 여행의 체감 물가가 낮아졌다고 합니다. 확인해 보세요.').quote, '엔저가 이어져 일본 여행의 체감 물가가 낮아졌다고 합니다.');
+  assert.deepEqual(readAnswer(undefined), { rate: false, price: false, quote: null });
+});
+test('나라 표에는 겹치는 이름, 주소, 잘못된 코드가 없다', () => {
+  assert.equal(new Set(countries.map((c) => c.path)).size, countries.length);
+  for (const c of countries) { assert.match(c.iso3, /^[A-Z]{3}$/); assert.match(c.currency, /^[A-Z]{3}$/); assert.ok(c.unit); }
+  assert.equal(findCountry('터키').path, 'turkiye'); assert.equal(findCountry('일본 (도쿄)').path, 'japan'); assert.equal(findCountry('다낭'), null);
+});
+test('API 클라이언트: 429는 기다렸다 다시, 할당량 소진과 키는 오류에 남기지 않는다', async () => {
+  const waits = []; let n = 0;
+  const ok = createClient({ key: 'grk_secret', wait: async (ms) => waits.push(ms), fetchImpl: async (u, o) => { assert.equal(o.headers.Authorization, 'Bearer grk_secret'); assert.equal(u.searchParams.get('language'), 'ko'); return n++ ? new Response('{"a":1}') : new Response('{"code":"RATE_LIMITED"}', { status: 429, headers: { 'retry-after': '23' } }); } });
+  assert.deepEqual(await ok.get('/runs'), { a: 1 }); assert.ok(waits.includes(23000));
+  const bad = createClient({ key: 'grk_secret', wait: async () => {}, fetchImpl: async () => new Response('{"code":"QUOTA_EXCEEDED"}', { status: 429 }) });
+  await assert.rejects(bad.get('/runs'), (e) => /QUOTA_EXCEEDED/.test(e.message) && !/grk_/.test(e.message));
+  assert.throws(() => createClient({ key: '' }), /GENRANK_API_KEY/);
+});
+test('견본으로 전체 모델을 만든다', () => {
+  const gr = JSON.parse(readFileSync(new URL('../fixtures/genrank.sample.json', import.meta.url)));
+  const fx = JSON.parse(readFileSync(new URL('../data/fx.json', import.meta.url)));
+  const m = buildModel(gr, fx);
+  assert.equal(m.countries[0].name, '일본'); assert.deepEqual(m.skipped, ['북유럽']); assert.equal(m.ais.length, 6);
+  assert.equal(m.talk.answers, 41); assert.equal(m.talk.rate, 1); assert.equal(m.talk.price, 5); assert.equal(m.questions.length, 7);
+  assert.equal(meanPower([]), null);
+});
+
+test('BIS: 매일 환율은 같은 날끼리 나누고, 달러를 따라 움직이는 통화만 어림한다', () => {
+  const csv = 'FREQ,Frequency,REF_AREA,CURRENCY,COLLECTION,TITLE,2026-10,2026-11,2026-12-01,2026-12-02\nD,Daily,KR,KRW,A,"Korea, won",,,1300,1400\nD,Daily,TW,TWD,A,Taipei,,,32.5,NaN\nD,Daily,TW,TWD,E,Taipei,,,99,99\nM,Monthly,VN,VND,A,"Viet Nam, dong",25000,25500,,\nM,Monthly,XX,EGP,A,Egypt,30,50,,\n';
+  const b = parseBis(csv, ['KRW', 'TWD', 'VND', 'EGP']);
+  assert.deepEqual(bisDailySeries(b, 'TWD'), [['2026-12-01', 40]]);
+  const usd = [['2026-11-15', 1275], ['2026-12-23', 1326]];
+  const v = estimateSeries(b, 'VND', usd);
+  assert.deepEqual(v.series.map(([, x]) => Number(x.toFixed(4))), [0.05, 0.052]); assert.deepEqual(v.est, { month: '2026-11', max: 2 });
+  assert.equal(estimateSeries(b, 'EGP', usd), null);
+  assert.equal(estimateSeries(b, 'VND', [['2027-09-01', 1300]]), null);
+});
+test('어림값은 약이라고 적고 자릿수를 줄이며 오차를 알린다', () => {
+  const c = { name: '베트남', unit: '동', est: { month: '2026-08', max: 2.9 }, fx: { now: 0.0523, avg: 0.0541, better: 1500, days: 2558 } };
+  const w = weigh(c, 100);
+  assert.equal(w.worth, '약 103'); assert.equal(w.money, '약 19,100,000동'); assert.equal(w.pct, '약 +3%');
+  assert.match(estimateNote(c), /8월 것까지.*2\.9%/);
+});
+
+test('물가가 두 배가 되고 돈값이 반이 된 나라는 무거워진 것이 아니므로 재지 않는다', () => {
+  const weekly = []; for (let y = 2016; y <= 2025; y++) for (let i = 0; i < 50; i++) weekly.push([`${y}-06-01`, y < 2025 ? 10 : 5]);
+  const f = { now: 5, avg: 9.5, weekly }, same = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [2016 + i, 1]));
+  const real = realPower({ KOR: same, AAA: { ...same, 2025: 2 } }, 'AAA', f);
+  assert.equal(real, 1);
+  assert.equal(weigh({ unit: '원', real, fx: { now: 5, avg: 9.5, better: 0, days: 500 } }, 100).status, 'distorted');
+  assert.equal(weigh({ unit: '원', real: 1.28, fx: { now: 5, avg: 6.8, better: 0, days: 500 } }, 100).status, 'ok');
+  assert.deepEqual(parsePpp([{}, [{ countryiso3code: 'JPN', date: '2025', value: 100 }, { countryiso3code: 'ZZZ', date: '2025', value: 1 }, { countryiso3code: 'JPN', date: '2026', value: null }]], new Set(['JPN'])), { JPN: { 2025: 100 } });
+});
