@@ -1,7 +1,8 @@
 // 서버(빌드)와 브라우저가 함께 쓰는 계산. 같은 식을 두 번 쓰지 않으려고 한 파일에 둡니다.
 const nf = (d = 0) => new Intl.NumberFormat('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const whole = (n) => nf().format(Math.round(n));
-export const one = (n) => new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(Math.round(n * 10) / 10);
+// 천만 원이 넘으면 소수점은 뜻이 없고 좁은 화면에서 겹칩니다.
+export const one = (n) => (Math.abs(n) >= 1000 ? whole(n) : new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(Math.round(n * 10) / 10));
 export const signed = (pct) => {
   const r = Math.round(pct * 10) / 10;
   return (r > 0 ? '+' : r < 0 ? '−' : '') + nf(1).format(Math.abs(r)) + '%';

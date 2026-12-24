@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote } from '../src/shared.mjs';
+import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one } from '../src/shared.mjs';
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
@@ -105,4 +105,8 @@ test('물가가 두 배가 되고 돈값이 반이 된 나라는 무거워진 �
   assert.equal(weigh({ unit: '원', real, fx: { now: 5, avg: 9.5, better: 0, days: 500 } }, 100).status, 'distorted');
   assert.equal(weigh({ unit: '원', real: 1.28, fx: { now: 5, avg: 6.8, better: 0, days: 500 } }, 100).status, 'ok');
   assert.deepEqual(parsePpp([{}, [{ countryiso3code: 'JPN', date: '2025', value: 100 }, { countryiso3code: 'ZZZ', date: '2025', value: 1 }, { countryiso3code: 'JPN', date: '2026', value: null }]], new Set(['JPN'])), { JPN: { 2025: 100 } });
+});
+
+test('천만 원이 넘는 무게는 소수점을 떼어 좁은 화면에서도 겹치지 않는다', () => {
+  assert.equal(one(119.57), '119.6'); assert.equal(one(999.94), '999.9'); assert.equal(one(11955.7), '11,956');
 });
