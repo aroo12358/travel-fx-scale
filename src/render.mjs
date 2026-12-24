@@ -1,7 +1,9 @@
 import { config } from '../config.mjs';
 import { genrankUrl } from './genrank.mjs';
-import { weigh, bagScale, josa, ro, one, whole, gain, swaps, swapHtml, askLine, resultHtml as result, display as show } from './shared.mjs';
+import { weigh, bagScale, josa, ro, one, whole, gain, swaps, swapHtml, askLine, weekText, resultHtml as result, display as show } from './shared.mjs';
 import { esc, heroBag, smallBag } from './draw.mjs';
+import { netScript, sourceStatus } from './states.mjs';
+import { lastWeek, movers } from './model.mjs';
 
 const SOURCES = { ECB: '유럽중앙은행', BIS: '국제결제은행' };
 const B = 100; // 첫 화면 기본 예산(만 원)
@@ -10,7 +12,7 @@ const ext = (href, text) => `<a class="ext" href="${esc(href)}" target="_blank" 
 const w = (c, b = B) => weigh(c, b, config.distortion);
 const kind = (c) => { const r = w(c); return r.status === 'ok' ? r.kind : 'none'; };
 const worthText = (c, b = B) => { const r = w(c, b); return r.status === 'ok' ? `${r.worth}만 원어치` : r.status === 'nofx' ? '환율 자료 없음' : '환율로 못 잼'; };
-export const clientCountry = (c) => ({ p: c.path, name: c.name, rank: c.rank, unit: c.unit, cur: c.currency, fx: c.fx, est: c.est, real: c.real, price: c.price, priceYear: c.priceYear });
+export const clientCountry = (c) => ({ p: c.path, name: c.name, rank: c.rank, unit: c.unit, cur: c.currency, fx: c.fx, est: c.est, real: c.real, price: c.price, priceYear: c.priceYear, wk: lastWeek(c) });
 
 export function change(c) {
   if (c.previousRank == null) return '이번 주 새로 들어옴';
@@ -21,15 +23,6 @@ export function change(c) {
 const resultHtml = (c, budget) => result(c, budget, config.distortion);
 const display = (c) => show(c, B, config.distortion);
 
-/** 화면 기능이 느리거나, 받지 못했거나, 인터넷이 끊겼을 때의 안내. 파일을 받기 전에도 떠야 해서 HTML에 바로 넣습니다. */
-const NET = `(function () {
-  var box = document.getElementById('net');
-  var slow = setTimeout(function () { box.textContent = '화면 기능을 불러오는 데 시간이 걸리고 있어요. 지금 보이는 숫자는 그대로 보셔도 돼요.'; }, 4000);
-  window.netReady = function () { clearTimeout(slow); box.textContent = ''; };
-  window.netFailed = function () { clearTimeout(slow); box.innerHTML = '화면 기능을 불러오지 못했어요. 지금 보이는 숫자는 맞지만 나라와 예산은 바꿀 수 없어요. <button type="button" onclick="location.reload()">다시 불러오기</button>'; };
-  addEventListener('offline', function () { box.textContent = '인터넷 연결이 끊겼어요. 보고 있던 저울은 그대로 쓸 수 있어요.'; });
-  addEventListener('online', function () { box.textContent = ''; });
-})();`;
 function layout(m, { path, title, desc, og, body, data, h = '' }) {
   const depth = path ? path.split('/').filter(Boolean).length : 0;
   const root = '../'.repeat(depth) || './';
@@ -39,7 +32,7 @@ function layout(m, { path, title, desc, og, body, data, h = '' }) {
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(T)}</title>
 <meta name="description" content="${esc(desc)}">
 ${m.sample ? '<meta name="robots" content="noindex">' : ''}
@@ -51,6 +44,8 @@ ${canon ? `<link rel="canonical" href="${esc(encodeURI(canon))}">\n<meta propert
 <meta property="og:description" content="${esc(desc)}">
 <meta name="theme-color" content="#57B6E0">
 <link rel="icon" href="${root}assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${root}assets/icon-180.png">
+<link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&amp;display=swap">
@@ -61,7 +56,7 @@ ${h}</head>
 ${m.sample ? '<p class="sample">견본 화면이에요. AI 추천 순위와 답은 지어낸 예시이고, 환율과 물가만 실제 값입니다.</p>' : ''}
 <header class="top"><a class="brand" href="${root}index.html">${config.name}</a><nav aria-label="메뉴"><a href="${root}index.html#countries">나라</a><a href="${root}index.html#questions">대신 갈 나라</a><a href="${root}about/index.html">재는 법</a></nav></header>
 <p class="net" id="net" role="status"></p>
-<script>${NET}</script>
+<script>${netScript(m.fxAsOf)}</script>
 <main id="main">
 ${body}
 </main>
@@ -86,17 +81,12 @@ const budgetInput = () => `<form class="budget" onsubmit="return false"><label f
 /** 결과를 본 다음에 할 일. 버튼 이름과 주소는 지금 저울에 오른 나라를 따라 바뀝니다. */
 const flightUrl = (name) => `https://www.google.com/search?q=${encodeURIComponent(`인천 ${name} 항공권`)}`;
 const nextSteps = (c, why) => `<div class="next"><h2 class="hint" id="next-h">${esc(ro(c.name))} 정했다면</h2><div class="acts"><a id="fly" href="${flightUrl(c.name)}" target="_blank" rel="noopener">항공권 찾아보기</a><button type="button" id="ask">환율 넣은 질문 복사하기</button></div>
-<blockquote id="ask-line">${esc(askLine(c, why, B, config.distortion))}</blockquote>
+<details class="peek"><summary>복사될 질문 보기</summary><blockquote id="ask-line">${esc(askLine(c, why, B, config.distortion))}</blockquote></details>
 <div class="acts small"><button type="button" id="keep">가방 맡겨두기</button><button type="button" id="cal">월요일마다 다시 재기</button><button type="button" id="share">결과 보내기</button></div><p id="done" role="status"></p></div>`;
-/** 자료를 마지막으로 확인한 결과. 받지 못했으면 그렇다고 적습니다. */
-function statusLine(m) {
-  const { fx, genrank } = m.status || {}, last = [fx?.at, genrank?.at].filter(Boolean).sort().at(-1);
-  if (!last) return '';
-  const when = new Date(Date.parse(last) + 9 * 36e5).toISOString(), at = `${day(when.slice(0, 10))} ${Number(when.slice(11, 13))}시 ${when.slice(14, 16)}분`;
-  const bad = [fx && !fx.ok && `환율을 받지 못해 ${day(m.fxAsOf)} 값을 보여드려요.`, genrank && !genrank.ok && `GenRank 응답을 받지 못해 ${day(m.week)} 주 자료를 보여드려요.`].filter(Boolean);
-  return `<p class="src${bad.length ? ' warn' : ''}" id="checked">${bad.length ? `${at}에 새 자료를 확인했는데, ${bad.join(' ')} 내일 새벽에 다시 받아요.` : `${at}에 새 자료가 있는지 확인했어요. 환율은 날마다, AI 추천은 새 주가 나오면 바뀌어요.`}</p>`;
-}
-const bagOf = (c) => heroBag(c.name, w(c).status === 'ok' ? bagScale(w(c).power) : 0.86, kind(c));
+/** GenRank API와 환율을 마지막으로 확인한 결과. 받지 못했으면 그렇다고 적습니다. */
+function statusLine(m) { const x = sourceStatus(m.status, m.week, m.fxAsOf); return x ? `<p class="src${x.ok ? '' : ' warn'}" id="checked">${x.text}</p>` : ''; }
+/** 저울 위 가방. 꾹 누르면 들리고, 무거운 가방일수록 천천히 조금만 들립니다. */
+const bagOf = (c) => `<div class="stage"><button type="button" class="lift" id="lift" aria-label="${esc(c.name)} 가방 들어보기" aria-describedby="feel">${heroBag(c.name, w(c).status === 'ok' ? bagScale(w(c).power) : 0.86, kind(c))}</button><p class="feel" id="feel" role="status">가방을 꾹 눌러 들어보세요</p></div>`;
 function scale(m, c, h1) {
   return `<section class="sky"><div class="wrap two"><div class="lead"><h1>${h1}</h1>${budgetInput()}</div>${bagOf(c)}</div></section>
 <section class="counter"><div class="wrap two"><div class="readout"><output id="readout" for="krw">${display(c)}</output></div><div class="result"><div id="result" aria-live="polite">${resultHtml(c, B)}</div>
@@ -107,10 +97,10 @@ function desk(m, c, q) {
   const s = swapHtml(c.path, c.path, { ...q, url: genrankUrl.question(q.slug) }, (p) => m.byPath.get(p), B, config.distortion);
   const opt = (x) => `<option value="${x.path}"${x === c ? ' selected' : ''}>${esc(x.name)}</option>`;
   const often = [...new Set([...m.countries.slice(0, 15), c])], rest = m.countries.filter((x) => !often.includes(x)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  return `<section class="sky"><div class="wrap two"><div class="lead"><h1>가려던 나라 대신<br>내 돈이 더 무거운 곳은?</h1><p class="sub">같은 이유로 AI가 추천한 나라 중 지금 환율이 더 유리한 곳을 찾아드려요.</p>
-<form class="budget desk" onsubmit="return false"><p><label for="from">가려던 나라</label><select id="from" name="from"><optgroup label="AI가 자주 추천한 나라">${often.map(opt).join('')}</optgroup><optgroup label="그 밖의 나라">${rest.map(opt).join('')}</optgroup></select></p><p><label for="why">여행 이유</label><select id="why" name="why">${m.questions.map((x) => `<option value="${esc(x.slug)}"${x === q ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></p><p><label for="krw">여행 예산</label><span>${krwInput()}<em>만 원</em></span></p></form>${krwError}</div>${bagOf(c)}</div></section>
-<section class="counter"><div class="wrap two home"><div class="readout"><output id="readout" for="krw from why">${display(c)}</output></div>
-<div class="result main"><div><h2 class="hint" id="hint">꼬리표를 눌러 바꿔 달기</h2><div class="tags" id="tags" role="group" aria-labelledby="hint">${s.tags}</div></div><div id="lead" aria-live="polite">${s.lead}</div>
+  return `<section class="sky"><div class="wrap two"><div class="lead"><h1>가려던 나라 대신<br>내 돈이 더 무거운 곳은?</h1><p class="sub">AI가 추천한 나라를 지금 환율로 달아봐요.</p>
+<form class="desk" onsubmit="return false"><p><label for="from">가려던 나라</label><select id="from" name="from"><optgroup label="AI가 자주 추천한 나라">${often.map(opt).join('')}</optgroup><optgroup label="그 밖의 나라">${rest.map(opt).join('')}</optgroup></select></p><p><label for="why">여행 이유</label><select id="why" name="why">${m.questions.map((x) => `<option value="${esc(x.slug)}"${x === q ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></p></form></div>${bagOf(c)}</div></section>
+<section class="counter"><div class="wrap two home"><div class="readout"><form class="mine" onsubmit="return false">${krwInput().replace('id=', 'aria-label="여행 예산, 만 원" id=')}<span>만 원은</span><output id="readout" for="krw from why"${display(c).length > 9 ? ' class="long"' : ''}>${display(c)}</output></form>${krwError}</div>
+<div class="result main"><div><h2 class="hint" id="hint">같은 이유로 추천받은 나라로 바꿔 달기</h2><div class="tags" id="tags" role="group" aria-labelledby="hint">${s.tags}</div></div><div id="lead" aria-live="polite">${s.lead}</div><p class="week" id="week">${weekText(c, B, config.distortion)}</p>
 <div class="rewind"><label for="when">언제 갔다면 더 무거웠을까</label><input type="range" id="when" min="0" max="1" value="1" disabled><p class="ends"><span id="when-from">10년 전</span><span>지금</span></p><p id="then" aria-live="polite">10년 기록을 불러오면 손잡이를 밀어 그때의 무게로 돌아갈 수 있어요.</p></div></div>
 ${nextSteps(c, q.label)}
 <div class="result more"><div id="because">${s.why}</div><div id="result">${resultHtml(c, B)}</div>
@@ -122,13 +112,15 @@ const plus = (g) => g.replace(/^(약 )?/, '$1+');
 const toolLink = (root, from, q) => `${root}index.html?to=${from}&amp;for=${encodeURIComponent(q.slug)}`;
 const bagWith = (c, extra = '') => `<span class="b">${smallBag(kind(c), w(c).status === 'ok' ? bagScale(w(c).power) : 0.86)}<b>${esc(c.name)}</b><span data-worth="${c.path}">${w(c).status === 'ok' ? w(c).worth + '만' : '못 잼'}</span>${extra}</span>`;
 /** 질문마다 짝 하나씩. 왼쪽은 많이 추천받았지만 내 돈이 덜 무거운 나라, 오른쪽은 대신 갈 나라 */
+/** 질문 네 개까지 펼쳐 두고, 나머지는 접어 둡니다. */
+const fold = (items, cls, n = 4) => `<ul class="${cls}">${items.slice(0, n).join('')}</ul>${items.length > n ? `<details class="rest"><summary>나머지 질문 ${items.length - n}개 펼치기</summary><ul class="${cls}">${items.slice(n).join('')}</ul></details>` : ''}`;
 function pairs(m) {
-  return `<ul class="pairs-list">${m.questions.map((q) => {
+  return fold(m.questions.map((q) => {
     const h = `<h3><a href="./question/${q.slug}/index.html">${esc(q.text)}</a></h3>`;
     if (!q.pair) return `<li>${h}<p class="mean">이번 주에는 바꿔 달 만한 짝이 없어요.</p></li>`;
     const a = m.byPath.get(q.pair.from), b = m.byPath.get(q.pair.to);
     return `<li>${h}<a class="swap" href="${toolLink('./', a.path, q)}">${bagWith(a)}<span class="mid">대신</span>${bagWith(b)}<span class="plus"><b data-gain="${a.path}|${b.path}">${plus(gain(a, b, B, config.distortion))}만</b><small>저울에 올리기</small></span></a><p class="mean">${josa(b.name, '을', '를')} 추천한 AI ${q.by[b.path].length}곳, ${ext(genrankUrl.question(q.slug), 'GenRank에서 답 보기')}</p></li>`;
-  }).join('')}</ul>`;
+  }), 'pairs-list');
 }
 
 const byWeight = (cs) => [...cs].sort((a, b) => { const x = w(a), y = w(b); return (y.status === 'ok') - (x.status === 'ok') || (x.status === 'ok' ? y.power - x.power : a.rank - b.rank); });
@@ -158,6 +150,12 @@ export function talkLine(t) {
   if (t.rate >= t.answers / 2) return '환율까지 짚어준 답이 절반을 넘었어요. 말한 내용이 지금 환율과 맞는지는 저울로 확인해 보세요.';
   return '환율을 말했더라도 그 말이 지금도 맞는지는 저울로 확인해 보세요.';
 }
+/** 주마다 다시 볼 까닭: AI가 자주 추천한 나라 중 지난주보다 무게가 많이 바뀐 가방 */
+function weekSection(m) {
+  const list = movers(m.countries, m.fxAsOf); if (!list.length) return '';
+  const [, a, b] = list[0].since.split('-').map(Number), [, x, y] = m.fxAsOf.split('-').map(Number), up = list.every((k) => k.diff > 0), down = list.every((k) => k.diff < 0);
+  return `<section class="moved" id="week-moves"><div class="wrap"><h2>지난주보다 ${up ? '무거워진' : down ? '가벼워진' : '무게가 바뀐'} 가방</h2><ul>${list.map(({ c, diff }) => `<li><a href="./country/${c.path}/index.html">${smallBag(kind(c), bagScale(w(c).power))}<b>${esc(c.name)}</b><span>${diff > 0 ? '+' : '−'}${one(Math.abs(diff))}만</span></a></li>`).join('')}</ul><p>${a}월 ${b}일과 ${x}월 ${y}일 환율로 100만 원을 달았어요. AI 추천 20위 안에서 골랐고, 환율이 나오는 날마다 바뀌어요.</p></div></section>`;
+}
 /** 질문마다 차이가 가장 큰 답 하나를 골라, 같은 답에 적힌 가장 가벼운 나라와 무거운 나라를 한 자에 올립니다. */
 function spreadSection(m) {
   const s = m.spread; if (!s) return '';
@@ -165,7 +163,7 @@ function spreadSection(m) {
   const end = (c, p, side) => `<a class="end ${side}" style="left:${X(p)}%" href="./country/${c.path}/index.html">${smallBag(kind(c), bagScale(p))}<b>${esc(c.name)}</b><span>${w(c).worth}만</span></a>`;
   return `<section class="spread" id="finding"><div class="wrap"><h2>AI 답 하나 안에도<br>평균 ${one(s.avg)}만 원어치 차이</h2>
 <p class="intro">AI가 한 답에 나란히 적은 나라들로 100만 원의 무게를 견줬어요. 답 ${s.answers}개 중 <b>${s.big}개</b>는 어느 나라를 고르느냐에 따라 20만 원어치 넘게 벌어졌어요. 질문마다 차이가 가장 큰 답을 하나씩 골랐어요.</p>
-<ul class="gaps">${s.rows.map((r) => `<li><h3>${esc(r.q.label)}</h3><p class="mean">${esc(r.ai)}의 답, ${ext(genrankUrl.question(r.q.slug), 'GenRank에서 원문 보기')}</p><div class="rule"><i class="usual" style="left:${X(1)}%"></i><i class="bar" style="left:${X(r.loPower)}%;right:${(100 - X(r.hiPower)).toFixed(2)}%"><em>${gain(r.lo, r.hi, 100, config.distortion)}만</em></i>${end(r.lo, r.loPower, 'l')}${end(r.hi, r.hiPower, 'r')}</div></li>`).join('')}</ul>
+${fold(s.rows.map((r) => `<li><h3>${esc(r.q.label)}</h3><p class="mean">${esc(r.ai)}의 답, ${ext(genrankUrl.question(r.q.slug), 'GenRank에서 원문 보기')}</p><div class="rule"><i class="usual" style="left:${X(1)}%"></i><i class="bar" style="left:${X(r.loPower)}%;right:${(100 - X(r.hiPower)).toFixed(2)}%"><em>${gain(r.lo, r.hi, 100, config.distortion)}만</em></i>${end(r.lo, r.loPower, 'l')}${end(r.hi, r.hiPower, 'r')}</div></li>`), 'gaps')}
 <p class="src">세로 점선은 10년 평균 환율(100만 원어치)이에요. 환율로 잴 수 없는 나라는 뺐어요. ${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준.</p></div></section>`;
 }
 export function home(m) {
@@ -177,6 +175,7 @@ export function home(m) {
     desc: `가려던 나라와 여행 이유를 고르면, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아요.${best ? ` ${esc(first.name)} 대신 ${esc(josa(best.name, '이면', '면'))} 100만 원에 ${gain(first, best, B, config.distortion)}만 원어치 더.` : ''}`,
     data: { page: 'home', first: first.path, why: q.slug, week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: m.countries.map(clientCountry), questions: m.questions.map((x) => ({ slug: x.slug, text: x.text, label: x.label, url: genrankUrl.question(x.slug), n: x.n, by: x.by })), src: Object.fromEntries(m.countries.map((c) => [c.path, srcLine(m, c)])) },
     body: `${desk(m, first, q)}
+${weekSection(m)}
 ${spreadSection(m)}
 <section class="talk"><div class="wrap"><h2>${rateLine}</h2>
 <p class="intro">물가나 가성비를 말한 답은 ${t.price}개였어요. ${talkLine(t)}</p>
@@ -249,7 +248,7 @@ export function question(m, q) {
   const a = q.pair && get(q.pair.from), b = q.pair && get(q.pair.to);
   return layout(m, {
     path: `question/${q.slug}/`, og: m.og?.has(`q-${q.slug}.png`) ? `q-${q.slug}` : 'question', title: q.text,
-    desc: `${q.text} AI ${q.n}곳이 추천한 나라 ${used.length}곳을 지금 환율로 쟀어요.${best ? ` 내 돈이 가장 무거운 곳은 ${best.name}, 100만 원이 ${w(best).worth}만 원어치예요.` : ''}`,
+    desc: `“${q.text}”라고 묻자 AI ${q.n}곳이 추천한 나라 ${used.length}곳을 지금 환율로 쟀어요.${best ? ` 내 돈이 가장 무거운 곳은 ${best.name}, 100만 원이 ${w(best).worth}만 원어치예요.` : ''}`,
     data: { page: 'question', week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: used.map(clientCountry) },
     body: `<section class="sky plain"><div class="wrap"><h1>${esc(q.text)}</h1><p class="sub">AI ${q.n}곳이 추천한 나라 ${used.length}곳을 지금 환율로 쟀어요.${best ? ` 내 돈이 가장 무거운 곳은 <a href="${root}country/${best.path}/index.html">${esc(best.name)}</a>, 가장 많은 AI가 고른 곳은 ${esc(mostPicked(m, q))}이에요.` : ''}</p>${budgetInput()}</div></section>
 ${a ? `<section class="belts"><div class="wrap"><h2>${esc(a.name)} 대신<br>${esc(josa(b.name, '이면', '면'))} <span class="nb"><span data-gain="${a.path}|${b.path}">${plus(gain(a, b, B, config.distortion))}만</span> 원어치</span></h2><ul class="pairs-list one"><li><a class="swap" href="${toolLink(root, a.path, q)}">${bagWith(a)}<span class="mid">대신</span>${bagWith(b)}<span class="plus"><small>저울에 올려<br>다른 나라도 보기</small></span></a></li></ul></div></section>` : ''}
@@ -278,6 +277,7 @@ export function about(m) {
 <h2>AI 추천은 어디서 왔나</h2><p>GenRank가 매주 AI ${m.models.length}곳에 같은 질문을 던져 모은 답이에요. 이 사이트는 GenRank API의 분야 순위, AI별 언급 횟수, 질문별 답을 읽어요. 답 전문은 저장하지 않고, 추천한 나라와 환율을 말한 한 문장만 남겨요. 답에 나온 이름 중 유럽이나 동남아시아 같은 권역, 앱과 여행사 이름은 뺐어요. 물가 언급은 '물가, 가성비, 저렴'이라는 말이 있는 답, 환율 언급은 '환율, 엔저, 원화 강세' 같은 말이 있는 답을 셌어요. 추천 순위는 여행지의 품질이나 인기 순위가 아니에요.</p>
 <h2>자료</h2><ul><li>AI 추천: ${ext('https://www.genrank.com', 'GenRank.com')}, ${day(m.week)} 주</li><li>환율: ${ext('https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html', '유럽중앙은행 기준환율')}, ${day(m.fxAsOf)}. 유로 기준 값을 원화 기준으로 바꿔 썼어요.</li><li>유럽중앙은행이 고시하지 않는 통화: ${ext('https://data.bis.org/topics/XRU', '국제결제은행(BIS) 환율 통계')}. ${bisLine(m)} 통화 이름의 번역은 BIS의 공식 번역이 아니에요.</li><li>물가: ${ext('https://data.worldbank.org/indicator/PA.NUS.PRVT.PP', '세계은행 PA.NUS.PRVT.PP')}, CC BY 4.0</li><li>여행비 짐작과 실제: ${ext(SURVEY.url, '컨슈머인사이트 2024년 7월 29일 보도자료')}. 만든 사람의 경험이 아니라 여행자 조사 결과예요.</li><li>글꼴: Gothic A1 (SIL Open Font License)</li></ul>
 <h2>되감기는 이렇게 재요</h2><p>첫 화면에서 손잡이를 밀면, 그달의 평균 환율로 100만 원을 다시 재요. 기준은 지금 저울과 같은 최근 10년 평균 환율이라 두 숫자를 바로 견줄 수 있어요. 그때의 물가는 들어 있지 않아요.</p>
+<h2>들어보기는 이렇게 만들었어요</h2><p>가방을 꾹 누르면 무거운 가방일수록 천천히, 조금만 들려요. 차이를 손으로 알 수 있게 실제 비율보다 크게 벌렸고, 숫자는 저울에 찍힌 값이 맞아요. 진동은 안드로이드 휴대폰에서만 울려요.</p>
 <h2>만든 방법</h2><p>주제와 화면 방향은 사람이 골랐고, 기획 초안, 코드, 그림, 글은 Claude Code로 만들었어요. 그림은 모두 코드로 그린 SVG예요.</p></div></section>${guess()}`,
   });
 }

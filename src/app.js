@@ -1,4 +1,5 @@
-import { weigh, bagTone, clampBudget, bagScale, one, whole, gain, ro, resultHtml, display, swapHtml, swaps, rewindText, monthLabel, askLine, NOTICE } from './shared.mjs';
+import { weigh, bagTone, clampBudget, bagScale, one, whole, gain, ro, resultHtml, display, swapHtml, swaps, rewindText, monthLabel, askLine, weekText, heft } from './shared.mjs';
+import { NOTICE } from './states.mjs';
 window.netReady?.(); // 느림 안내를 거둡니다.
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
@@ -15,17 +16,19 @@ const start = !location.search;
 let past = null; // 되감은 달의 번호. null이면 지금
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 
+/** 저울 숫자. 글자가 길어도 한 줄에 남도록 줄입니다. */
+const read = (t) => { const o = $('#readout'); if (o.textContent === t) return; o.textContent = t; o.classList.toggle('long', t.length > 9); };
 function draw(drop) {
   if (current && $('#readout')) {
     const r = weigh(current, budget, D.distortion);
-    $('#readout').textContent = display(current, budget, D.distortion);
+    read(display(current, budget, D.distortion));
     // 아래 문구는 모두 빌드 때와 같은 함수가 만들고, 나라 이름과 질문은 그 안에서 이스케이프합니다.
     $('#result').innerHTML = resultHtml(current, budget, D.distortion);
-    if (why) { const s = swapHtml(from.p, current.p, why, get, budget, D.distortion); $('#lead').innerHTML = s.lead; $('#because').innerHTML = s.why; $('#tags').innerHTML = s.tags; }
+    if (why) { const s = swapHtml(from.p, current.p, why, get, budget, D.distortion); $('#lead').innerHTML = s.lead; $('#because').innerHTML = s.why; $('#week').innerHTML = weekText(current, budget, D.distortion); $('#tags').innerHTML = s.tags; }
     $('#bag').setAttribute('transform', `translate(180 262) scale(${(r.status === 'ok' ? bagScale(r.power) : 0.86).toFixed(3)})`);
     for (const [k, v] of Object.entries(bagTone(r.kind))) $('svg.bag').style.setProperty(k, v);
     const tag = $('#tag'); tag.textContent = current.name; tag.setAttribute('font-size', current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19);
-    $('svg.bag').setAttribute('aria-label', `${current.name} 꼬리표를 달고 저울에 올라간 여행 가방`);
+    $('#lift').setAttribute('aria-label', `${current.name} 가방 들어보기`); $('#feel').textContent = '가방을 꾹 눌러 들어보세요';
     if (D.src?.[current.p]) $('#src').innerHTML = D.src[current.p]; // 빌드할 때 이스케이프해 둔 문구
     $('#tagday').textContent = '';
     if (why) { past = null; next(); rewind(); }
@@ -134,7 +137,7 @@ function rewind() {
 }
 function scene() {
   const s = $('#when'), power = weigh(current, 1, D.distortion).power, then = past === null ? power : H.k[current.cur][past] / 1000;
-  $('#readout').textContent = past === null ? display(current, budget, D.distortion) : `${one(budget * then)}만 원어치`;
+  read(past === null ? display(current, budget, D.distortion) : `${one(budget * then)}만 원어치`);
   $('#bag').setAttribute('transform', `translate(180 262) scale(${bagScale(then).toFixed(3)})`);
   for (const [k, v] of Object.entries(bagTone(then > 1.03 ? 'heavy' : then < 0.97 ? 'light' : 'even'))) $('svg.bag').style.setProperty(k, v);
   $('#tagday').textContent = past === null ? '' : H.months[past].replace('-', '. ').replace(' 0', ' ');
@@ -142,12 +145,32 @@ function scene() {
   s.setAttribute('aria-valuetext', monthLabel(H.months[past]));
   $('#then').innerHTML = rewindText(current.name, H.months[past], then, power, budget);
 }
+/** 결과를 꼬리표 그림(1080×1350)으로 그립니다. 메신저에 주소와 함께 보냅니다. */
+async function picture(g) {
+  const power = past === null ? weigh(current, 1, D.distortion).power : null, W = 1080, c = el('canvas'), x = c.getContext('2d'), svg = $('svg.bag').cloneNode(true);
+  c.width = W; c.height = 1350; svg.querySelectorAll('text').forEach((t) => t.remove()); svg.setAttribute('width', 390); svg.setAttribute('height', 296); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.querySelector('.drop').removeAttribute('style');
+  const img = new Image(); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`; await img.decode();
+  const k = 2.4, ox = (W - 390 * k) / 2, oy = 905 - 296 * k, put = (t, size, y, color, weight = 900) => { x.fillStyle = color; for (let z = size; z > 20; z -= 2) { x.font = `${weight} ${z}px 'Gothic A1', sans-serif`; if (x.measureText(t).width < W - 120) break; } x.fillText(t, W / 2, y); };
+  x.textAlign = 'center'; x.fillStyle = '#57B6E0'; x.fillRect(0, 0, W, 905); x.fillStyle = '#10222E'; x.fillRect(0, 905, W, 445);
+  put(current === from ? `${why.label}, ${current.name}` : `${from.name} 대신 ${current.name}`, 84, 142, '#10222E');
+  x.drawImage(img, ox, oy, 390 * k, 296 * k);
+  x.save(); x.translate(ox, oy); x.scale(k, k); x.translate(180, 262); const s = bagScale(power ?? H.k[current.cur][past] / 1000); x.scale(s, s); x.translate(64, -150); x.rotate((8 * Math.PI) / 180); x.translate(-64, 150);
+  x.fillStyle = '#10222E'; x.font = `900 ${current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19}px 'Gothic A1', sans-serif`; x.fillText(current.name, 86, -126); x.restore();
+  put(`${whole(budget)}만 원은 ${$('#readout').textContent}`, 74, 1035, '#fff');
+  put(g ? `${g}만 원어치 더 무거워요` : past === null ? $('#week').textContent || '지금 환율로 달았어요' : `${monthLabel(H.months[past])} 환율`, 50, 1120, '#8FE0FF');
+  put('여행 환율 저울  aroo12358.github.io/travel-fx-scale', 34, 1235, '#D5E0E6', 700); put(`환율 ${D.fxAsOf} 기준. AI 추천 출처: GenRank.com`, 28, 1285, '#B4C4CD', 500);
+  const blob = await new Promise((r) => { c.toBlob(r, 'image/png'); });
+  return new File([blob], `${current.p}-travel-fx-scale.png`, { type: 'image/png' });
+}
 if (why) {
   $('#when').addEventListener('input', (e) => { const i = Number(e.target.value), k = H.k[current.cur]; past = i >= H.months.length ? null : i; if (past !== null && k[past] == null) past = null; scene(); });
-  $('#ask').addEventListener('click', () => copy($('#ask-line').textContent).then(() => done('복사했어요. 쓰시는 AI에 붙여 넣으면 환율까지 따져서 일정을 짜줘요.'), () => { getSelection().selectAllChildren($('#ask-line')); done('글을 골라 뒀어요. 길게 눌러 복사해 주세요.'); }));
+  $('#ask').addEventListener('click', () => copy($('#ask-line').textContent).then(() => done('복사했어요. 쓰시는 AI에 붙여 넣으면 환율까지 따져서 일정을 짜줘요.'), () => { $('.peek').open = true; getSelection().selectAllChildren($('#ask-line')); done('글을 골라 뒀어요. 길게 눌러 복사해 주세요.'); }));
   $('#share').addEventListener('click', async () => {
     const g = current === from ? null : gain(from, current, budget, D.distortion), text = g ? `${why.label}, ${from.name} 대신 ${current.name}: ${whole(budget)}만 원이 ${g}만 원어치 더 무거워요` : `${why.label}, ${current.name}: ${whole(budget)}만 원이 ${display(current, budget, D.distortion)}`;
-    if (navigator.share) { try { await navigator.share({ title: '여행 환율 저울', text, url: here() }); done('보냈어요.'); } catch (e) { if (e.name !== 'AbortError') done('보내지 못했어요. 주소창의 주소를 복사해 주세요.'); } } else copy(`${text}\n${here()}`).then(() => done('결과와 주소를 복사했어요.'), () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'));
+    const file = await picture(g).catch(() => null), pic = file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {};
+    if (navigator.share) { try { await navigator.share({ title: '여행 환율 저울', text: `${text}\n${here()}`, ...pic }); done('보냈어요.'); } catch (e) { if (e.name !== 'AbortError') done('보내지 못했어요. 주소창의 주소를 복사해 주세요.'); } return; }
+    await copy(`${text}\n${here()}`).then(() => done('결과와 주소를 복사했어요. '), () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요. '));
+    if (file) setTimeout(() => { const a = el('a', '그림으로도 받기'); a.href = URL.createObjectURL(file); a.download = file.name; $('#done').append(a); }, 80);
   });
   $('#keep').addEventListener('click', () => {
     const r = weigh(current, 1, D.distortion);
@@ -191,4 +214,39 @@ if (plot) {
   plot.addEventListener('pointermove', move); plot.addEventListener('pointerdown', move); plot.addEventListener('pointerleave', hide); plot.addEventListener('blur', hide);
   plot.addEventListener('keydown', (e) => { const s = { ArrowLeft: -4, ArrowRight: 4, Home: -n, End: n }[e.key]; if (s) { e.preventDefault(); show(at + s); } });
 }
+
+// 들어보기: 가방을 누르고 있으면 들립니다. 무거울수록 천천히 조금만 들리고, 놓으면 저울에 떨어져 숫자가 다시 찍힙니다.
+const lift = $('#lift');
+if (lift) {
+  const bag = $('.drop'), plate = $('.plate'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, buzz = (ms) => { try { navigator.vibrate?.(ms); } catch { /* 진동을 막은 브라우저 */ } };
+  let on = false, t0 = 0, y = 0, raf = 0, wait = 0;
+  const now = () => { const r = weigh(current, 1, D.distortion); return r.status !== 'ok' ? null : past === null || !H ? r.power : H.k[current.cur][past] / 1000; };
+  const shown = () => (past === null || !H ? display(current, budget, D.distortion) : `${one(budget * now())}만 원어치`);
+  const tick = (t) => {
+    const { h } = heft(now()), s = Math.max(0, t - t0) / 1000, top = 92 - 66 * h;
+    y = top * (1 - Math.exp(-s / (0.14 + 0.75 * h)));
+    bag.style.transform = still ? `translateY(${-top}px)` : `translateY(${-y}px) rotate(${(h > 0.5 ? Math.sin(t / 24) * h * 0.9 : Math.sin(t / 260) * 2.4 * (1 - h)).toFixed(2)}deg)`;
+    if (y > 2) read('0만 원어치');
+    raf = requestAnimationFrame(tick);
+  };
+  const up = () => { clearTimeout(wait); if (on) return; on = true; bag.getAnimations().forEach((a) => a.cancel()); bag.classList.remove('go'); t0 = performance.now(); lift.classList.add('held'); buzz(Math.round(10 + 30 * heft(now()).h)); raf = requestAnimationFrame(tick); };
+  const land = () => { const f = heft(now()); read(shown()); $('#feel').textContent = f.text; buzz(Math.round(15 + 130 * f.h)); if (!still) plate.animate([{ transform: 'none' }, { transform: `translateY(${(2 + 7 * f.h).toFixed(1)}px)` }, { transform: 'none' }], { duration: 160 + 160 * f.h, easing: 'ease-out' }); };
+  const down = () => {
+    if (!on) return; clearTimeout(wait);
+    wait = setTimeout(() => { // 톡 치기만 해도 조금은 들립니다.
+      on = false; cancelAnimationFrame(raf); lift.classList.remove('held'); const from = bag.style.transform; bag.style.transform = '';
+      if (still) return land();
+      const a = bag.animate([{ transform: from }, { transform: 'translateY(0) rotate(0deg)' }], { duration: 90 + 2.4 * y, easing: 'cubic-bezier(.55,0,1,.45)' }); a.onfinish = land;
+    }, Math.max(0, 320 - (performance.now() - t0)));
+  };
+  lift.addEventListener('pointerdown', (e) => { if (e.button === 0) up(); });
+  for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) lift.addEventListener(n, down);
+  lift.addEventListener('contextmenu', (e) => e.preventDefault());
+  lift.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) up(); } });
+  lift.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); down(); } });
+  lift.addEventListener('click', (e) => { if (e.detail === 0 && !on) { up(); setTimeout(down, 900); } }); // 화면 읽기 프로그램의 누르기
+}
+
 if (!start) draw();
+// 한 번 연 저울은 인터넷이 끊겨도 열리게 해 둡니다.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register(new URL(`${document.body.dataset.root}sw.js`, location.href)).catch(() => {}));

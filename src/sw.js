@@ -1,0 +1,13 @@
+// 한 번 연 저울은 비행기 안에서도 열립니다. 언제나 인터넷을 먼저 보고, 끊겼을 때만 저장해 둔 화면을 씁니다. 열어 본 적 없는 페이지는 첫 화면으로 보냅니다.
+const CACHE = 'scale-__VERSION__';
+const CORE = ['./', 'index.html', 'assets/app.js', 'assets/shared.js', 'assets/states.js', 'assets/history.json', 'assets/icon.svg'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('scale-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then((r) => {
+    if (r.ok && r.type === 'basic') { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(u.origin + u.pathname, copy))); }
+    return r;
+  }).catch(async (err) => (await caches.match(u.origin + u.pathname)) || (e.request.mode === 'navigate' && Response.redirect(self.registration.scope)) || Promise.reject(err)));
+});

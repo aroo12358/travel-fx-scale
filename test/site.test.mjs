@@ -51,11 +51,17 @@ test('첫 화면은 대신 갈 나라를 첫 HTML에 담고, AI끼리 견주는 
   assert.ok(known.has(d.first)); assert.ok(d.questions.some((q) => q.slug === d.why)); for (const q of d.questions) for (const p of Object.keys(q.by)) assert.ok(known.has(p), p);
 });
 test('느림, 실패, 끊김 안내가 첫 HTML과 화면 코드에 있다', opt, () => {
-  for (const [f, h] of pages) { for (const t of ['불러오는 데 시간이 걸리고 있어요', '화면 기능을 불러오지 못했어요', '인터넷 연결이 끊겼어요', 'onerror="netFailed()"', '<noscript>']) assert.ok(h.includes(t), `${f} ${t}`); }
-  const js = readFileSync(join(dist, 'assets/shared.js'), 'utf8'); for (const t of ['10년 기록을 불러오지 못했어요', '시간이 걸리고 있어요']) assert.ok(js.includes(t));
+  for (const [f, h] of pages) { for (const t of ['불러오는 데 시간이 걸리고 있어요', '화면 기능을 불러오지 못했어요', '인터넷이 끊겨', 'onerror="netFailed()"', '<noscript>']) assert.ok(h.includes(t), `${f} ${t}`); }
+  const js = readFileSync(join(dist, 'assets/states.js'), 'utf8'); for (const t of ['10년 기록을 불러오지 못했어요', '시간이 걸리고 있어요', 'GenRank API가 응답하지 않아', '꼬리표를 그대로 두세요']) assert.ok(js.includes(t));
   const hist = JSON.parse(readFileSync(join(dist, 'assets/history.json'), 'utf8')); assert.ok(hist.months.length > 110); for (const v of Object.values(hist.k)) assert.equal(v.length, hist.months.length);
 });
 test('나라와 질문 페이지는 저마다 다른 공유 그림을 쓰고, 쓰는 그림은 모두 있다', { skip: opt.skip || !process.env.SITE_URL }, () => {
   const seen = new Set(); for (const [f, h] of pages) { if (!/^(country|question)\//.test(f)) continue; const g = h.match(/og:image" content="[^"]*\/og\/([^"]+)"/)?.[1]; assert.ok(g, f); if (g !== 'home.png' && g !== 'question.png') { assert.ok(!seen.has(g), `${f} ${g}`); seen.add(g); } // 새 주에 처음 나온 나라와 질문은 기본 그림을 씁니다.
     assert.ok(readFileSync(join(dist, 'og', g)).length > 5000); }
+});
+test('홈 화면에 추가와 끊긴 인터넷: 적어 둔 파일이 모두 있다', opt, () => {
+  const man = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8')); for (const x of man.icons) assert.ok(readFileSync(join(dist, x.src)).length > 1000);
+  const sw = readFileSync(join(dist, 'sw.js'), 'utf8'); assert.doesNotMatch(sw, /__VERSION__/);
+  for (const f of sw.match(/const CORE = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map((x) => x.slice(1, -1)).filter((x) => x !== './')) assert.ok(readFileSync(join(dist, f)).length > 100, f);
+  for (const f of ['app.js', 'shared.js', 'states.js']) assert.doesNotMatch(readFileSync(join(dist, 'assets', f), 'utf8'), /from '\.\/[a-z]+\.mjs'/, f);
 });

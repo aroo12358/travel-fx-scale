@@ -86,3 +86,19 @@ export function monthly(list) {
   }
   return { months, k };
 }
+
+/** 지난주 마지막 고시일의 무게. 어림한 환율과 날마다 고시되지 않는 통화는 비웁니다. */
+export function lastWeek(c) {
+  const [d, v] = c.weekly?.at(-2) || [], now = c.weekly?.at(-1)?.[0];
+  if (!d || c.est || !c.fx || (Date.parse(now) - Date.parse(d)) / 864e5 > 10) return null;
+  return { d, p: c.fx.avg / v };
+}
+/** 지난주보다 무게가 많이 바뀐 나라. AI가 자주 추천한 나라 안에서 통화마다 하나씩만 고릅니다. */
+export function movers(list, asOf, top = 20, n = 3) {
+  const seen = new Set();
+  return list.slice(0, top).flatMap((c) => {
+    const r = weigh(c, 1), k = lastWeek(c);
+    if (r.status !== 'ok' || !k || c.asOf !== asOf || seen.has(c.currency)) return [];
+    seen.add(c.currency); return [{ c, since: k.d, diff: 100 * (r.power - k.p) }];
+  }).filter((x) => Math.abs(x.diff) >= 0.05).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, n);
+}

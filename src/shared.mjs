@@ -1,3 +1,4 @@
+import { EMPTY } from './states.mjs';
 // 서버(빌드)와 브라우저가 함께 쓰는 계산. 같은 식을 두 번 쓰지 않으려고 한 파일에 둡니다.
 const nf = (d = 0) => new Intl.NumberFormat('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const whole = (n) => nf().format(Math.round(n));
@@ -135,8 +136,8 @@ export function swapHtml(fromPath, worn, q, get, budget, distortion) {
   const why = on ? `${ask}라는 질문에 AI ${q.n}곳 중 ${on.ais}곳이 추천했고${on.both ? `, 그중 ${on.both}곳은 ${esc(from.name)}도 함께 추천했어요` : '요'}.`.replace('했고요.', '했어요.') : '';
   let lead;
   if (on) lead = `${g ? `${esc(from.name)} 대신 <b>${esc(josa(on.c.name, '이면', '면'))}</b> 내 돈이 <b class="up">${g}만 원어치</b> 더 무거워요.` : `${esc(from.name)} 대신 <b>${esc(on.c.name)}</b>.`} ${on.price.long}`;
-  else if (s.status === 'best') lead = `${ask}라는 질문에 AI 두 곳 이상이 추천한 나라 중 ${esc(from.name)}보다 내 돈이 3% 넘게 무거운 곳은 없어요. <b>꼬리표를 그대로 두세요.</b>`;
-  else if (s.status === 'unmeasured') lead = `${esc(josa(from.name, '은', '는'))} 저울에 못 올려서 무게 차이를 적지 못해요. ${top ? '같은 질문에 AI가 추천한 다른 나라를 올려보세요.' : ''}`;
+  else if (s.status === 'best') lead = EMPTY.noSwap(esc(from.name), ask);
+  else if (s.status === 'unmeasured') lead = EMPTY.unmeasured(esc(josa(from.name, '은', '는')), Boolean(top));
   else lead = `<b>${esc(ro(top.c.name))}</b> 바꿔 달면 내 돈이 <b class="up">${gain(from, top.c, budget, distortion)}만 원어치</b> 더 무거워요.`;
   const tag = (p, name, num, a, b) => `<button type="button" data-tag="${p}" aria-pressed="${p === (on ? worn : fromPath)}"><b>${esc(name)}</b><i>${num}</i><span>${a}</span><span>${b}</span></button>`;
   const w = weigh(from, budget, distortion);
@@ -158,12 +159,16 @@ export function askLine(c, why, budget, distortion) {
   return `${c.name} 여행 일정을 짜줘. 여행 이유는 '${why}'이고, 항공권을 뺀 예산은 ${whole(budget)}만 원이야.${fx}${r.local ? ` 현지 물가로는 한국에서 ${r.local}만 원 쓰는 것과 비슷해.` : ''} 이 돈에 맞춰 하루에 쓸 돈도 나눠줘.`;
 }
 
-/** 자료 상태를 알리는 문구. 오류를 숨기지 않고, 지금 무엇을 보고 있는지 적습니다. */
-export const NOTICE = {
-  slow: '10년 기록을 불러오는 데 시간이 걸리고 있어요. 저울과 꼬리표는 그대로 쓸 수 있어요.',
-  loading: '10년 기록을 불러오는 중이에요.',
-  offline: '인터넷 연결이 끊겨 10년 기록을 불러오지 못했어요. 연결되면 다시 불러올게요.',
-  failed: '10년 기록을 불러오지 못했어요. 저울과 꼬리표는 그대로 쓸 수 있어요.',
-  norecord: '이 나라는 환율만으로 무게를 잴 수 없어서 되감기를 쉬어요.',
-  newer: '그사이 새 자료가 나왔어요.',
-};
+/** 지난주 마지막 고시일과 견준 무게. c.wk = { d: 날짜, p: 그날의 무게 } */
+export function weekText(c, budget, distortion) {
+  const r = weigh(c, 1, distortion); if (r.status !== 'ok' || !c.wk) return '';
+  const diff = Math.round(budget * r.power * 10) / 10 - Math.round(budget * c.wk.p * 10) / 10, [, m, d] = c.wk.d.split('-').map(Number), when = `지난주(${m}월 ${d}일)`;
+  return Math.abs(diff) < 0.05 ? `${when}와 무게가 같아요.` : `${when}보다 <b class="${diff > 0 ? 'up' : 'down'}">${one(Math.abs(diff))}만 원어치</b> ${diff > 0 ? '무거워졌어요' : '가벼워졌어요'}.`;
+}
+
+/** 들어보기. heft 0 = 가뿐함, 1 = 묵직함. 차이를 손으로 알 수 있게 실제 비율보다 크게 벌립니다. */
+export function heft(power) {
+  if (power == null) return { h: 0.5, text: '이 가방은 무게를 못 재요' };
+  const pct = `${power >= 1 ? '+' : '−'}${one(Math.abs(power - 1) * 100)}%`;
+  return { h: Math.max(0, Math.min(1, (power - 0.78) / 0.44)), text: power > 1.03 ? `묵직! 평소보다 ${pct}` : power < 0.97 ? `가뿐! 평소보다 ${pct}` : `딱 평소 무게, ${pct}` };
+}

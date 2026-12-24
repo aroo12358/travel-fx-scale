@@ -21,8 +21,11 @@ for (const q of m.questions) pages[`question/${q.slug}/index.html`] = question(m
 await rm(at('dist/'), { recursive: true, force: true });
 for (const [p, html] of Object.entries(pages)) { await mkdir(new URL('.', at(`dist/${p}`)), { recursive: true }); await writeFile(at(`dist/${p}`), html); }
 await mkdir(at('dist/assets/'), { recursive: true });
-for (const [from, to] of [['src/shared.mjs', 'shared.js'], ['src/icon.svg', 'icon.svg']]) await cp(at(from), at(`dist/assets/${to}`));
-await writeFile(at('dist/assets/app.js'), (await readFile(at('src/app.js'), 'utf8')).replace('./shared.mjs', './shared.js'));
+for (const [from, to] of [['src/icons/icon-180.png', 'icon-180.png'], ['src/icons/icon-192.png', 'icon-192.png'], ['src/icons/icon-512.png', 'icon-512.png'], ['src/icon.svg', 'icon.svg']]) await cp(at(from), at(`dist/assets/${to}`));
+for (const [from, to] of [['src/app.js', 'app.js'], ['src/shared.mjs', 'shared.js'], ['src/states.mjs', 'states.js']]) await writeFile(at(`dist/assets/${to}`), (await readFile(at(from), 'utf8')).replace(/'\.\/(shared|states)\.mjs'/g, "'./$1.js'"));
+// 홈 화면에 추가하면 앱처럼 열리고, 인터넷이 끊겨도 마지막에 본 환율로 잽니다.
+await writeFile(at('dist/manifest.webmanifest'), JSON.stringify({ name: config.name, short_name: '환율 저울', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: '#57B6E0', theme_color: '#57B6E0', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }));
+await writeFile(at('dist/sw.js'), (await readFile(at('src/sw.js'), 'utf8')).replace('__VERSION__', `${m.week}-${m.fxAsOf}`));
 if (await access(at('og/')).then(() => true, () => false)) await cp(at('og/'), at('dist/og/'), { recursive: true });
 await writeFile(at('dist/assets/history.json'), JSON.stringify({ week: m.week, fxAsOf: m.fxAsOf, ...monthly(m.countries) }));
 await writeFile(at('dist/.nojekyll'), '');

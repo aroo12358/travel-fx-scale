@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { sourceStatus } from '../src/states.mjs';
 import { readFileSync } from 'node:fs';
-import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one, gain, ro, swaps, swapHtml, rewindText, askLine } from '../src/shared.mjs';
+import { weigh, daysText, josa, signed, clampBudget, bagScale, estimateNote, one, gain, ro, swaps, swapHtml, rewindText, askLine, weekText, heft } from '../src/shared.mjs';
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
-import { buildModel, purpose, answerSpread, monthly } from '../src/model.mjs';
+import { buildModel, purpose, answerSpread, monthly, lastWeek, movers } from '../src/model.mjs';
 
 const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
 
@@ -157,4 +158,24 @@ test('되감기: 달마다 평균 환율로 잰 무게를 적고, 빈 달은 비
 test('이어서 물어볼 말에는 지금 환율과 물가가 들어간다', () => {
   assert.equal(askLine({ ...find('일본'), priceYear: 2025 }, '신혼여행', 100), "일본 여행 일정을 짜줘. 여행 이유는 '신혼여행'이고, 항공권을 뺀 예산은 100만 원이야. 지금 환율로 1,000원이고, 최근 10년 평균 환율보다 20.0% 유리해. 현지 물가로는 한국에서 100만 원 쓰는 것과 비슷해. 이 돈에 맞춰 하루에 쓸 돈도 나눠줘.");
   assert.doesNotMatch(askLine(find('이집트'), '신혼여행', 100), /undefined|환율/);
+});
+
+// 다시 볼 까닭과 들어보기
+test('지난주와 견주기: 지난주 마지막 고시일을 쓰고, 어림값과 오래된 값은 견주지 않는다', () => {
+  const c = { name: '일본', path: 'japan', currency: 'JPY', asOf: '2026-12-23', fx: { now: 80, avg: 100, better: 0.1, days: 9 }, weekly: [['2026-12-11', 100], ['2026-12-18', 82], ['2026-12-23', 80]] };
+  assert.deepEqual(lastWeek(c), { d: '2026-12-18', p: 100 / 82 });
+  assert.equal(lastWeek({ ...c, est: 3 }), null); assert.equal(lastWeek({ ...c, weekly: [['2026-11-18', 82], ['2026-12-23', 80]] }), null); assert.equal(lastWeek({ ...c, weekly: null }), null);
+  assert.match(weekText({ ...c, wk: lastWeek(c) }, 100), /지난주\(12월 18일\)보다 <b class="up">3만 원어치<\/b> 무거워졌어요/); assert.equal(weekText({ ...c, wk: null }, 100), '');
+  const eur = { ...c, name: '스페인', currency: 'EUR', fx: { ...c.fx, now: 90 }, weekly: [['2026-12-18', 80], ['2026-12-23', 90]] };
+  assert.deepEqual(movers([c, eur, { ...eur, name: '이탈리아' }, { ...c, name: '늦은 나라', currency: 'XXX', asOf: '2026-12-10' }], '2026-12-23').map((x) => x.c.name), ['스페인', '일본']);
+});
+test('들어보기: 무거운 가방일수록 힘이 더 들고, 글은 숫자와 맞는다', () => {
+  assert.ok(heft(0.8).h < heft(1).h && heft(1).h < heft(1.2).h); assert.equal(heft(0.5).h, 0); assert.equal(heft(1.5).h, 1);
+  assert.equal(heft(1.196).text, '묵직! 평소보다 +19.6%'); assert.equal(heft(0.907).text, '가뿐! 평소보다 −9.3%'); assert.equal(heft(1.004).text, '딱 평소 무게, +0.4%'); assert.match(heft(null).text, /못 재요/);
+});
+test('자료 상태: GenRank API나 환율을 받지 못하면 어느 날짜 자료인지 밝힌다', () => {
+  const at = '2026-12-24T16:50:12Z', ok = { ok: true, at }, no = { ok: false, at };
+  assert.equal(sourceStatus({}, '2026-12-20', '2026-12-23'), null); assert.equal(sourceStatus({ fx: ok, genrank: ok }, '2026-12-20', '2026-12-23').ok, true);
+  const x = sourceStatus({ fx: ok, genrank: no }, '2026-12-20', '2026-12-23'); assert.equal(x.ok, false); assert.match(x.text, /12월 25일 1시 50분.*GenRank API가 응답하지 않아 2026년 12월 20일 주/); assert.doesNotMatch(x.text, /환율을 받지/);
+  assert.match(sourceStatus({ fx: no, genrank: ok }, '2026-12-20', '2026-12-23').text, /환율을 받지 못해 2026년 12월 23일/);
 });

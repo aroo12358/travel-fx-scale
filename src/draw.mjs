@@ -4,7 +4,7 @@ export { esc };
 
 export function heroBag(name, scale, kind = 'heavy') {
   const size = name.length > 6 ? 13 : name.length > 4 ? 16 : 19;
-  return `<svg class="bag" style="${Object.entries(bagTone(kind)).map((x) => x.join(':')).join(';')}" viewBox="0 0 390 288" role="img" aria-label="${esc(name)} 꼬리표를 달고 저울에 올라간 여행 가방">
+  return `<svg class="bag" style="${Object.entries(bagTone(kind)).map((x) => x.join(':')).join(';')}" viewBox="0 0 390 296" role="img" aria-label="${esc(name)} 꼬리표를 달고 저울에 올라간 여행 가방">
 <g id="bag" transform="translate(180 262) scale(${scale.toFixed(3)})"><g class="drop">
 <path d="M-34 -196V-226Q-34 -238 -22 -238H22Q34 -238 34 -226V-196" fill="none" style="stroke:var(--h)" stroke-width="10"/>
 <rect x="-88" y="-198" width="176" height="186" rx="20" style="fill:var(--a)"/><path d="M40 -198H68Q88 -198 88 -178V-32Q88 -12 68 -12H40Z" style="fill:var(--b)"/>
@@ -12,7 +12,7 @@ export function heroBag(name, scale, kind = 'heavy') {
 <rect x="-70" y="-12" width="26" height="12" rx="5" fill="#10222E"/><rect x="44" y="-12" width="26" height="12" rx="5" fill="#10222E"/>
 <g transform="rotate(8 64 -150)"><path d="M34 -206L60 -160" stroke="#fff" stroke-width="3"/><rect x="34" y="-162" width="104" height="58" rx="6" fill="#fff"/><text id="tag" x="86" y="-126" text-anchor="middle" font-size="${size}" font-weight="900" fill="#10222E">${esc(name)}</text><text id="tagday" x="86" y="-110" text-anchor="middle" font-size="12" font-weight="700" fill="#4A5F6B"></text></g>
 </g></g>
-<rect x="34" y="262" width="322" height="26" rx="6" fill="#E6EBED"/><rect x="34" y="278" width="322" height="10" fill="#AEBBC2"/></svg>`;
+<g class="plate"><rect x="34" y="262" width="322" height="34" rx="6" fill="#E6EBED"/><rect x="34" y="290" width="322" height="6" fill="#AEBBC2"/></g></svg>`;
 }
 
 /** 벨트 위 작은 가방. 빨강 = 평소보다 무거움, 노랑 = 비슷함, 회청 = 가벼움, 점선 = 재지 못함 */

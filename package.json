@@ -12,6 +12,7 @@
     "build": "node scripts/build.mjs",
     "build:sample": "node scripts/build.mjs --sample",
     "og": "node scripts/og.mjs",
+    "pages": "node scripts/pages.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "node --test"
   }
