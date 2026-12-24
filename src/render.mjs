@@ -248,6 +248,26 @@ ${ticks.map((v) => `<span class="y" style="top:${((Y(v) / H) * 100).toFixed(2)}%
 <script type="application/json" id="series">${JSON.stringify({ W, H, L, R, T, Bm, lo, hi, pts: pts.map((p) => [p[2], Number(p[1].toFixed(1))]) })}</script>`;
 }
 
+/** 나라 페이지에서 대신 갈 나라. 바꿀 곳이 없는 여행 이유는 한 줄로 묶고, 거꾸로 이 나라를 달면 이득인 나라를 보여줍니다. */
+function instead(m, c, asked, r, root) {
+  const yes = asked.filter((x) => x.s.list.length), no = asked.filter((x) => !x.s.list.length), link = (x) => `<a href="${toolLink(root, c.path, x.q)}">${esc(x.q.label)}</a>`;
+  const list = yes.map((x) => `<li>${link(x)}<p>${x.s.list.map((y) => `<span><b>${esc(y.c.name)}</b> ${r.status === 'ok' ? `<i data-gain="${c.path}|${y.p}">${plus(gain(c, y.c, B, config.distortion))}만</i>` : `<i data-worth="${y.p}">${w(y.c).worth}만</i>`} <small>${y.price.short}</small></span>`).join('')}</p></li>`).join('');
+  const rest = no.length ? `<p class="off">${yes.length ? `${esc(josa(c.name, '이', '가'))} 이미 가장 무거운 여행: ` : '바꿔 달 곳이 없는 여행: '}${no.map(link).join(', ')}</p>` : '';
+  const from = r.status === 'ok' ? lighter(m, c, asked) : [];
+  const back = from.length ? `<h2>이 나라 대신이라면<br>${esc(josa(c.name, '이', '가'))} 더 무거워요</h2><p class="intro">같은 질문에서 함께 추천받았지만 내 돈이 덜 무거운 나라예요. ${esc(c.name)} 물가가 더 비싼 경우는 뺐어요.</p><ul class="qlist alts">${from.map((x) => `<li><a href="${root}index.html?to=${x.c.path}&amp;for=${encodeURIComponent(x.q.key)}&amp;tag=${c.path}">${esc(x.c.name)} 대신 ${esc(c.name)}</a><p><span><i data-gain="${x.c.path}|${c.path}">${plus(gain(x.c, c, B, config.distortion))}만</i> <small>${x.price.short}</small></span></p></li>`).join('')}</ul>` : '';
+  return `<section class="qs"><div class="wrap">${yes.length ? `<h2>${esc(c.name)} 대신<br>내 돈이 더 무거운 나라</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서, AI 두 곳 이상이 추천한 나라만 찾았어요. 여행 이유를 누르면 저울에서 바꿔 달아볼 수 있어요. 물가도 낮거나 비슷한 나라를 먼저 적었어요.</p><ul class="qlist alts">${list}</ul>${rest}` : `<h2>${esc(c.name)}보다<br>무거운 가방은 없어요</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문 ${asked.length}개를 모두 찾아봐도, AI 두 곳 이상이 추천한 나라 중 내 돈이 3% 넘게 더 무거운 곳은 없었어요. 꼬리표를 그대로 두세요.</p>${rest}`}${back}</div></section>`;
+}
+/** 같은 질문에서 함께 추천받았지만 내 돈이 덜 무거운 나라. 저울의 규칙(swaps)이 이 나라를 권하고 물가도 더 비싸지 않을 때만 넣습니다. */
+function lighter(m, c, asked) {
+  const get = (p) => m.byPath.get(p), out = new Map();
+  for (const { q } of asked) for (const [p, ais] of Object.entries(q.by)) {
+    if (p === c.path || w(get(p)).status !== 'ok') continue;
+    const hit = swaps(p, q, get, config.distortion, 3, c.path).list.find((x) => x.p === c.path);
+    if (hit && hit.price.kind !== 'dear' && ais.length > (out.get(p)?.n || 0)) out.set(p, { c: get(p), q, n: ais.length, price: hit.price });
+  }
+  return [...out.values()].sort((a, b) => b.n - a.n || a.c.rank - b.c.rank).slice(0, 4);
+}
+
 export function country(m, c) {
   const i = m.countries.indexOf(c), r = w(c), root = '../../';
   const get = (p) => m.byPath.get(p);
@@ -260,10 +280,10 @@ export function country(m, c) {
     path: `country/${c.path}/`, og: m.og?.has(`${c.path}.png`) ? c.path : 'home', title: `${c.name} 여행 환율과 대신 갈 나라`, ld: crumbs(`${c.name} 여행 환율`),
     hide: !c.rank && !c.fx, // 순위도 환율도 없는 나라는 알려줄 것이 적어 검색에는 내놓지 않습니다.
     desc: `${now} ${ranked}${swap ? ` 대신 갈 만한 나라로는 ${swap.c.name}.` : ''} ${day(m.fxAsOf)} 환율 기준.`.replace(/나라로는 (.+?)\./, (_, n) => `나라는 ${n}.`),
-    data: { page: 'country', first: c.path, week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: [c, ...others].map(clientCountry) },
+    data: { page: 'country', first: c.path, week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: [...new Set([c, ...others, ...(r.status === 'ok' ? lighter(m, c, asked).map((x) => x.c) : [])])].map(clientCountry) },
     body: `${scale(m, c, verdict(c))}
 ${c.weekly && r.status === 'ok' ? `<section class="dark"><div class="wrap"><h2>10년을 저울에 올려보면</h2><p class="intro">선이 위에 있을수록 원화로 더 많이 바꿀 수 있던 때예요. 1년 전 같은 날에는 100만 원이 ${one((100 * c.fx.avg) / c.yearAgo)}만 원어치였어요.${c.real ? ` 그동안 한국과 ${esc(c.name)}의 물가가 다르게 오른 것까지 빼고 재면 지금 무게는 <b>${r.real}만 원어치</b>예요.` : ''}</p>${chart(c)}<p class="src">환율 출처: ${SOURCES[c.source]}, ${day(c.asOf)}까지. 주마다 마지막 고시일 값.</p></div></section>` : ''}
-${asked.length ? `<section class="qs"><div class="wrap"><h2>${esc(c.name)} 대신<br>내 돈이 더 무거운 나라</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서, AI 두 곳 이상이 추천한 나라만 찾았어요. 여행 이유를 누르면 저울에서 바꿔 달아볼 수 있어요. 물가도 낮거나 비슷한 나라를 먼저 적었어요.</p><ul class="qlist alts">${asked.map((x) => `<li><a href="${toolLink(root, c.path, x.q)}">${esc(x.q.label)}</a><p>${x.s.list.length ? x.s.list.map((y) => `<span><b>${esc(y.c.name)}</b> ${r.status === 'ok' ? `<i data-gain="${c.path}|${y.p}">${plus(gain(c, y.c, B, config.distortion))}만</i>` : `<i data-worth="${y.p}">${w(y.c).worth}만</i>`} <small>${y.price.short}</small></span>`).join('') : `<span>${esc(josa(c.name, '이', '가'))} 이미 가장 무거워요</span>`}</p></li>`).join('')}</ul></div></section>` : `<section class="qs"><div class="wrap"><h2>${esc(c.name)} 대신 갈 나라</h2><p class="intro">이번 주 질문의 답에는 ${esc(josa(c.name, '이', '가'))} 나오지 않았어요. 여행 이유를 고르면 대신 갈 만한 나라를 찾아드려요.</p><ul class="qlist"><li><a href="${root}index.html?to=${c.path}">여행 이유 고르러 가기</a></li></ul></div></section>`}
+${asked.length ? instead(m, c, asked, r, root) : `<section class="qs"><div class="wrap"><h2>${esc(c.name)} 대신 갈 나라</h2><p class="intro">이번 주 질문의 답에는 ${esc(josa(c.name, '이', '가'))} 나오지 않았어요. 여행 이유를 고르면 대신 갈 만한 나라를 찾아드려요.</p><ul class="qlist"><li><a href="${root}index.html?to=${c.path}">여행 이유 고르러 가기</a></li></ul></div></section>`}
 ${c.rank ? `<section class="who"><div class="wrap"><h2>${esc(josa(c.name, '을', '를'))} 추천한 AI</h2>${cells.length ? `<p class="intro">최근 4주 동안 같은 질문 ${m.questions.length}개를 반복해 물었을 때 답에 나온 횟수예요.</p><ul class="cells">${cells.map((x) => `<li><span>${esc(x.name)}</span><b>${x.trials}번 중 ${x.mentions}번</b></li>`).join('')}</ul>` : '<p class="intro">AI별 횟수는 상위 50개 나라까지만 나와요.</p>'}
 <p class="src">${day(m.week)} 주까지 측정, 출처: GenRank.com. ${ext(genrankUrl.entity(c.slug), `GenRank에서 ${esc(c.name)} 보기`)}</p></div></section>
 ` : ''}<section class="near"><div class="wrap">${near.map((n) => `<a href="${root}country/${n.path}/index.html">AI 추천 ${n.rank}위 <b>${esc(n.name)}</b></a>`).join('')}<a href="${root}index.html#countries">모든 나라 보기</a></div></section>`,

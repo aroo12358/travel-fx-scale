@@ -39,7 +39,7 @@ jobs:
           git checkout -- data/fx.json
           if [ -n "$(git status --porcelain data)" ]; then
             git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add data; git commit -m '새 주 자료'; git push || echo "::warning::새 주 자료를 저장하지 못했습니다. 내일 다시 받습니다"
+            npm run pages; git add data docs/pages.md; git commit -m '새 주 자료'; git push || echo "::warning::새 주 자료를 저장하지 못했습니다. 내일 다시 받습니다"
           fi
       - uses: actions/upload-pages-artifact@v5
         if: steps.pages.outcome == 'success'

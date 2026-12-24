@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { talkLine } from '../src/render.mjs';
+import { swaps } from '../src/shared.mjs';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const files = existsSync(dist) ? walk(dist) : [];
@@ -90,4 +91,11 @@ test('순위에서 빠진 나라도 주소가 남고, 고를 수 있고, 순위�
 });
 test('404는 깊은 주소에서도 온전한 주소로 이어진다', { skip: opt.skip || !process.env.SITE_URL }, () => {
   const h = pages.find(([f]) => f === '404.html')[1]; assert.match(h, /noindex/); for (const [, u] of h.replace(/href="#main"/, '').matchAll(/(?:href|src)="([^"]+)"/g)) assert.match(u, /^https:/, u);
+});
+test('나라 페이지는 같은 말을 줄마다 되풀이하지 않고, 바꿔 달라는 짝은 저울에서도 그대로 나온다', opt, () => {
+  const D = JSON.parse(pages.find(([f]) => f === 'index.html')[1].match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), get = (p) => D.countries.find((c) => c.p === p);
+  for (const [f, h] of pages.filter(([x]) => x.startsWith('country/'))) {
+    assert.ok((h.match(/이미 가장 무거/g) || []).length <= 1, f);
+    for (const [, to, why, tag] of h.matchAll(/index\.html\?to=([a-z-]+)&amp;for=([^&"]+)&amp;tag=([a-z-]+)"/g)) { const q = D.questions.find((x) => x.key === decodeURIComponent(why)), hit = swaps(to, q, get, D.distortion, 3, tag).list.find((x) => x.p === tag); assert.ok(hit, `${f} ${to} ${tag}`); assert.notEqual(hit.price.kind, 'dear'); }
+  }
 });
