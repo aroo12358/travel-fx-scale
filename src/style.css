@@ -1495,13 +1495,6 @@ td {
     width: 270px;
     width: clamp(240px, calc(100svh - 414px), 270px);
   }
-  .acts.small {
-    grid-template-columns: auto auto;
-  }
-  .acts.small button {
-    padding: 0 6px;
-    font-size: 14px;
-  }
   .feel {
     font-size: 13px;
   }
@@ -1975,6 +1968,23 @@ td {
   .firsts tbody th {
     font-size: 14px;
     width: 28%;
+  }
+}
+/* 좁은 휴대폰에서도 버튼 글씨가 한 줄에 들어오게 */
+@media (max-width: 380px) {
+  .acts.small,
+  .weighed .acts {
+    grid-template-columns: auto auto;
+  }
+  .acts.small button,
+  .weighed .acts button {
+    padding: 0 6px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 340px) {
+  .acts.small button {
+    font-size: 14px;
   }
 }
 /* 휴대폰을 가로로 눕혔을 때: 글은 왼쪽, 저울은 오른쪽. 화면이 파인 쪽도 비켜 갑니다. */
