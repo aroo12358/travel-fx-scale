@@ -276,6 +276,10 @@ test(
     assert.match(read('assets/paste.js'), /caches\.delete\('shared-text'\)/);
     const v = read('index.html').match(/app\.js\?v=([0-9a-f]{8})/)[1];
     assert.ok(sw.includes(`-${v}`), '코드가 바뀌면 오프라인 저장본도 새로 받습니다');
+    assert.ok(
+      read('index.html').includes(` data-v="${v}"`) && read('assets/app.js').includes(`VERSION = '${v}'`),
+      '예전 화면에 새 코드가 붙으면 알아챕니다',
+    );
     for (const f of ['app.js', 'paste.js', 'today.js', 'answer.js'])
       for (const [, x] of read(`assets/${f}`).matchAll(/from '\.\/[a-z]+\.js(?:\?v=([^']*))?'/g)) assert.equal(x, v, f);
   },

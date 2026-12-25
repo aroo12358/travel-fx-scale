@@ -46,7 +46,10 @@ const names = [
 const source = async (n) => readFile(at(`src/${n}.js`), 'utf8').catch(() => readFile(at(`src/${n}.mjs`), 'utf8'));
 const raw = await Promise.all(names.map(async (n) => [n, await source(n)]));
 m.version = createHash('sha256').update(raw.join('\n')).digest('hex').slice(0, 8);
-const scripts = raw.map(([n, code]) => [`${n}.js`, code.replace(/'\.\/([a-z]+)\.mjs'/g, `'./$1.js?v=${m.version}'`)]);
+const scripts = raw.map(([n, code]) => [
+  `${n}.js`,
+  code.replace(/'\.\/([a-z]+)\.mjs'/g, `'./$1.js?v=${m.version}'`).replace('__VERSION__', m.version),
+]);
 
 const pages = {
   'index.html': home(m),

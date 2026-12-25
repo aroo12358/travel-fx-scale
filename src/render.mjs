@@ -113,7 +113,7 @@ ${canon ? `<link rel="canonical" href="${esc(encodeURI(canon))}">\n<meta propert
 ${[500, 700, 900].map((x) => `<link rel="preload" href="${root}assets/fonts/core-${x}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <style>${m.css.replaceAll('__ROOT__', root)}</style>
 ${ld && canon ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...ld(encodeURI(canon)) }).replace(/</g, '\\u003c')}</script>\n` : ''}${h}</head>
-<body data-root="${root}">
+<body data-root="${root}" data-v="${m.version}">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 ${m.sample ? '<p class="sample">견본 화면이에요. AI 추천 순위와 답은 지어낸 예시이고, 환율과 물가만 실제 값입니다.</p>' : ''}
 <header class="top"><a class="brand" href="${root}index.html">${config.name}</a><nav aria-label="메뉴"><a href="${root}today/index.html">맞히기</a><a href="${root}index.html#countries">나라</a><a href="${root}answer/index.html">AI 답</a></nav></header>

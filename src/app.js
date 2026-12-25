@@ -21,6 +21,19 @@ import {
 } from './shared.mjs';
 import { bagCard, sendCard } from './card.mjs';
 import { NOTICE } from './states.mjs';
+
+// 배포 직후에는 브라우저가 들고 있던 예전 화면에 새 코드가 붙을 수 있습니다. 표시가 다르면 화면을 한 번만 새로 받습니다.
+const VERSION = '__VERSION__';
+if (document.body.dataset.v !== VERSION) {
+  try {
+    if (sessionStorage.getItem('travel-fx-scale:v') !== VERSION) {
+      sessionStorage.setItem('travel-fx-scale:v', VERSION);
+      location.reload();
+    }
+  } catch {
+    /* 저장을 막은 브라우저에서는 있는 화면 그대로 씁니다 */
+  }
+}
 window.netReady?.(); // 느림 안내를 거둡니다.
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
@@ -431,7 +444,7 @@ if (why) {
       () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'),
     );
   });
-  $('#pic').addEventListener('click', () => sendCard(() => picture(more()), done));
+  $('#pic')?.addEventListener('click', () => sendCard(() => picture(more()), done));
   $('#keep').addEventListener('click', () => {
     const r = weigh(current, 1, D.distortion);
     if (r.status !== 'ok') return done(`${current.name} 가방은 무게를 잴 수 없어서 맡아두지 못해요.`);
