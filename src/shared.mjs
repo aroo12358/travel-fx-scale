@@ -257,7 +257,7 @@ export function askLine(c, why, budget, distortion) {
   const r = weigh(c, budget, distortion);
   const fx =
     r.status === 'nofx'
-      ? ''
+      ? ` ${c.name} 돈의 최근 환율을 먼저 찾아서 그 값으로 계산하고, 어디서 찾았는지도 알려줘.`
       : ` 지금 환율로 ${r.money}이고,${r.status === 'ok' ? ` 최근 10년 평균 환율보다 ${r.pct.replace(/^(약 )?[+−]/, '$1')} ${r.heavy ? '유리해' : '불리해'}.` : ' 환율보다 현지 물가를 더 따져야 하는 나라야.'}`;
   return `${c.name} 여행 일정을 짜줘. 여행 이유는 '${why}'이고, 항공권을 뺀 예산은 ${whole(budget)}만 원이야.${fx}${r.local ? ` 현지 물가로는 한국에서 ${r.local}만 원 쓰는 것과 비슷해.` : ''} 이 돈에 맞춰 하루에 쓸 돈도 나눠줘.`;
 }

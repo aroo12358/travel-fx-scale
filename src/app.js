@@ -388,23 +388,26 @@ function scene() {
   s.setAttribute('aria-valuetext', monthLabel(H.months[past]));
   $('#then').innerHTML = rewindText(current.name, H.months[past], then, power, budget);
 }
+const ok = () => weigh(current, 1, D.distortion).status === 'ok';
 /** 지금 저울을 그림 한 장으로. g는 가려던 나라보다 무거워진 금액 */
 const picture = (g) =>
   bagCard(
     {
       title: current === from ? `${why.label}, ${current.name}` : `${from.name} 대신 ${current.name}`,
-      big: `${whole(budget)}만 원은 ${$('#readout').textContent}`,
-      small: g
-        ? `${g}만 원어치 더 무거워요`
-        : past === null
-          ? $('#week').textContent || '지금 환율로 달았어요'
-          : `${monthLabel(H.months[past])} 환율`,
+      big: ok() ? `${whole(budget)}만 원은 ${$('#readout').textContent}` : '환율로는 못 재는 가방이에요',
+      small: !ok()
+        ? '같은 이유로 추천받은 나라를 달아보세요'
+        : g
+          ? `${g}만 원어치 더 무거워요`
+          : past === null
+            ? $('#week').textContent || '지금 환율로 달았어요'
+            : `${monthLabel(H.months[past])} 환율`,
       fxAsOf: D.fxAsOf,
       name: current.p,
     },
     $('svg.bag').outerHTML,
     current.name,
-    past === null ? weigh(current, 1, D.distortion).power : H.k[current.cur][past] / 1000,
+    !ok() ? null : past === null ? weigh(current, 1, D.distortion).power : H.k[current.cur][past] / 1000,
   );
 if (why) {
   $('#when').addEventListener('input', (e) => {
@@ -429,7 +432,9 @@ if (why) {
     const g = more(),
       text = g
         ? `${why.label}, ${from.name} 대신 ${current.name}: ${whole(budget)}만 원이 ${g}만 원어치 더 무거워요`
-        : `${why.label}, ${current.name}: ${whole(budget)}만 원이 ${display(current, budget, D.distortion)}`;
+        : ok()
+          ? `${why.label}, ${current.name}: ${whole(budget)}만 원이 ${display(current, budget, D.distortion)}`
+          : `${why.label}, ${current.name}: 환율로는 못 재는 나라라서 함께 추천받은 나라를 달아봤어요`;
     if (navigator.share) {
       try {
         await navigator.share({ title: '여행 환율 저울', text: `${text}\n${here()}` });

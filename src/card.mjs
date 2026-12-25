@@ -58,11 +58,11 @@ async function sheet({ title, big, small, fxAsOf, name }, paint) {
   return blob && new File([blob], `${name}-travel-fx-scale.png`, { type: 'image/png' });
 }
 
-/** 저울에 올린 가방 하나. svg는 화면에 있는 저울 그림 그대로입니다. */
+/** 저울에 올린 가방 하나. svg는 화면에 있는 저울 그림 그대로이고, 잴 수 없는 나라는 power가 null입니다. */
 export const bagCard = (o, svg, tag, power) =>
   sheet(o, async (x) => {
     const k = 2.4,
-      s = bagScale(power);
+      s = power === null ? 0.86 : bagScale(power);
     x.translate((W - 390 * k) / 2, FLOOR - 296 * k);
     x.drawImage(await bitmap(svg, 390, 296), 0, 0, 390 * k, 296 * k);
     x.scale(k, k);
