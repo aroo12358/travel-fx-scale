@@ -34,7 +34,7 @@ export function buildModel(gr, fx) {
   const questions = gr.questions.map((q) => {
     const by = {};
     const answers = q.answers.map((a) => {
-      const picks = [], ai = gr.models.findIndex((m) => m.id === a.model), head = a.picks.find((p) => slugToPath.has(p.slug) || findCountry(p.name));
+      const picks = [], ai = gr.models.findIndex((m) => m.id === a.model), head = a.picks[0]?.rank === 1 ? a.picks[0] : null; // 순번 1번이 도시나 지역이면(발리, 오키나와) 나라 목록에 1번이 없습니다.
       for (const p of a.picks) { const c = place(p); if (c && !picks.includes(c)) { picks.push(c); (by[c.path] ||= []).push(ai); } }
       return { ...a, name: gr.models[ai]?.name || a.model, picks, first: head ? place(head) : null };
     });
@@ -84,8 +84,8 @@ export function answerSpread(questions) {
 }
 
 /**
- * AI가 맨 먼저 적은 나라가 그 답에서 내 돈이 가장 무거운 나라였는지 봅니다. GenRank의 답 안 순번(rank)은 답에 나온 순서입니다.
- * 맨 먼저 적은 나라를 환율로 잴 수 없거나 견줄 나라가 없는 답은 뺍니다. 3% 넘게 무거워야 더 무거운 나라로 칩니다(저울과 같은 기준).
+ * AI가 맨 먼저 추천한 나라보다 내 돈이 더 무거운 나라를 같은 답에서 뒤에 추천했는지 봅니다. GenRank의 답 안 순번(rank)은 답에 나온 순서입니다.
+ * 도시나 지역 이름으로 시작한 답, 맨 먼저 추천한 나라를 환율로 잴 수 없는 답, 견줄 나라가 없는 답은 뺍니다. 3% 넘게 무거워야 더 무거운 나라로 칩니다(저울과 같은 기준).
  * 환율을 어림한 나라가 끼면 차이가 어림 오차보다도 커야 셉니다.
  */
 export function firstPicks(questions) {
@@ -96,7 +96,8 @@ export function firstPicks(questions) {
     const sure = 1 + Math.max(3, (first.c.est?.max || 0) + (top.c.est?.max || 0)) / 100;
     return [{ q, ai: a.name, first: first.c, top: top.r.power / first.r.power > sure ? top.c : null }];
   }));
-  return { rows, answers: rows.length, beaten: rows.filter((x) => x.top).length };
+  const unclear = (q) => q.answers.filter((a) => a.status === 'ok' && a.picks.length && !a.first).length; // 맨 먼저 나온 나라를 가릴 수 없는 답
+  return { rows, answers: rows.length, beaten: rows.filter((x) => x.top).length, unclear, unclearAll: questions.reduce((n, q) => n + unclear(q), 0) };
 }
 
 /** 되감기용 기록. 통화마다 달별 평균 환율로 잰 무게(천분율)를 적습니다. */

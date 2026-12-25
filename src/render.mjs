@@ -173,7 +173,7 @@ ${fold(s.rows.map((r) => `<li><h3>${esc(r.q.label)}</h3><p class="mean">${esc(r.
 function firstLine(m) {
   const f = m.firsts; if (!f.beaten) return '';
   const all = m.questions.map((q) => ({ q, rows: f.rows.filter((x) => x.q === q) })).filter((x) => x.rows.length > 2 && x.rows.every((r) => r.top)).sort((a, b) => b.rows.length - a.rows.length)[0];
-  return `<p class="intro">답 ${f.answers}개 중 <b>${f.beaten}개</b>는 맨 먼저 말한 나라보다 내 돈이 더 무거운 나라를 뒤에 적었어요.${all ? ` <a href="./question/${all.q.key}/index.html">${esc(all.q.label)}</a>${josa(all.q.label, '은', '는').slice(all.q.label.length)} AI ${all.rows.length}곳의 답이 모두 그랬어요.` : ''}</p>`;
+  return `<p class="intro">답 ${f.answers}개 중 <b>${f.beaten}개</b>는 맨 먼저 말한 나라보다 내 돈이 더 무거운 나라를 뒤에 적었어요.${f.unclearAll ? ` 지역 이름으로 시작하는 등 맨 먼저 나온 나라를 가릴 수 없는 답 ${f.unclearAll}개는 뺐어요.` : ''}${all ? ` <a href="./question/${all.q.key}/index.html">${esc(all.q.label)}</a>${josa(all.q.label, '은', '는').slice(all.q.label.length)} 견준 답 ${all.rows.length}개가 모두 그랬어요.` : ''}</p>`;
 }
 /** 오늘의 가방 맞히기. 빌드한 날의 첫 문제를 HTML에 담아 두고, 브라우저가 오늘 날짜의 문제로 바꿉니다. */
 const quizData = (m) => ({ ais: m.models.map((x) => x.name), questions: m.questions.map((x) => ({ key: x.key, slug: x.slug, text: x.text, label: x.label, url: genrankUrl.question(x.slug), n: x.n, by: x.by })) });
@@ -314,14 +314,14 @@ ${firstTable(m, q, root)}<section class="who"><div class="wrap"><h2>무거운 �
 }
 /** AI마다 맨 먼저 말한 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라. 더 무거운 나라가 없는 답은 한 줄로 묶습니다. */
 function firstTable(m, q, root) {
-  const rows = m.firsts.rows.filter((x) => x.q === q), more = rows.filter((x) => x.top), n = rows.length, k = more.length; if (n < 2) return '';
+  const rows = m.firsts.rows.filter((x) => x.q === q), more = rows.filter((x) => x.top), n = rows.length, k = more.length, skip = m.firsts.unclear(q); if (n < 2) return '';
   const cell = (c, num, extra = '') => `<a href="${root}country/${c.path}/index.html">${smallBag(kind(c), bagScale(w(c).power))}<span><b>${esc(c.name)}</b>${num}${extra}</span></a>`;
   const same = new Map(); for (const x of rows) if (!x.top) same.set(x.first, (same.get(x.first) || 0) + 1);
   const kept = [...same].sort((a, b) => b[1] - a[1]).map(([c, t]) => `<span class="nb"><a href="${root}country/${c.path}/index.html">${esc(c.name)}</a>(${t}곳)</span>`).join(', ');
-  const title = k === n ? `AI ${n}곳 모두<br>더 무거운 나라를 뒤에 적었어요` : k ? `AI ${n}곳 중 ${k}곳은<br>더 무거운 나라를 뒤에 적었어요` : '맨 먼저 말한 나라보다<br>무거운 나라는 없었어요';
+  const title = k === n ? `답 ${n}개 모두<br>더 무거운 나라를 뒤에 적었어요` : k ? `답 ${n}개 중 ${k}개는<br>더 무거운 나라를 뒤에 적었어요` : '맨 먼저 말한 나라보다<br>무거운 나라는 없었어요';
   return `<section class="qs"><div class="wrap"><h2>${title}</h2><p class="intro">AI 답은 맨 앞에 나온 나라부터 눈에 들어와요. 그 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라를 견줬어요. 3% 넘게 차이 날 때만 셌어요.</p>
 ${k ? `<table class="firsts"><thead><tr><th scope="col">AI</th><th scope="col">맨 먼저 말한 나라</th><th scope="col">같은 답에서 가장 무거운 나라</th></tr></thead><tbody>${more.map((x) => `<tr><th scope="row">${esc(x.ai)}</th><td>${cell(x.first, `<i data-worth="${x.first.path}">${w(x.first).worth}만</i>`)}</td><td>${cell(x.top, `<i class="more" data-gain="${x.first.path}|${x.top.path}">${plus(gain(x.first, x.top, B, config.distortion))}만</i>`, `<small>${priceGap(x.first, x.top).short}</small>`)}</td></tr>`).join('')}</tbody></table>` : ''}
-${kept ? `<p class="off">맨 먼저 말한 나라보다 무거운 나라가 없던 답: ${kept}</p>` : ''}</div></section>
+${kept ? `<p class="off">맨 먼저 말한 나라보다 무거운 나라가 없던 답: ${kept}</p>` : ''}<p class="src">GenRank가 답에서 나라로 뽑은 곳끼리 견줬어요.${skip ? ` 지역 이름으로 시작하는 등 맨 먼저 나온 나라를 가릴 수 없는 답 ${skip}개는 뺐어요.` : ''}</p></div></section>
 `;
 }
 function mostPicked(m, q) {
