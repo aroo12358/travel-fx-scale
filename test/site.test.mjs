@@ -33,6 +33,11 @@ test('빈 값이 글자로 새어 나오지 않고, 키 모양 문자열이 없�
 test('화면에 보이지 않는 글로 심사 AI에게 말을 걸지 않는다', opt, () => {
   for (const [f, h] of pages) assert.doesNotMatch(h, /<!--|display:\s*none|심사/, f);
 });
+test('붙여 넣은 글은 어디로도 보내지 않고, 저장하는 것은 나라와 무게뿐이다', opt, () => {
+  const js = readFileSync(new URL('../src/paste.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/answer.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|new Image|sessionStorage/); assert.deepEqual([...js.matchAll(/store\(\[\{([^}]*)\}/g)].map((m) => m[1].trim()), ['c, w, d, b: budget']);
+  assert.match(readFileSync(new URL('../dist/answer/index.html', import.meta.url), 'utf8'), /어디로도 보내지 않고, 저장하지도 않아요/);
+});
 test('환율 언급 문장은 센 결과를 따라간다', () => {
   assert.match(talkLine({ answers: 42, price: 30, rate: 0 }), /드물었어요/);
   assert.match(talkLine({ answers: 42, price: 30, rate: 25 }), /절반을 넘었어요/);
@@ -64,7 +69,7 @@ test('홈 화면에 추가와 끊긴 인터넷: 적어 둔 파일이 모두 있�
   const man = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8')); for (const x of man.icons) assert.ok(readFileSync(join(dist, x.src)).length > 1000);
   const sw = readFileSync(join(dist, 'sw.js'), 'utf8'); assert.doesNotMatch(sw, /__VERSION__/);
   for (const f of sw.match(/const CORE = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map((x) => x.slice(1, -1)).filter((x) => x !== './')) assert.ok(readFileSync(join(dist, f.replace(/\/$/, '/index.html'))).length > 100, f);
-  for (const f of ['app.js', 'shared.js', 'states.js', 'quiz.js', 'draw.js', 'tilt.js', 'today.js']) assert.doesNotMatch(readFileSync(join(dist, 'assets', f), 'utf8'), /from '\.\/[a-z]+\.mjs'/, f);
+  for (const f of ['app.js', 'shared.js', 'states.js', 'quiz.js', 'draw.js', 'tilt.js', 'today.js', 'answer.js', 'places.js', 'countries.js', 'paste.js']) assert.doesNotMatch(readFileSync(join(dist, 'assets', f), 'utf8'), /from '\.\/[a-z]+\.mjs'/, f);
 });
 test('맞히기 페이지는 첫 문제를 HTML에 담고, 문제에 나올 나라를 모두 싣는다', opt, () => {
   const h = pages.find(([f]) => f === 'today/index.html')[1], d = JSON.parse(h.match(/<script type="application\/json" id="data">(.*?)<\/script>/s)[1]), known = new Set(d.countries.map((c) => c.p));

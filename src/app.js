@@ -46,6 +46,7 @@ function draw(drop) {
   });
 }
 function remember() {
+  if (D.page === 'answer') return dispatchEvent(new CustomEvent('budget', { detail: budget })); // 주소는 paste.js가 적습니다
   const q = new URLSearchParams();
   if (budget !== 100) q.set('krw', budget);
   if (why && (from.p !== D.first || why.key !== D.why || current !== from)) { q.set('to', from.p); q.set('for', why.key); if (current !== from) q.set('tag', current.p); }
@@ -89,10 +90,11 @@ const copy = (t) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Pr
 const KEY = 'travel-fx-scale:kept';
 const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const store = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } };
+const answers = () => { try { return JSON.parse(localStorage.getItem('travel-fx-scale:answers')).length || 0; } catch { return 0; } };
 function showKept() {
   $('.kept')?.remove();
-  const list = kept().filter((k) => by.get(k.c) && by.get(k.f));
-  if (!list.length) return;
+  const list = kept().filter((k) => by.get(k.c) && by.get(k.f)), n = answers();
+  if (!list.length && !n) return;
   const box = el('section', '', 'kept'), wrap = el('div', '', 'wrap'), ul = el('ul');
   wrap.append(el('h2', '맡겨둔 가방'), ul); box.append(wrap);
   for (const k of list) {
@@ -104,6 +106,7 @@ function showKept() {
     x.addEventListener('click', () => { store(kept().filter((o) => !(o.c === k.c && o.f === k.f && o.q === k.q))); showKept(); });
     li.append(a, p, x); ul.append(li);
   }
+  if (n) { const p = el('p', '', 'kept-answers'), a = el('a', `맡겨둔 AI 답 ${n}개 다시 재기`); a.href = 'answer/index.html'; p.append(a); wrap.append(p); }
   $('main').prepend(box);
 }
 

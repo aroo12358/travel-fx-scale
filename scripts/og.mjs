@@ -9,7 +9,7 @@ import { purpose, purposeKey } from '../src/model.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const src = process.argv.includes('--sample') ? 'fixtures/genrank.sample.json' : 'data/genrank.json';
 const gr = JSON.parse(await readFile(new URL(`../${src}`, import.meta.url), 'utf8'));
-const cards = [['home', '가려던 나라 대신<br>내 돈이 더<br>무거운 곳은?', '대신 갈 나라'], ['today', '둘 중 어느 가방이<br>더 무거울까?', 'pair'], ['question', 'AI의 여행지 추천,<br>지금 환율로<br>재보면', 'AI 추천'], ...gr.questions.map((q) => [`q-${purposeKey(q.text) || q.slug}`, `${esc(purpose(q.text) || q.text)},<br>내 돈이 가장<br>무거운 곳은?`, 'AI 추천']), ...countries.map((c) => [c.path, `${esc(c.name)} 여행,<br>지금 ${josa(c.unit, '은', '는')}<br>쌀까 비쌀까`, c.name])];
+const cards = [['home', '가려던 나라 대신<br>내 돈이 더<br>무거운 곳은?', '대신 갈 나라'], ['today', '둘 중 어느 가방이<br>더 무거울까?', 'pair'], ['answer', '받은 AI 답,<br>저울에<br>달아보기', 'AI 답'], ['question', 'AI의 여행지 추천,<br>지금 환율로<br>재보면', 'AI 추천'], ...gr.questions.map((q) => [`q-${purposeKey(q.text) || q.slug}`, `${esc(purpose(q.text) || q.text)},<br>내 돈이 가장<br>무거운 곳은?`, 'AI 추천']), ...countries.map((c) => [c.path, `${esc(c.name)} 여행,<br>지금 ${josa(c.unit, '은', '는')}<br>쌀까 비쌀까`, c.name])];
 await mkdir(new URL('../og/', import.meta.url), { recursive: true });
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });

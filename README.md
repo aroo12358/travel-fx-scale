@@ -1,6 +1,6 @@
 # 여행 환율 저울
 
-**바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (신혼여행지를 스위스에서 이탈리아로 바꿔 단 화면: [`?to=switzerland&for=honeymoon&tag=italy`](https://aroo12358.github.io/travel-fx-scale/?to=switzerland&for=honeymoon&tag=italy), 오늘의 문제: [`/today/`](https://aroo12358.github.io/travel-fx-scale/today/))
+**바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (신혼여행지를 스위스에서 이탈리아로 바꿔 단 화면: [`?to=switzerland&for=honeymoon&tag=italy`](https://aroo12358.github.io/travel-fx-scale/?to=switzerland&for=honeymoon&tag=italy), 오늘의 문제: [`/today/`](https://aroo12358.github.io/travel-fx-scale/today/), 받은 AI 답 달아보기: [`/answer/`](https://aroo12358.github.io/travel-fx-scale/answer/))
 
 **시연 영상(72초): https://youtu.be/HxWy5e80Zf8**
 
@@ -36,6 +36,23 @@ AI가 한 답에 나란히 추천한 두 나라 중 내 돈이 더 무거운 쪽
 - **물가가 거꾸로면 알려줍니다**: 환율로는 더 무거운데 물가가 더 비싼 나라면, 정답을 보여줄 때 그 말도 함께 적습니다.
 
 문제를 뽑는 규칙은 `src/quiz.mjs`의 `daily()`, 화면은 `src/today.js`에 있습니다.
+
+## 내가 받은 AI 답 달아보기
+
+GenRank가 물은 질문 7개에 내 질문이 없을 수 있습니다. 그래서 **ChatGPT든 Gemini든 내가 받은 답을 그대로 붙여 넣으면**([`/answer/`](https://aroo12358.github.io/travel-fx-scale/answer/)) 거기 나온 나라를 모두 찾아 달아 줍니다. 맨 먼저 말한 나라와 가장 무거운 나라를 저울 양쪽에 올리고, 나머지는 무거운 순서로 적습니다.
+
+| 붙여 넣기 | 맨 먼저 말한 나라와 견주기 | 무거운 순서로 |
+|---|---|---|
+| ![신혼여행을 추천한 글을 붙여 넣자 나라 4곳을 찾은 화면](docs/answer.png) | ![몰디브 가방과 인도네시아 가방을 올리자 저울이 인도네시아 쪽으로 기운 화면](docs/answer-scale.png) | ![답에 나온 나라를 무거운 순서로 적고, 발리로 나온 인도네시아가 맨 위에 있는 목록](docs/answer-list.png) |
+
+- **도시 이름도 알아봅니다**: 나라 82곳의 여러 이름과 도시, 섬 이름을 찾습니다. '대만족', '세부 일정', '아야 소피아'처럼 다른 말 속에 든 이름은 세지 않습니다. 이 저울에 없는 나라(카타르 등)는 뺐다고 알립니다.
+- **실제 답으로 시험했습니다**: 12월 20일 주 GenRank 답 42개의 원문을 넣어 보니, GenRank가 나라로 뽑은 247개를 모두 찾았습니다. 42개를 더 찾았는데, 발리나 하와이처럼 지역 이름으로 적힌 나라와 견주느라 나온 나라입니다. 원문은 저장소에 두지 않습니다.
+- **이 답에 없는 더 무거운 나라**: GenRank에서 자주 추천받는 20곳 중, 답에 나온 어느 나라보다 무겁고 물가도 비싸지 않은 곳이 있으면 알려 줍니다.
+- **환율 넣어 되묻기**: 나라마다 지금 환율과 물가를 적은 질문을 복사해, 답을 준 AI에 다시 물을 수 있습니다.
+- **맡겨두기**: 나라 이름과 그날의 무게를 브라우저에 남겨, 다시 오면 그사이 어느 나라가 무거워졌는지 보여줍니다.
+- **글은 보내지도 저장하지도 않습니다**: 붙여 넣은 글은 브라우저 안에서만 읽습니다. 보내는 주소에는 나라 이름만 담깁니다.
+
+나라를 찾는 규칙은 `src/answer.mjs`의 `findPlaces()`, 이름 표는 `src/places.mjs`, 화면은 `src/paste.js`에 있습니다. 헷갈리는 문장은 `test/answer.test.mjs`에서 확인합니다.
 
 ## 두 자료를 합쳐야 보이는 것
 
@@ -89,7 +106,7 @@ AI가 한 답에 나란히 적은 나라들인데, 어느 나라를 고르느냐
 
 ## 페이지와 주소
 
-나라 82곳과 질문 7개가 저마다 읽을 수 있는 주소를 갖습니다. 첫 화면, 오늘의 가방 맞히기, 재는 법을 더해 모두 92쪽이고, `scripts/build.mjs`가 완성된 HTML로 만들어 자바스크립트 없이도 내용이 읽힙니다. **92쪽의 주소, 제목, 설명, 공유 그림은 [docs/pages.md](docs/pages.md)에 모두 적었습니다.**
+나라 82곳과 질문 7개가 저마다 읽을 수 있는 주소를 갖습니다. 첫 화면, 오늘의 가방 맞히기, 받은 AI 답 달아보기, 재는 법을 더해 모두 93쪽이고, `scripts/build.mjs`가 완성된 HTML로 만들어 자바스크립트 없이도 내용이 읽힙니다. **93쪽의 주소, 제목, 설명, 공유 그림은 [docs/pages.md](docs/pages.md)에 모두 적었습니다.**
 
 | 주소 | 제목 | 공유 그림 |
 |---|---|---|
@@ -99,6 +116,7 @@ AI가 한 답에 나란히 적은 나라들인데, 어느 나라를 고르느냐
 | [`/question/honeymoon/`](https://aroo12358.github.io/travel-fx-scale/question/honeymoon/) 질문 7쪽 중 하나 | 신혼여행 가기 좋은 나라 추천해 줘 | [q-honeymoon.png](og/q-honeymoon.png) |
 | [`/question/budget/`](https://aroo12358.github.io/travel-fx-scale/question/budget/) 질문 7쪽 중 하나 | 물가 싸고 여행하기 좋은 나라 추천해 줘 | [q-budget.png](og/q-budget.png) |
 | [`/today/`](https://aroo12358.github.io/travel-fx-scale/today/) 맞히기 | 오늘의 가방 맞히기: 내 돈이 더 무거운 나라는? | [today.png](og/today.png) |
+| [`/answer/`](https://aroo12358.github.io/travel-fx-scale/answer/) AI 답 | 받은 AI 답 달아보기: 어느 나라가 가장 무거울까? | [answer.png](og/answer.png) |
 | [`/about/`](https://aroo12358.github.io/travel-fx-scale/about/) 재는 법 | 재는 법과 만든 방법 | [home.png](og/home.png) |
 
 제목, 설명, 공유 그림이 쪽마다 다른지는 `test/site.test.mjs`가 빌드할 때마다 확인합니다. 주소 목록은 [sitemap.xml](https://aroo12358.github.io/travel-fx-scale/sitemap.xml)에 있고 `robots.txt`는 모든 검색 로봇을 허용합니다. 쪽마다 검색 로봇이 읽는 구조화 데이터(JSON-LD)로 어느 묶음에 든 페이지인지 적습니다. 주소를 바꾸기 전의 질문 링크도 새 주소로 이어집니다.
@@ -203,6 +221,8 @@ src/genrank.mjs    GenRank API 읽기        src/fx.mjs, bis.mjs  환율과 물�
 src/model.mjs      두 자료 합치기          src/shared.mjs   무게와 대신 갈 나라 계산(함께 씀)
 src/render.mjs     페이지                  src/app.js       꼬리표, 들어보기, 되감기, 맡겨두기, 차트
 src/quiz.mjs       오늘의 문제 뽑기        src/today.js     맞히기 화면
+src/answer.mjs     받은 답에서 나라 찾기   src/paste.js     받은 AI 답 달아보기 화면
+src/places.mjs     도시와 섬 이름 표       src/countries.mjs  나라 이름과 통화
 src/states.mjs     오류와 빈 결과 문구     src/sw.js        끊긴 인터넷에서 열기
 src/tilt.mjs       휴대폰 기울기 읽기       src/draw.mjs     가방과 저울 그림
 src/fonts/         쓰는 글자만 담은 글꼴

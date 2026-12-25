@@ -90,5 +90,7 @@ export const countries = T.trim().split('\n').map((line) => {
   for (const n of [name, ...aliases]) byName.set(n, c);
   return c;
 });
+/** [이름, 나라] 짝. 다른 이름(타이완, 터키, 호주의 오스트레일리아)도 들어 있습니다. */
+export const names = [...byName];
 /** '일본(도쿄)', '태국 (방콕)'처럼 괄호가 붙은 이름도 앞부분으로 찾습니다. */
 export const findCountry = (name) => byName.get(name.trim()) || byName.get(name.replace(/\s*\(.*$/, '').trim()) || null;

@@ -1,3 +1,4 @@
+import { RATE, PRICE } from './answer.mjs';
 // GenRank API v2 클라이언트. 키는 인자로만 받고, 오류 메시지에도 남기지 않습니다.
 const BASE = 'https://www.genrank.com/api/v2';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,8 +36,6 @@ export function createClient({ key, language = 'ko', fetchImpl = fetch, wait = s
 }
 
 // 원문을 읽고 정한 기준입니다. '환전 수수료 카드'나 '예산을 알려주세요'는 환율이나 물가 이야기로 세지 않습니다.
-const RATE = /환율|엔저|엔고|(원화|엔화|달러) ?(가치|강세|약세)|원 ?(강세|약세)/;
-const PRICE = /물가|가성비|저렴/;
 const plain = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, '').replace(/[*_#`>|]/g, '').replace(/^\s*(?:[-•]|\d+\.)\s*/, '').replace(/^[^:.]{1,8}:\s*/, '').replace(/\s+/g, ' ').trim();
 
 /** 답 전문은 저장하지 않습니다. 환율이나 물가를 말했는지와, 환율을 말한 짧은 한 문장만 남깁니다. */

@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { findPlaces, findAbsent, judge, missing, verdict, basis, boardHtml, rowsHtml, askBack } from '../src/answer.mjs';
+import { countries, names } from '../src/countries.mjs';
+import { places } from '../src/places.mjs';
+
+const see = (t) => findPlaces(t).map((x) => x.p).join(' ');
+test('도시와 다른 이름으로도 나라를 찾고, 나온 순서를 지킨다', () => {
+  assert.equal(see('**1. 발리(인도네시아)** 풀빌라가 좋아요. **2. 도쿄·오사카** 가깝고, 3. 터키 이스탄불도 추천해요.'), 'indonesia japan turkiye');
+  assert.equal(see('타이완, 오스트레일리아, 네델란드'), 'taiwan australia'.concat(names.some(([n]) => n === '네델란드') ? ' netherlands' : ''));
+  assert.equal(see('Top picks: Japan, Vietnam (Da Nang), South Africa, USA and the UK.'), 'japan vietnam south-africa united-states united-kingdom');
+  const [x] = findPlaces('다낭은 좋아요. 베트남 물가는 싸요. 다낭 공항에서'); assert.deepEqual([x.p, x.by, x.city, x.named, x.n], ['vietnam', '다낭', true, true, 3]);
+});
+test('붙여 쓴 이름과 말끝, 이 저울에 없는 나라', () => {
+  assert.equal(see('태국방콕이랑 베트남다낭, 역시 일본이죠. 괌죠'), 'thailand vietnam japan guam'); assert.equal(see('일본온천과 대만맛집'), 'japan taiwan');
+  assert.deepEqual(findAbsent('카타르 도하를 거쳐 팔라우로. 여행이란, 오만 원'), ['카타르', '팔라우']); assert.deepEqual(findAbsent('두바이와 오만을 묶어'), ['오만']); assert.deepEqual(findAbsent('일본과 대만'), []);
+});
+test('다른 낱말 속에 든 이름은 나라로 세지 않는다', () => {
+  for (const t of ['세부 일정과 세부사항을 알려 주세요', '인도양의 섬', '대만족이에요', '중국어와 일본어 안내', '다른 나라보다', '빈 방이 없어요', '사파리 투어', '파리바게뜨', '아야 소피아 대성당', '프리미어리그 리가', '로마 숫자', '여행이란 이런 것', 'https://www.example.com/japan/uk/turkey', '[자세히](https://example.kr/italy)', 'peruse the oman', '']) assert.equal(see(t), '', t);
+  assert.equal(see('인도네시아'), 'indonesia', '인도로 세지 않는다'); assert.equal(see('인도와 인도네시아'), 'india indonesia');
+  assert.equal(see('동유럽은 체코, 남미는 페루가'), 'czechia peru'); assert.equal(see('남프랑스와 북이탈리아'), 'france italy');
+});
+test('이름 표: 모든 도시가 표에 있는 나라를 가리키고, 나라 이름과 겹치거나 두 번 적히지 않는다', () => {
+  const paths = new Set(countries.map((c) => c.path)), known = new Set(names.map(([n]) => n)), once = new Set();
+  for (const [n, p] of places) { assert.ok(paths.has(p), `${n} → ${p}`); assert.ok(!known.has(n), `${n}은(는) 나라 표에 이미 있음`); assert.ok(!once.has(n), `${n} 두 번`); once.add(n); }
+  for (const c of countries) assert.equal(see(`여행지로는 ${c.name}, 그리고`), c.path, c.name);
+  for (const [n, p] of places) assert.equal(see(`여행지로는 ${n}, 그리고`), p, n);
+});
+const c = (p, name, avg, more = {}) => ({ p, name, unit: '원', cur: p, rank: 5, fx: avg && { now: 1, avg, better: 0, days: 10 }, est: null, real: null, price: null, ...more });
+const all = [c('a', '가나', 1), c('b', '나라', 1.1), c('d', '다도', 1.02), c('x', '라마', null), c('e', '마루', 1.3, { rank: 3 }), c('z', '바위', 1.4, { rank: 40 })], get = (p) => all.find((k) => k.p === p), of = (...ps) => judge(ps.map((p) => ({ p })), get, 1.15);
+test('맨 먼저 나온 나라와 가장 무거운 나라를 견준다. 3% 안쪽은 차이로 치지 않는다', () => {
+  const j = of('a', 'd', 'b'); assert.equal(j.top.p, 'b'); assert.deepEqual(j.sorted.map((x) => x.p), ['b', 'd', 'a']); assert.match(verdict(j, 100, 1.15), /10만 원어치<\/b> 더 무거워요/); assert.match(boardHtml(j, 100, 1.15), /--r:3\.20deg/);
+  assert.equal(of('a', 'd').top, null); assert.match(verdict(of('a', 'd'), 100, 1.15), /눈에 띄게 무거운 나라는 없어요/);
+  assert.equal(of('b', 'a').top, null); assert.match(boardHtml(of('b', 'a'), 100, 1.15), /--r:-/, '먼저 나온 나라가 무거우면 왼쪽으로 기운다');
+});
+test('잴 수 없는 나라, 하나뿐인 나라, 없는 나라', () => {
+  const j = of('x', 'a', 'b'); assert.equal(j.first.p, 'a'); assert.match(verdict(j, 100, 1.15), /^라마는 환율로 잴 수 없어서/); assert.equal(j.sorted.at(-1).p, 'x'); assert.match(basis(j), /^물가는 가나와/);
+  assert.match(verdict(of('x'), 100, 1.15), /모두 환율로 잴 수 없어요/); assert.equal(boardHtml(of('x'), 100, 1.15), ''); assert.equal(boardHtml(of('a'), 100, 1.15), ''); assert.match(verdict(of('a'), 100, 1.15), /가나<\/b>에서 100만 원은/);
+  assert.equal(verdict(of('없음'), 100, 1.15), ''); assert.equal(of('없음', 'a').rows.length, 1);
+});
+test('답에 없던 나라는 자주 추천받는 곳 중에서만, 더 무거울 때만 보여준다', () => {
+  assert.deepEqual(missing(of('a', 'b'), all, 1.15).map((x) => x.c.p), ['e']); assert.deepEqual(missing(of('e', 'a'), all, 1.15), []); assert.deepEqual(missing(of('x'), all, 1.15), []);
+});
+test('목록과 되묻는 질문: 붙여 넣은 글자를 이스케이프하고, 지난 무게와의 차이를 적는다', () => {
+  const j = judge([{ p: 'a', by: '<b>', city: true }, { p: 'b' }], get, 1.15), h = rowsHtml(j, 100, 1.15, '../', { b: 1.05 });
+  assert.match(h, /‘&lt;b&gt;’/); assert.match(h, /지난번보다 \+5만/); assert.match(rowsHtml(j, 300, 1.15, '../'), /country\/b\/index\.html\?krw=300/);
+  const q = askBack(j, 100, 1.15, '2026-12-23'); assert.match(q, /2026년 12월 23일 환율로 100만 원이/); assert.match(q, /나라 110만 원어치/); assert.doesNotMatch(q, /<|undefined|NaN/);
+});
