@@ -70,9 +70,73 @@ cuba 아바나 바라데로
 australia 시드니 멜버른 골드코스트 브리즈번 케언스 퍼스 울룰루 태즈메이니아
 new-zealand 퀸스타운 오클랜드 밀퍼드사운드 밀포드사운드 로토루아
 fiji 난디`;
-export const places = T.trim()
-  .split('\n')
-  .flatMap((line) => {
-    const [path, ...names] = line.split(' ');
-    return names.map((name) => [name, path]);
-  });
+// 영어로 적힌 답과 '도쿄(Tokyo)'처럼 섞어 쓴 답을 위한 이름. nice, split, bath처럼 흔한 낱말과 같은 이름은 넣지 않았습니다. _는 빈칸입니다.
+const E = `
+japan tokyo osaka kyoto fukuoka sapporo hokkaido okinawa nagoya kobe yokohama hakone kanazawa hiroshima nagasaki kyushu
+vietnam hanoi ho_chi_minh da_nang danang nha_trang phu_quoc hoi_an ha_long_bay halong_bay da_lat dalat
+thailand bangkok phuket chiang_mai krabi pattaya koh_samui ayutthaya
+taiwan taipei kaohsiung taichung tainan jiufen
+malaysia kuala_lumpur kota_kinabalu penang langkawi malacca
+indonesia bali jakarta lombok yogyakarta ubud
+philippines cebu boracay bohol manila palawan el_nido
+china shanghai beijing guangzhou chengdu chongqing hangzhou zhangjiajie
+mongolia ulaanbaatar
+laos luang_prabang vientiane vang_vieng
+cambodia siem_reap angkor_wat phnom_penh
+india delhi mumbai jaipur varanasi taj_mahal
+nepal kathmandu pokhara
+turkiye istanbul cappadocia antalya pamukkale
+uae dubai abu_dhabi
+jordan petra wadi_rum
+egypt cairo luxor
+morocco marrakech marrakesh casablanca
+south-africa cape_town johannesburg
+kenya nairobi
+tanzania serengeti zanzibar kilimanjaro
+france paris lyon marseille provence bordeaux strasbourg chamonix
+italy rome florence venice milan naples amalfi tuscany sicily cinque_terre dolomites
+spain barcelona madrid seville granada mallorca ibiza valencia
+portugal lisbon porto sintra madeira
+germany berlin munich frankfurt hamburg heidelberg
+austria vienna salzburg hallstatt innsbruck
+netherlands amsterdam rotterdam
+belgium brussels bruges
+greece santorini athens mykonos crete
+ireland dublin
+latvia riga
+lithuania vilnius
+finland helsinki rovaniemi lapland
+croatia dubrovnik zagreb plitvice
+slovenia ljubljana lake_bled
+estonia tallinn
+switzerland zurich interlaken geneva zermatt lucerne jungfrau grindelwald
+united-kingdom london edinburgh scotland england
+czechia prague cesky_krumlov
+hungary budapest
+poland warsaw krakow
+denmark copenhagen
+sweden stockholm
+norway oslo bergen tromso lofoten
+iceland reykjavik blue_lagoon
+romania bucharest brasov
+united-states new_york hawaii los_angeles las_vegas san_francisco seattle grand_canyon oahu maui honolulu orlando boston chicago alaska
+canada vancouver toronto banff quebec montreal
+mexico cancun mexico_city tulum
+brazil rio_de_janeiro sao_paulo
+peru machu_picchu cusco
+argentina buenos_aires
+bolivia uyuni
+colombia bogota cartagena medellin
+cuba havana
+australia sydney melbourne gold_coast brisbane cairns perth uluru tasmania
+new-zealand queenstown auckland rotorua milford_sound`;
+const table = (t) =>
+  t
+    .trim()
+    .split('\n')
+    .flatMap((line) => {
+      const [path, ...names] = line.split(' ');
+      return names.map((name) => [name.replaceAll('_', ' '), path]);
+    });
+export const places = table(T);
+export const english = table(E);

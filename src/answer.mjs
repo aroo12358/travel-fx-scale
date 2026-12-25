@@ -1,6 +1,6 @@
 // 붙여넣은 여행 답에서 나라를 찾고, 맨 먼저 말한 나라와 가장 무거운 나라를 견줍니다. 화면과 빌드가 함께 씁니다.
 import { countries, names } from './countries.mjs';
-import { places } from './places.mjs';
+import { places, english } from './places.mjs';
 import { smallBag, pairBag } from './draw.mjs';
 import { weigh, gain, priceGap, display, bagScale, esc, josa, one, whole } from './shared.mjs';
 
@@ -13,18 +13,21 @@ const NOT = {
   세부: /^\s*(?:적|일정|사항|내용|정보|계획|항목|조건)/,
   로마: /^\s*(?:자|숫자|가톨릭|유적|제국|시대)/,
   스페인: /^\s*(?:식민|제국)/,
-  그리스: /^[·∙\s]*로마\s*(?:도시\s*)?유적/,
+  그리스: /^(?:도교|도인|도의|정교)|^[·∙\s]*로마\s*(?:도시\s*)?유적/, // '그리스도 좋아요'는 나라입니다
   파리: /^\s*바게[트뜨]/,
 };
 const LEAD = { 소피아: /(?:성|아야|하기아)\s*$/, 리가: /리그\s*$/ };
 const words = new Map(
   [
-    ...places.map(([n, p]) => [n, { p, city: true }]),
+    ...[...places, ...english].map(([n, p]) => [n, { p, city: true }]),
     ...names.map(([n, c]) => [n, { p: c.path }]),
     ...countries.map((c) => [c.path.replaceAll('-', ' '), { p: c.path }]),
     ['usa', { p: 'united-states' }],
     ['uk', { p: 'united-kingdom' }],
     ['turkey', { p: 'turkiye' }],
+    ['türkiye', { p: 'turkiye' }],
+    ['czech republic', { p: 'czechia' }],
+    ['united arab emirates', { p: 'uae' }],
     ['체스키 크룸로프', { p: 'czechia', city: true }],
   ].map(([n, v]) => [n.toLowerCase(), v]),
 );
@@ -43,7 +46,8 @@ const clean = (text) =>
     .replace(/(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|kr|travel|io)\b\S*/gi, ' ');
 /** 글에 나온 순서대로 [{ p: 나라 주소, by: 처음 나온 이름, city: 도시 이름으로 나왔는지, n: 나온 횟수 }] */
 export function findPlaces(text) {
-  const t = clean(text).toLowerCase(),
+  const raw = clean(text),
+    t = raw.toLowerCase(),
     found = new Map();
   let end = -1; // 바로 앞 이름이 끝난 자리. '태국방콕'처럼 붙여 쓴 글도 읽습니다.
   for (const m of t.matchAll(RE)) {
@@ -66,13 +70,17 @@ export function findPlaces(text) {
     if (old) {
       old.n++;
       if (old.city && !w.city) old.named = true;
-    } else found.set(w.p, { p: w.p, by: n, city: Boolean(w.city), n: 1 });
+    } else {
+      const by = raw.length === t.length ? raw.slice(m.index, end) : n; // 글에 적힌 대문자 그대로
+      found.set(w.p, { p: w.p, by, city: Boolean(w.city), n: 1 });
+    }
   }
   return [...found.values()];
 }
 
 // 환율이나 물가 이야기로 세는 기준. GenRank의 답을 셀 때도 같은 기준을 씁니다(genrank.mjs).
-export const RATE = /환율|엔저|엔고|(원화|엔화|달러) ?(가치|강세|약세)|원 ?(강세|약세)/;
+export const RATE =
+  /환율|엔저|엔고|(원화|엔화|달러) ?(가치|강세|약세)|원 ?(강세|약세)|exchange rate|(weak|strong)(er)? (yen|won|dollar|euro)\b/i;
 export const PRICE = /물가|가성비|저렴/;
 
 // 이름은 알아보지만 이 저울에는 없는 곳. 못 찾은 척하지 않고 알려 줍니다.

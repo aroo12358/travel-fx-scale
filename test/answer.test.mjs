@@ -11,9 +11,10 @@ import {
   rowsHtml,
   askBack,
   opening,
+  RATE,
 } from '../src/answer.mjs';
 import { countries, names } from '../src/countries.mjs';
-import { places } from '../src/places.mjs';
+import { places, english } from '../src/places.mjs';
 
 const see = (t) =>
   findPlaces(t)
@@ -77,6 +78,22 @@ test('이름 표: 모든 도시가 표에 있는 나라를 가리키고, 나라 
     assert.ok(!once.has(n), `${n} 두 번`);
     once.add(n);
   }
+  for (const [n, p] of english) {
+    assert.ok(paths.has(p), `${n} → ${p}`);
+    assert.ok(!once.has(n), `${n} 두 번`);
+    once.add(n);
+    assert.equal(see(`I'd suggest ${n.replace(/\b[a-z]/g, (x) => x.toUpperCase())}, and`), p, n);
+  }
+  assert.equal(see('도쿄(Tokyo)와 발리(Bali)'), 'japan indonesia');
+  assert.equal(findPlaces('Try Hoi An first')[0].by, 'Hoi An', '글에 적힌 대문자 그대로 보여준다');
+  assert.equal(see('A nice bath, split the bill, porter, romeo, comparison'), '', '흔한 영어 낱말');
+  assert.equal(see('그리스도교 성지와 그리스도의 교회'), '');
+  assert.ok(
+    RATE.test('Thanks to the weaker yen, Japan is a bargain') &&
+      RATE.test('Check the Exchange Rate') &&
+      !RATE.test('a strong wonton soup'),
+  );
+  assert.equal(see('이탈리아도 그리스도 좋아요'), 'italy greece');
   for (const c of countries) assert.equal(see(`여행지로는 ${c.name}, 그리고`), c.path, c.name);
   for (const [n, p] of places) assert.equal(see(`여행지로는 ${n}, 그리고`), p, n);
 });

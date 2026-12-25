@@ -390,7 +390,7 @@ export function answer(m) {
 <section class="qs"><div class="wrap"><div id="listed"><h2>답에 나온 나라,<br>무거운 순서로</h2><p class="intro" id="basis">${basis(j)}</p><ul class="cells picks" id="rows">${rowsHtml(j, B, config.distortion, '../')}</ul>
 <div id="more">${moreHtml(j, list, B, config.distortion, '../')}</div></div>
 <p class="src" id="src">환율 ${day(m.fxAsOf)} 기준이고, 100만 원어치가 최근 10년 평균이에요. 물가는 세계은행 ${m.pppYear || ''}년 값이에요. 자주 추천받는 나라는 ${day(m.week)} 주 측정, 출처: GenRank.com</p>
-<details class="rest"><summary>어떤 이름을 알아보나요?</summary><p class="intro">나라 ${list.length}곳과 도시, 섬 이름 ${cities}개를 알아봐요. 도시가 나오면 그 나라의 환율로 재요. 비교하느라 잠깐 나온 나라도 함께 세고, ‘빈’이나 ‘나라’처럼 다른 뜻으로 더 자주 쓰는 도시 이름은 건너뛰어요.</p></details><details class="rest"><summary>AI 앱에서 바로 보내려면</summary><p class="intro">안드로이드 휴대폰에서 이 사이트를 홈 화면에 추가해 두면, AI 앱에서 답을 골라 공유를 누를 때 ‘환율 저울’이 함께 나와요. 누르면 글이 이 화면에 바로 들어와요. 글은 휴대폰 안에서 옮겨지고, 들어온 뒤에는 지워요. 아이폰에서는 답을 복사한 다음 위의 붙여넣기를 눌러 주세요.</p></details></div></section>`,
+<details class="rest"><summary>어떤 이름을 알아보나요?</summary><p class="intro">나라 ${list.length}곳과 도시, 섬 이름 ${cities}개를 알아봐요. Tokyo나 Bali처럼 영어로 적은 이름도 자주 나오는 것은 알아봐요. 도시가 나오면 그 나라의 환율로 재요. 비교하느라 잠깐 나온 나라도 함께 세고, ‘빈’이나 ‘나라’처럼 다른 뜻으로 더 자주 쓰는 도시 이름은 건너뛰어요.</p></details><details class="rest"><summary>AI 앱에서 바로 보내려면</summary><p class="intro">안드로이드 휴대폰에서 이 사이트를 홈 화면에 추가해 두면, AI 앱에서 답을 골라 공유를 누를 때 ‘환율 저울’이 함께 나와요. 누르면 글이 이 화면에 바로 들어와요. 글은 휴대폰 안에서 옮겨지고, 들어온 뒤에는 지워요. 아이폰에서는 답을 복사한 다음 위의 붙여넣기를 눌러 주세요.</p></details></div></section>`,
   });
 }
 export function home(m) {
