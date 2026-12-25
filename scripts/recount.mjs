@@ -224,6 +224,11 @@ for (const c of countries) {
   if (!power.has(c.name)) continue;
   const { html } = page(`country/${c.path}/index.html`),
     part = html.match(/<h2>[^<]*대신<br>내 돈이 더 무거운 나라[\s\S]*?<\/section>/)?.[0] || '';
+  if (html.includes('무거운 가방은 없어요'))
+    check(
+      [...power.values()].every((x) => x <= power.get(c.name) * 1.03),
+      '더 무거운 나라가 있는데 없다고 적음',
+    );
   for (const q of gr.questions) {
     const want = chosen(q, c.name);
     if (!want) continue;

@@ -238,6 +238,7 @@ h2 {
   overflow: visible;
 }
 .lift {
+  font-family: inherit; /* 버튼은 글꼴을 물려받지 않아 이름표만 기기 글꼴로 나왔습니다 */
   display: block;
   width: 100%;
   padding: 0;

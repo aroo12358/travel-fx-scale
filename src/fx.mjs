@@ -27,7 +27,7 @@ export function ecbSeries(days, currency) {
 const yearsBefore = (iso, y) => `${Number(iso.slice(0, 4)) - y}${iso.slice(4)}`;
 const sig = (n) => Number(n.toPrecision(7));
 
-/** 최근 N년 평균, 오늘보다 유리했던 날 수, 1년 전 값, 주간 표본을 만듭니다. */
+/** 최근 N년 평균, 오늘보다 유리했던 날 수, 1년 전 값, 주간 표본(차트), 달별 평균과 고시일 수(되감기, 연도별 표)를 만듭니다. */
 export function summarize(series, years = 10) {
   if (series.length < 2) return null;
   const [asOf, now] = series.at(-1);
@@ -38,9 +38,12 @@ export function summarize(series, years = 10) {
   const avg = win.reduce((s, [, v]) => s + v, 0) / win.length;
   const better = win.filter(([, v]) => v < now).length;
   const past = series.filter(([d]) => d <= yearsBefore(asOf, 1)).at(-1);
-  const weekly = [];
+  const weekly = [],
+    byMonth = new Map();
   let last = null;
   for (const [d, v] of win) {
+    const [sum, n] = byMonth.get(d.slice(0, 7)) || [0, 0];
+    byMonth.set(d.slice(0, 7), [sum + v, n + 1]);
     const wk = Math.floor((Date.parse(d) / 864e5 + 3) / 7);
     if (wk === last) weekly[weekly.length - 1] = [d, sig(v)];
     else weekly.push([d, sig(v)]);
@@ -55,6 +58,7 @@ export function summarize(series, years = 10) {
     days: win.length,
     yearAgo: past ? sig(past[1]) : null,
     weekly,
+    months: [...byMonth].map(([m, [sum, n]]) => [m, sig(sum / n), n]),
   };
 }
 
@@ -107,12 +111,15 @@ export function realPower(ppp, iso3, f) {
     k = ppp.KOR,
     last = lastYear(p, k);
   if (!last) return null;
-  const v = [];
-  for (const [d, x] of f.weekly) {
-    const y = Math.min(Number(d.slice(0, 4)), last);
-    if (p[y] && k[y]) v.push((x * p[y]) / k[y]);
+  let sum = 0,
+    days = 0;
+  for (const [m, x, n] of f.months) {
+    const y = Math.min(Number(m.slice(0, 4)), last);
+    if (p[y] && k[y]) {
+      sum += (n * x * p[y]) / k[y];
+      days += n;
+    }
   }
-  return v.length < f.weekly.length * 0.9
-    ? null
-    : sig(v.reduce((a, b) => a + b, 0) / v.length / ((f.now * p[last]) / k[last]));
+  const all = f.months.reduce((s, [, , n]) => s + n, 0);
+  return days < all * 0.9 ? null : sig(sum / days / ((f.now * p[last]) / k[last]));
 }

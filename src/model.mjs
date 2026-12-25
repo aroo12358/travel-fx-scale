@@ -23,6 +23,7 @@ export function buildModel(gr, fx) {
       source: f?.source || null,
       yearAgo: f?.yearAgo || null,
       weekly: f?.weekly || null,
+      months: f?.months || null,
       price: price?.ratio || null,
       real: f ? realPower(fx.ppp, c.iso3, f) : null,
       priceYear: price?.year || null,
@@ -236,22 +237,26 @@ export function firstPicks(questions) {
   };
 }
 
-/** 되감기용 기록. 통화마다 달별 평균 환율로 잰 무게(천분율)를 적습니다. */
+/** 되감기용 기록. 통화마다 그달에 고시된 모든 날의 평균 환율로 잰 무게(천분율)를 적습니다. */
 export function monthly(list) {
   const cur = new Map();
-  for (const c of list) if (c.weekly && weigh(c, 1).status === 'ok') cur.set(c.currency, c);
-  const months = [...new Set([...cur.values()].flatMap((c) => c.weekly.map(([d]) => d.slice(0, 7))))].sort(),
+  for (const c of list) if (c.months && weigh(c, 1).status === 'ok') cur.set(c.currency, c);
+  const months = [...new Set([...cur.values()].flatMap((c) => c.months.map(([m]) => m)))].sort(),
     k = {};
   for (const [code, c] of cur) {
-    const sum = new Map();
-    for (const [d, v] of c.weekly) {
-      const m = d.slice(0, 7),
-        s = sum.get(m) || [0, 0];
-      sum.set(m, [s[0] + v, s[1] + 1]);
-    }
-    k[code] = months.map((m) => (sum.has(m) ? Math.round((1000 * c.fx.avg * sum.get(m)[1]) / sum.get(m)[0]) : null));
+    const of = new Map(c.months);
+    k[code] = months.map((m) => (of.has(m) ? Math.round((1000 * c.fx.avg) / of.get(m)) : null));
   }
   return { months, k };
+}
+/** 해마다 평균 환율로 잰 무게(만 원어치). 달별 평균에 고시일 수를 곱해 더합니다. */
+export function yearly(c) {
+  const by = new Map();
+  for (const [m, v, n] of c.months || []) {
+    const [sum, days] = by.get(m.slice(0, 4)) || [0, 0];
+    by.set(m.slice(0, 4), [sum + v * n, days + n]);
+  }
+  return [...by].map(([y, [sum, days]]) => [y, (100 * c.fx.avg * days) / sum]);
 }
 
 /** 지난주 마지막 고시일의 무게. 어림한 환율과 날마다 고시되지 않는 통화는 비웁니다. */

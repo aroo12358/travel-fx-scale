@@ -35,6 +35,7 @@ import {
   heavyTalk,
   fame,
   monthly,
+  yearly,
   lastWeek,
   movers,
 } from '../src/model.mjs';
@@ -99,6 +100,11 @@ test('10년을 채우지 못한 시계열은 쓰지 않는다', () => {
   assert.equal(r.now, 8);
   assert.equal(r.yearAgo, 10);
   assert.ok(r.weekly.length > 515 && r.weekly.length < 530);
+  assert.equal(
+    r.months.reduce((s, [, , n]) => s + n, 0),
+    r.days,
+  );
+  assert.ok(Math.abs(r.months.reduce((s, [, v, n]) => s + v * n, 0) / r.days / r.avg - 1) < 1e-6); // 달별 평균을 모으면 10년 평균과 같습니다
 });
 test('멈춘 파일이나 시험용 값이 섞인 ECB 파일은 거절한다', () => {
   assert.throws(
@@ -216,9 +222,9 @@ test('어림값은 약이라고 적고 자릿수를 줄이며 오차를 알린�
 });
 
 test('물가가 두 배가 되고 돈값이 반이 된 나라는 무거워진 것이 아니므로 재지 않는다', () => {
-  const weekly = [];
-  for (let y = 2016; y <= 2025; y++) for (let i = 0; i < 50; i++) weekly.push([`${y}-06-01`, y < 2025 ? 10 : 5]);
-  const f = { now: 5, avg: 9.5, weekly },
+  const months = [];
+  for (let y = 2016; y <= 2025; y++) months.push([`${y}-06`, y < 2025 ? 10 : 5, 20]);
+  const f = { now: 5, avg: 9.5, months },
     same = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [2016 + i, 1]));
   const real = realPower({ KOR: same, AAA: { ...same, 2025: 2 } }, 'AAA', f);
   assert.equal(real, 1);
@@ -326,13 +332,13 @@ test('되감기: 달마다 평균 환율로 잰 무게를 적고, 빈 달은 비
   const a = {
       currency: 'AAA',
       fx: { now: 100, avg: 100, better: 1, days: 9 },
-      weekly: [
-        ['2025-01-03', 100],
-        ['2025-01-10', 300],
-        ['2025-02-07', 50],
+      months: [
+        ['2025-01', 200, 3],
+        ['2025-02', 50, 1],
       ],
     },
-    b = { currency: 'BBB', fx: { now: 10, avg: 10, better: 1, days: 9 }, weekly: [['2025-02-07', 10]] };
+    b = { currency: 'BBB', fx: { now: 10, avg: 10, better: 1, days: 9 }, months: [['2025-02', 10, 1]] };
+  assert.deepEqual(yearly(a), [['2025', (100 * 100 * 4) / 650]]); // 날 수로 무게를 둔 평균
   assert.deepEqual(monthly([a, b, { currency: 'CCC', fx: null }]), {
     months: ['2025-01', '2025-02'],
     k: { AAA: [500, 2000], BBB: [null, 1000] },

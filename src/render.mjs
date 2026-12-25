@@ -21,7 +21,7 @@ import { findPlaces, judge, basis, boardHtml, rowsHtml, moreHtml, verdict as ver
 import { places } from './places.mjs';
 import { answerPairs, askOf, daily, MIN_GAP } from './quiz.mjs';
 import { netScript, sourceStatus } from './states.mjs';
-import { fame, lastWeek, movers } from './model.mjs';
+import { fame, lastWeek, movers, yearly } from './model.mjs';
 
 const SOURCES = { ECB: '유럽중앙은행', BIS: '국제결제은행' };
 const B = 100; // 첫 화면 기본 예산(만 원)
@@ -505,18 +505,17 @@ function chart(c) {
     if (y % 2 === new Date(x1).getUTCFullYear() % 2) years.push(y);
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('');
   const last = pts.at(-1);
-  const byYear = new Map();
-  for (const [t, v] of pts) {
-    const y = new Date(t).getUTCFullYear();
-    byYear.set(y, [...(byYear.get(y) || []), v]);
-  }
   return `<figure class="chart"><figcaption>100만 원의 무게, 최근 10년 (만 원어치)</figcaption>
 <div class="plot" id="plot" tabindex="0" role="img" aria-label="${esc(c.name)}에서 100만 원의 무게. 가장 가벼울 때 ${one(Math.min(...vs))}만 원어치, 가장 무거울 때 ${one(Math.max(...vs))}만 원어치, 지금 ${one(last[1])}만 원어치. 좌우 화살표로 날짜를 옮길 수 있어요.">
 <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${v === 100 ? '#8FA6B3' : '#2C4452'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}
 <path d="${line}" fill="none" stroke="#8FE0FF" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><line id="cross" y1="${T}" y2="${H - Bm}" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
 ${ticks.map((v) => `<span class="y" style="top:${((Y(v) / H) * 100).toFixed(2)}%">${v === 100 ? '<b>평소 100</b>' : v}</span>`).join('')}${years.map((y) => `<span class="x" style="left:${((X(Date.UTC(y, 0, 1)) / W) * 100).toFixed(2)}%">${y}</span>`).join('')}
 <span class="dot" id="dot" style="left:${((X(last[0]) / W) * 100).toFixed(2)}%;top:${((Y(last[1]) / H) * 100).toFixed(2)}%"></span><div class="tip" id="tip" hidden></div></div>
-<details><summary>해마다 평균을 표로 보기</summary><table><thead><tr><th scope="col">연도</th><th scope="col">100만 원의 무게</th></tr></thead><tbody>${[...byYear].map(([y, a]) => `<tr><td>${y}</td><td>${one(a.reduce((s, v) => s + v, 0) / a.length)}만 원어치</td></tr>`).join('')}</tbody></table></details></figure>
+<details><summary>해마다 평균을 표로 보기</summary><table><thead><tr><th scope="col">연도</th><th scope="col">100만 원의 무게</th></tr></thead><tbody>${yearly(
+    c,
+  )
+    .map(([y, v]) => `<tr><td>${y}</td><td>${one(v)}만 원어치</td></tr>`)
+    .join('')}</tbody></table></details></figure>
 <script type="application/json" id="series">${JSON.stringify({ W, H, L, R, T, Bm, lo, hi, pts: pts.map((p) => [p[2], Number(p[1].toFixed(1))]) })}</script>`;
 }
 
@@ -541,7 +540,9 @@ function instead(m, c, asked, r, root) {
     : '';
   if (!ok)
     return `<section class="qs"><div class="wrap"><h2>${esc(josa(c.name, '과', '와'))} 함께<br>추천받은 나라</h2><p class="intro">${esc(josa(c.name, '은', '는'))} 저울에 못 올려서 어느 쪽이 더 무거운지는 말할 수 없어요. ${yes.length ? `이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서 AI 두 곳 이상이 추천한 나라를 ${c.price ? '물가도 낮거나 비슷한 곳부터' : '내 돈이 무거운 순서로'} 적었어요. 여행 이유를 누르면 그 나라들을 저울에 달아볼 수 있어요.</p><ul class="qlist alts">${list}</ul>` : `이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서 AI 두 곳 이상이 추천한 다른 나라도 찾지 못했어요.</p>`}${rest}</div></section>`;
-  return `<section class="qs"><div class="wrap">${yes.length ? `<h2>${esc(c.name)} 대신<br>내 돈이 더 무거운 나라</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서, AI 두 곳 이상이 추천한 나라만 찾았어요. 여행 이유를 누르면 저울에서 바꿔 달아볼 수 있어요. 물가도 낮거나 비슷한 나라를 먼저 적었어요.</p><ul class="qlist alts">${list}</ul>${rest}` : `<h2>${esc(c.name)}보다<br>무거운 가방은 없어요</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문 ${asked.length}개를 모두 찾아봐도, AI 두 곳 이상이 추천한 나라 중 내 돈이 3% 넘게 더 무거운 곳은 없었어요. 꼬리표를 그대로 두세요.</p>${rest}`}${back}</div></section>`;
+  // 질문을 가리지 않고 잴 수 있는 모든 나라와 견줘도 더 무거운 곳이 없을 때만 '없다'고 말합니다.
+  const heaviest = [...m.countries, ...m.rest].every((x) => w(x).status !== 'ok' || w(x).power <= r.power * 1.03);
+  return `<section class="qs"><div class="wrap">${yes.length ? `<h2>${esc(c.name)} 대신<br>내 돈이 더 무거운 나라</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서, AI 두 곳 이상이 추천한 나라만 찾았어요. 여행 이유를 누르면 저울에서 바꿔 달아볼 수 있어요. 물가도 낮거나 비슷한 나라를 먼저 적었어요.</p><ul class="qlist alts">${list}</ul>${rest}` : `<h2>${heaviest ? `${esc(c.name)}보다<br>무거운 가방은 없어요` : `${esc(c.name)} 대신<br>바꿔 달 나라는 못 찾았어요`}</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문 ${asked.length}개를 모두 찾아봐도, AI 두 곳 이상이 추천한 나라 중 내 돈이 3% 넘게 더 무거운 곳은 없었어요. 꼬리표를 그대로 두세요.</p>${rest}`}${back}</div></section>`;
 }
 /** 같은 질문에서 함께 추천받았지만 내 돈이 덜 무거운 나라. 저울의 규칙(swaps)이 이 나라를 권하고 물가도 더 비싸지 않을 때만 넣습니다. */
 function lighter(m, c, asked) {
