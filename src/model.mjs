@@ -87,6 +87,7 @@ export function buildModel(gr, fx) {
     price: ok.filter((a) => a.price).length,
     rate: ok.filter((a) => a.rate).length,
     quotes: ok.filter((a) => a.quote),
+    heavy: heavyTalk(ok, list),
   };
   const spread = answerSpread(questions),
     firsts = firstPicks(questions);
@@ -187,6 +188,19 @@ export function answerSpread(questions) {
   };
 }
 
+/** AI가 자주 추천한 나라 중 지금 내 돈이 가장 무거운 나라를 추천한 답과, 그중 환율을 말한 답을 셉니다. 견줄 답이 5개는 있어야 말합니다. */
+export function heavyTalk(answers, countries, top = 20) {
+  const best = countries
+    .filter((c) => c.rank && c.rank <= top)
+    .map((c) => ({ c, r: weigh(c, 1) }))
+    .filter((x) => x.r.kind === 'heavy')
+    .sort((x, y) => y.r.power - x.r.power)[0];
+  const said = best ? answers.filter((a) => a.picks.includes(best.c)) : [];
+  return said.length < 5
+    ? null
+    : { c: best.c, pct: best.r.pct, answers: said.length, rate: said.filter((a) => a.rate).length };
+}
+
 /**
  * AI가 맨 먼저 추천한 나라보다 내 돈이 더 무거운 나라를 같은 답에서 뒤에 추천했는지 봅니다. GenRank의 답 안 순번(rank)은 답에 나온 순서입니다.
  * 도시나 지역 이름으로 시작한 답, 맨 먼저 추천한 나라를 환율로 잴 수 없는 답, 견줄 나라가 없는 답은 뺍니다. 3% 넘게 무거워야 더 무거운 나라로 칩니다(저울과 같은 기준).
@@ -200,7 +214,15 @@ export function firstPicks(questions) {
       if (!first || ok.length < 2) return [];
       const top = ok.reduce((x, y) => (y.r.power > x.r.power ? y : x));
       const sure = 1 + Math.max(3, (first.c.est?.max || 0) + (top.c.est?.max || 0)) / 100;
-      return [{ q, ai: a.name, first: first.c, top: top.r.power / first.r.power > sure ? top.c : null }];
+      return [
+        {
+          q,
+          ai: a.name,
+          first: first.c,
+          top: top.r.power / first.r.power > sure ? top.c : null,
+          over: 100 * (top.r.power - first.r.power),
+        },
+      ];
     }),
   );
   const unclear = (q) => q.answers.filter((a) => a.status === 'ok' && a.picks.length && !a.first).length; // 맨 먼저 나온 나라를 가릴 수 없는 답
@@ -208,6 +230,7 @@ export function firstPicks(questions) {
     rows,
     answers: rows.length,
     beaten: rows.filter((x) => x.top).length,
+    lost: rows.reduce((n, x) => n + (x.top ? x.over : 0), 0) / Math.max(1, rows.filter((x) => x.top).length), // 100만 원에 덜 받는 만큼(만 원)
     unclear,
     unclearAll: questions.reduce((n, q) => n + unclear(q), 0),
   };

@@ -66,6 +66,11 @@ test('환율 언급 문장은 센 결과를 따라간다', () => {
   assert.match(talkLine({ answers: 42, price: 30, rate: 0 }), /드물었어요/);
   assert.match(talkLine({ answers: 42, price: 30, rate: 25 }), /절반을 넘었어요/);
   assert.doesNotMatch(talkLine({ answers: 42, price: 12, rate: 10 }), /드물|절반/);
+  const heavy = (rate) =>
+    talkLine({ answers: 42, price: 24, rate, heavy: { c: { name: '일본' }, pct: '+19.6%', answers: 26, rate } });
+  assert.match(heavy(2), /평소보다 19\.6% 무거운 일본을 추천한 답도 26개인데, 그중 환율을 말한 답은 <b>2개뿐이에요/);
+  assert.match(heavy(0), /하나도 없었어요/);
+  assert.doesNotMatch(heavy(20), /뿐이에요/);
 });
 
 test('여행자 조사는 출처와 시기를 밝히고, 만든 사람의 경험으로 쓰지 않는다', opt, () => {

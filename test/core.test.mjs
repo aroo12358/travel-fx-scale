@@ -27,7 +27,17 @@ import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
 import { roll, leaning } from '../src/tilt.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
-import { buildModel, purpose, answerSpread, firstPicks, fame, monthly, lastWeek, movers } from '../src/model.mjs';
+import {
+  buildModel,
+  purpose,
+  answerSpread,
+  firstPicks,
+  heavyTalk,
+  fame,
+  monthly,
+  lastWeek,
+  movers,
+} from '../src/model.mjs';
 import { fameLine } from '../src/render.mjs';
 
 const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
@@ -617,4 +627,23 @@ test('맡겨둔 기록: 모양이 다르거나 깨진 저장값은 건너뛴다'
   assert.equal(read(JSON.stringify([bag, answer]), keptBags), 1);
   assert.equal(read(JSON.stringify([bag, answer, { ...answer, w: null }]), keptAnswers), 1);
   assert.equal(keptBags().length, 0, '저장소를 쓸 수 없는 브라우저');
+});
+
+test('가장 무거운 인기 나라를 추천한 답과 그중 환율을 말한 답을 센다', () => {
+  const c = (name, rank, avg) => ({ name, rank, unit: '엔', fx: { now: 10, avg, better: 0, days: 2500 } }),
+    a = c('가', 1, 12),
+    b = c('나', 2, 11),
+    far = c('다', 40, 14); // 20위 밖이라 더 무거워도 고르지 않습니다
+  const ans = (picks, rate) => ({ picks, rate });
+  const said = [
+    ans([a, b], true),
+    ans([a], false),
+    ans([a, far], false),
+    ans([a], false),
+    ans([a], false),
+    ans([b], true),
+  ];
+  assert.deepEqual(heavyTalk(said, [a, b, far]), { c: a, pct: '+20.0%', answers: 5, rate: 1 });
+  assert.equal(heavyTalk(said.slice(1), [a, b, far]), null); // 답이 모자라면 말하지 않습니다
+  assert.equal(heavyTalk(said, [c('라', 1, 10)]), null); // 무거운 나라가 없는 주
 });

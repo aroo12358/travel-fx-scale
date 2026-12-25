@@ -101,6 +101,7 @@ const answers = gr.questions.flatMap((q) =>
       q,
       ai: gr.models.find((m) => m.id === a.model).name,
       picks,
+      rate: a.status === 'ok' && a.rate,
       known: [...new Set(picks.map((p) => p.name).filter(Boolean))],
     };
   }),
@@ -256,6 +257,23 @@ for (const c of countries) {
   find(/평균 ([\d.]+)만 원어치 차이/, spread.reduce((s, a) => s + a.gap, 0) / spread.length);
   find(/답 (\d+)개 중 (\d+)개 ?는 어느 나라를/, spread.length, spread.filter((a) => a.gap >= 20).length);
   find(/답 (\d+)개 중 (\d+)개 ?는 맨 먼저/, firsts.length, firsts.filter((a) => a.heavier).length);
+  const lost = firsts.filter((a) => a.heavier).map((a) => 100 * (power.get(a.top) - power.get(a.first)));
+  find(/두 나라의 차이는 평균 ([\d.]+)만 원어치/, lost.reduce((s, x) => s + x, 0) / lost.length + 1e-9);
+  find(/환율을 말한 답은 (\d+)개예요/, answers.filter((a) => a.rate).length);
+  const said = text.match(
+    /평소보다 ([\d.]+)% 무거운 (.+?)[을를] 추천한 답도 (\d+)개인데, 그중 환율을 말한 답은 (\d+)개뿐이에요/,
+  );
+  if (said) {
+    const best = [...entity]
+        .filter(([n, e]) => e.rank <= 20 && power.has(n))
+        .sort(([a], [b]) => power.get(b) - power.get(a))[0][0],
+      his = answers.filter((a) => a.known.includes(best));
+    check(
+      said[2] === best && num(said[3]) === his.length && num(said[4]) === his.filter((a) => a.rate).length,
+      `${best}을(를) 추천한 답 ${his.length}개, 화면 "${said[0]}"`,
+    );
+    same(said[1], 100 * (power.get(best) - 1), best);
+  }
   const top = [...entity].filter(([n, e]) => e.rank <= 20 && power.has(n));
   find(/20위 안에서 잴 수 있는 (\d+)곳 중 (\d+)곳/, top.length, top.filter(([n]) => power.get(n) < 0.97).length);
   for (const q of gr.questions) {

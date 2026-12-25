@@ -256,6 +256,9 @@ function guess() {
 }
 /** 실제 답을 센 결과에 맞는 문장만 씁니다. */
 export function talkLine(t) {
+  const h = t.heavy;
+  if (h && h.rate * 3 <= h.answers)
+    return `내 돈이 평소보다 ${h.pct.replace('+', '')} 무거운 ${esc(josa(h.c.name, '을', '를'))} 추천한 답도 ${h.answers}개인데, 그중 환율을 말한 답은 <b>${h.rate ? `${h.rate}개뿐이에요` : '하나도 없었어요'}</b>.`;
   if (t.rate * 3 <= t.price) return '돈 이야기는 해도, 지금 환전하기 좋은 때인지까지 짚어준 답은 드물었어요.';
   if (t.rate >= t.answers / 2)
     return '환율까지 짚어준 답이 절반을 넘었어요. 말한 내용이 지금 환율과 맞는지는 저울로 확인해 보세요.';
@@ -290,7 +293,7 @@ ${fold(
   'gaps',
 )}
 <p class="mine-too"><a class="go" href="./answer/index.html">내가 받은 AI 답도 달아보기</a></p>
-<p class="src">세로 점선은 10년 평균 환율(100만 원어치)이에요. 환율로 잴 수 없는 나라는 뺐어요. ${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준.</p></div></section>`;
+<p class="src">세로 점선은 10년 평균 환율(100만 원어치)이에요. 환율로 잴 수 없는 나라${m.firsts.beaten && m.firsts.unclearAll ? `와, 지역 이름으로 시작하는 등 맨 먼저 나온 나라를 가릴 수 없는 답 ${m.firsts.unclearAll}개` : ''}는 뺐어요. ${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준.</p></div></section>`;
 }
 /** 맨 먼저 적은 나라보다 무거운 나라가 뒤에 있던 답의 수. 답이 모두 그랬던 질문이 있으면 하나를 짚어 줍니다. */
 function firstLine(m) {
@@ -300,7 +303,7 @@ function firstLine(m) {
     .map((q) => ({ q, rows: f.rows.filter((x) => x.q === q) }))
     .filter((x) => x.rows.length > 2 && x.rows.every((r) => r.top))
     .sort((a, b) => b.rows.length - a.rows.length)[0];
-  return `<p class="intro">답 ${f.answers}개 중 <b>${f.beaten}개</b>는 맨 먼저 말한 나라보다 내 돈이 더 무거운 나라를 뒤에 적었어요.${f.unclearAll ? ` 지역 이름으로 시작하는 등 맨 먼저 나온 나라를 가릴 수 없는 답 ${f.unclearAll}개는 뺐어요.` : ''}${all ? ` <a href="./question/${all.q.key}/index.html">${esc(all.q.label)}</a>${josa(all.q.label, '은', '는').slice(all.q.label.length)} 견준 답 ${all.rows.length}개가 모두 그랬어요.` : ''}</p>`;
+  return `<p class="intro">답 ${f.answers}개 중 <b>${f.beaten}개</b>는 맨 먼저 말한 나라보다 내 돈이 더 무거운 나라를 뒤에 적었어요. 두 나라의 차이는 평균 <b>${one(f.lost)}만 원어치</b>예요.${all ? ` <a href="./question/${all.q.key}/index.html">${esc(all.q.label)}</a>${josa(all.q.label, '은', '는').slice(all.q.label.length)} 견준 답 ${all.rows.length}개가 모두 그랬어요.` : ''}</p>`;
 }
 /** 오늘의 가방 맞히기. 빌드한 날의 첫 문제를 HTML에 담아 두고, 브라우저가 오늘 날짜의 문제로 바꿉니다. */
 const quizData = (m) => ({
