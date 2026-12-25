@@ -64,21 +64,17 @@ export function daily(questions, get, distortion, seed, n = PER_DAY) {
     if (out.length === n) break;
     if (!out.includes(x)) out.push(x);
   } // 나라가 적은 주에는 같은 통화를 다시 씁니다.
+  // 하루 문제의 정답이 한쪽에 몰리지 않게, 절반(다섯 개면 둘이나 셋)만 왼쪽에 무거운 가방을 놓습니다.
+  const half = Math.floor((out.length + (mix(`${seed}/half`) % 2)) / 2),
+    onLeft = new Set([...out].sort((x, y) => mix(`${seed}/side/${x.k}`) - mix(`${seed}/side/${y.k}`)).slice(0, half));
   return out
     .sort((x, y) => y.gap - x.gap)
     .map((x) => {
       const [slug, ai] = x.seen[x.order % x.seen.length],
-        flip = (x.order >>> 8) % 2,
         heavy = weigh(get(x.a), 1, distortion).power > weigh(get(x.b), 1, distortion).power ? x.a : x.b;
-      return {
-        key: x.k,
-        left: flip ? x.b : x.a,
-        right: flip ? x.a : x.b,
-        heavy,
-        light: heavy === x.a ? x.b : x.a,
-        slug,
-        ai,
-      };
+      const light = heavy === x.a ? x.b : x.a,
+        [left, right] = onLeft.has(x) ? [heavy, light] : [light, heavy];
+      return { key: x.k, left, right, heavy, light, slug, ai };
     });
 }
 

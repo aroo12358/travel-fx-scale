@@ -476,6 +476,17 @@ test('맞히기: 같은 날은 같은 문제, 다른 날은 다른 문제이고 
   );
   assert.ok(new Set(Array.from({ length: 30 }, (_, i) => JSON.stringify(day(`d${i}`).map((t) => t.key)))).size > 5);
   assert.deepEqual(Q.daily([], pick, 1.15, 'x'), []);
+  // 한쪽만 눌러서 다 맞히는 날이 없게, 무거운 가방은 날마다 양쪽에 나뉘어 있습니다
+  const lefts = Array.from({ length: 365 }, (_, i) => day(`d${i}`)).map((d) => [
+    d.filter((t) => t.left === t.heavy).length,
+    d.length,
+  ]);
+  assert.ok(
+    lefts.every(([l, n]) => l >= Math.floor(n / 2) && l <= Math.ceil(n / 2)),
+    JSON.stringify(lefts.slice(0, 9)),
+  );
+  const share = lefts.reduce((x, [l]) => x + l, 0) / lefts.reduce((x, [, n]) => x + n, 0);
+  assert.ok(share > 0.42 && share < 0.58, `왼쪽이 정답인 비율 ${share}`);
 });
 test('맞히기: 날짜는 한국 시각으로 바뀌고, 하루라도 거르면 이어 푼 날이 1부터다', () => {
   assert.equal(Q.kst(Date.parse('2026-12-24T14:59:00Z')), '2026-12-24');
