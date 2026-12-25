@@ -58,7 +58,8 @@ for (const c of countries) {
   power.set(c.name, x);
   if (f.est) rough.set(c.name, f.est.max);
   check(
-    x > 1.03 ? h1.includes('무거워요') : x < 0.97 ? h1.includes('가벼워요') : /평소|비슷/.test(h1),
+    Math.min(Math.abs(x - 1.03), Math.abs(x - 0.97)) < 1e-6 || // 딱 경계면 어느 쪽이든 맞습니다
+      (x > 1.03 ? h1.includes('무거워요') : x < 0.97 ? h1.includes('가벼워요') : /평소|비슷/.test(h1)),
     `제목 "${h1}", 계산 ${x.toFixed(3)}`,
   );
   const find = (re, real, what) => {
@@ -268,9 +269,11 @@ for (const c of countries) {
     };
   find(/평균 ([\d.]+)만 원어치 차이/, spread.reduce((s, a) => s + a.gap, 0) / spread.length);
   find(/답 (\d+)개 중 (\d+)개 ?는 어느 나라를/, spread.length, spread.filter((a) => a.gap >= 20).length);
-  find(/답 (\d+)개 중 (\d+)개 ?는 맨 먼저/, firsts.length, firsts.filter((a) => a.heavier).length);
   const lost = firsts.filter((a) => a.heavier).map((a) => 100 * (power.get(a.top) - power.get(a.first)));
-  find(/두 나라의 차이는 평균 ([\d.]+)만 원어치/, lost.reduce((s, x) => s + x, 0) / lost.length + 1e-9);
+  if (lost.length) {
+    find(/답 (\d+)개 중 (\d+)개 ?는 맨 먼저/, firsts.length, lost.length);
+    find(/두 나라의 차이는 평균 ([\d.]+)만 원어치/, lost.reduce((s, x) => s + x, 0) / lost.length + 1e-9);
+  } else check(!text.includes('맨 먼저 말한 나라보다'), '더 무거운 나라를 뒤에 적은 답이 없는데 있다고 적음');
   find(/환율을 말한 답은 (\d+)개예요/, answers.filter((a) => a.rate).length);
   const said = text.match(
     /평소보다 ([\d.]+)% 무거운 (.+?)[을를] 추천한 답도 (\d+)개인데, 그중 환율을 말한 답은 (\d+)개뿐이에요/,
@@ -287,7 +290,9 @@ for (const c of countries) {
     same(said[1], 100 * (power.get(best) - 1), best);
   }
   const top = [...entity].filter(([n, e]) => e.rank <= 20 && power.has(n));
-  find(/20위 안에서 잴 수 있는 (\d+)곳 중 (\d+)곳/, top.length, top.filter(([n]) => power.get(n) < 0.97).length);
+  const light = top.filter(([n]) => power.get(n) < 0.97).length;
+  if (light) find(/20위 안에서 잴 수 있는 (\d+)곳 중 (\d+)곳/, top.length, light);
+  else check(!/20위 안에서 잴 수 있는/.test(text), '20위 안에 가벼운 나라가 없는데 있다고 적음');
   for (const q of gr.questions) {
     const most = spread.filter((a) => a.q === q).sort((a, b) => b.gap - a.gap)[0];
     if (most) check(text.includes(`${most.ai}의 답`), `차이가 가장 큰 답 ${most.ai}`);
