@@ -901,6 +901,7 @@ h2 {
 .swap .b b {
   margin-top: 22px;
   font-size: 16px;
+  white-space: nowrap;
 }
 .swap .mid {
   align-self: start;
@@ -1083,8 +1084,10 @@ h2 {
   font-size: 14px;
 }
 .clist span {
+  flex: none;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .euro {
   display: grid;
@@ -1157,6 +1160,7 @@ h2 {
   padding-right: 6px;
 }
 .plot .x {
+  white-space: nowrap;
   bottom: 4px;
   transform: translateX(-50%);
 }
@@ -1901,6 +1905,7 @@ td {
 }
 .firsts th,
 .firsts td {
+  overflow-wrap: normal;
   padding: 12px 10px 12px 0;
   border-color: #c3ced4;
   vertical-align: middle;
@@ -1939,6 +1944,7 @@ td {
 }
 .firsts a > span {
   display: grid;
+  white-space: nowrap;
 }
 .firsts i {
   font-style: normal;
@@ -1950,24 +1956,43 @@ td {
   font-size: 14px;
   color: var(--mute);
 }
-@media (max-width: 359px) {
+/* 좁은 휴대폰에서도 나라 이름이 중간에 끊기지 않게 */
+@media (max-width: 430px) {
   .firsts {
     font-size: 15px;
   }
   .firsts svg {
-    width: 20px;
-    height: 23px;
+    width: 26px;
+    height: 30px;
   }
   .firsts a {
     gap: 5px;
+  }
+  .firsts tbody th {
+    font-size: 14px;
+  }
+  .firsts tbody th,
+  .firsts td:last-child {
+    width: auto;
+  }
+}
+@media (max-width: 359px) {
+  .firsts svg {
+    width: 20px;
+    height: 23px;
   }
   .firsts th,
   .firsts td {
     padding-right: 7px;
   }
   .firsts tbody th {
-    font-size: 14px;
-    width: 28%;
+    letter-spacing: -0.02em;
+  }
+}
+/* 이름이 긴 나라(남아프리카공화국)의 제목 */
+@media (max-width: 480px) {
+  h1.long {
+    font-size: 7.4vw;
   }
 }
 /* 좁은 휴대폰에서도 버튼 글씨가 한 줄에 들어오게 */
@@ -2172,6 +2197,13 @@ td {
   }
   .weighed .hint {
     grid-column: 1/3;
+  }
+  .weighed .acts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .weighed .acts button {
+    min-width: 0;
+    padding: 0 8px;
   }
   .versus {
     width: 420px;

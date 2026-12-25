@@ -18,6 +18,7 @@ import {
   heft,
   keptBags,
   keptAnswers,
+  tagSize,
 } from './shared.mjs';
 import { bagCard, sendCard } from './card.mjs';
 import { NOTICE } from './states.mjs';
@@ -89,7 +90,7 @@ function draw(drop) {
     for (const [k, v] of Object.entries(bagTone(r.kind))) $('svg.bag').style.setProperty(k, v);
     const tag = $('#tag');
     tag.textContent = current.name;
-    tag.setAttribute('font-size', current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19);
+    tag.setAttribute('font-size', tagSize(current.name));
     $('#lift').setAttribute('aria-label', `${current.name} 가방 들어보기`);
     $('#feel').textContent = '가방을 꾹 눌러 들어보세요';
     if (D.src?.[current.p]) $('#src').innerHTML = D.src[current.p]; // 빌드할 때 이스케이프해 둔 문구

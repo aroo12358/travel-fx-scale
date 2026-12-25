@@ -159,7 +159,7 @@ function statusLine(m) {
 const bagOf = (c) =>
   `<div class="stage"><button type="button" class="lift" id="lift" aria-label="${esc(c.name)} 가방 들어보기" aria-describedby="feel">${heroBag(c.name, w(c).status === 'ok' ? bagScale(w(c).power) : 0.86, kind(c))}</button><p class="feel" id="feel" role="status">가방을 꾹 눌러 들어보세요</p></div>`;
 function scale(m, c, h1) {
-  return `<section class="sky"><div class="wrap two"><div class="lead"><h1>${h1}</h1>${budgetInput()}</div>${bagOf(c)}</div></section>
+  return `<section class="sky"><div class="wrap two"><div class="lead"><h1${c.name.split(' ').some((x) => x.length > 7) ? ' class="long"' : ''}>${h1}</h1>${budgetInput()}</div>${bagOf(c)}</div></section>
 <section class="counter"><div class="wrap two"><div class="readout"><output id="readout" for="krw">${display(c)}</output></div><div class="result"><div id="result" aria-live="polite">${resultHtml(c, B)}</div>
 <p class="src" id="src">${srcLine(m, c)}</p></div></div></section>`;
 }
@@ -530,7 +530,7 @@ function instead(m, c, asked, r, root) {
     )
     .join('');
   const rest = no.length
-    ? `<p class="off">${!ok ? '함께 추천받은 나라를 못 찾은 여행: ' : yes.length ? `${esc(josa(c.name, '이', '가'))} 이미 가장 무거운 여행: ` : '바꿔 달 곳이 없는 여행: '}${no.map(link).join(', ')}</p>`
+    ? `<p class="off">${!ok ? '함께 추천받은 나라를 못 찾은 여행: ' : '바꿔 달 곳이 없는 여행: '}${no.map(link).join(', ')}</p>`
     : '';
   const from = ok ? lighter(m, c, asked) : [];
   const back = from.length
@@ -632,7 +632,7 @@ export function question(m, q) {
       distortion: config.distortion,
       countries: used.map(clientCountry),
     },
-    body: `<section class="sky plain"><div class="wrap"><h1>${esc(q.text)}</h1><p class="sub">AI ${q.n}곳이 추천한 나라 ${used.length}곳을 지금 환율로 쟀어요.${best ? ` 내 돈이 가장 무거운 곳은 <a href="${root}country/${best.path}/index.html">${esc(best.name)}</a>, 가장 많은 AI가 고른 곳은 ${esc(mostPicked(m, q))}이에요.` : ''}</p>${budgetInput()}</div></section>
+    body: `<section class="sky plain"><div class="wrap"><h1>${esc(q.text)}</h1><p class="sub">AI ${q.n}곳이 추천한 나라 ${used.length}곳을 지금 환율로 쟀어요.${best ? ` 내 돈이 가장 무거운 곳은 <a href="${root}country/${best.path}/index.html">${esc(best.name)}</a>, 가장 많은 AI가 고른 곳은 ${mostPicked(m, q)}` : ''}</p>${budgetInput()}</div></section>
 ${a ? `<section class="belts"><div class="wrap"><h2>${esc(a.name)} 대신<br>${esc(josa(b.name, '이면', '면'))} <span class="nb"><span data-gain="${a.path}|${b.path}">${plus(gain(a, b, B, config.distortion))}만</span> 원어치</span></h2><ul class="pairs-list one"><li><a class="swap" href="${toolLink(root, a.path, q)}">${bagWith(a)}<span class="mid">대신</span>${bagWith(b)}<span class="plus"><small>저울에 올려<br>더 보기</small></span></a></li></ul></div></section>` : ''}
 ${firstTable(m, q, root)}<section class="who"><div class="wrap"><h2>무거운 가방부터</h2><ul class="cells picks">${used.map((c) => `<li><a href="${root}country/${c.path}/index.html">${smallBag(kind(c), w(c).status === 'ok' ? bagScale(w(c).power) : 0.86)}<span><b>${esc(c.name)}</b><small>${who(c)}</small></span></a><b data-list="${c.path}">${worthText(c)}</b></li>`).join('')}</ul>
 <p class="src">${day(q.week || m.week)} 주 측정, 출처: GenRank.com. ${ext(genrankUrl.question(q.slug), 'GenRank에서 이 질문 보기')}</p></div></section>
@@ -676,7 +676,7 @@ function mostPicked(m, q) {
       .filter(([, ais]) => ais.length === n)
       .map(([p]) => m.byPath.get(p))
       .sort((x, y) => (x.rank || 999) - (y.rank || 999));
-  return `${tops.map((c) => c.name).join(', ')}(AI ${n}곳${tops.length > 1 ? '씩' : ''})`;
+  return `${tops.map((c) => esc(c.name)).join(', ')}<span class="nb">(AI ${n}곳${tops.length > 1 ? '씩' : ''})이에요.</span>`;
 }
 function bisLine(m) {
   const all = [...m.countries, ...m.rest],

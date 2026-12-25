@@ -98,6 +98,8 @@ export const estimateNote = (c) =>
     ? `어림값이에요. ${c.unit} 환율은 ${Number(c.est.month.slice(5))}월 것까지만 공개돼서 오늘 원/달러 환율과 합쳐 계산했어요. ${c.est.max}% 안팎까지 어긋날 수 있어요.`
     : '';
 
+/** 가방에 달린 이름표의 글자 크기. 긴 이름도 이름표 안에 들어오게 줄입니다. */
+export const tagSize = (name) => (name.length > 7 ? 11 : name.length > 6 ? 13 : name.length > 4 ? 16 : 19);
 /** 가방 크기. 평소와 같으면 0.86, 무거울수록 커지되 화면을 넘지 않게 자릅니다. */
 export const bagScale = (power) => Math.max(0.74, Math.min(1, 0.86 + (power - 1) * 0.7));
 
