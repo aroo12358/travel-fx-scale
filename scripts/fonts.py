@@ -11,7 +11,10 @@ from pathlib import Path
 
 root, ttf = Path(__file__).resolve().parent.parent, Path(sys.argv[1])
 text = ''.join(re.sub(r'<style>.*?</style>', '', p.read_text(), flags=re.S) for p in (root / 'dist').rglob('*.html'))
-text += '\u00a0' + ''.join(p.read_text() for p in [*(root / 'src').glob('*.*js'), root / 'src/style.css', root / 'data/genrank.json'])
+# 코드의 설명글과, 붙여 넣은 글에 있을 때만 나오는 도시 이름(places.mjs)은 빼서 첫 글꼴을 가볍게 합니다.
+code = '\n'.join(p.read_text() for p in [*(root / 'src').glob('*.*js'), root / 'src/style.css'] if p.name != 'places.mjs')
+code = re.sub(r'/\*.*?\*/|(?<![:\'"`])//.*', '', code)
+text += '\u00a0' + code + (root / 'data/genrank.json').read_text()
 core = {c for c in text if ord(c) >= 32}
 full = {bytes([a, b]).decode('euc-kr') for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF)}
 for name, weight in [('Medium', 500), ('Bold', 700), ('Black', 900)]:

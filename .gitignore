@@ -5,3 +5,5 @@ dist/
 !.env.example
 .cache/
 data/status.json
+# 화면 확인용으로 찍은 그림이 섞이지 않게
+/*.png
