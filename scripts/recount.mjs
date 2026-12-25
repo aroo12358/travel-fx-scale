@@ -123,11 +123,13 @@ for (const a of answers) {
 }
 
 // 3. 질문 페이지 일곱 쪽
+const key = new Map(); // 질문 → 주소에 쓰는 이름
 for (const dir of readdirSync(new URL('dist/question/', root), { withFileTypes: true })) {
   if (!dir.isDirectory()) continue;
   const { html, text, h1 } = page(`question/${dir.name}/index.html`),
     q = gr.questions.find((x) => x.text === h1);
   if (!q) continue; // 옛 주소에서 새 주소로 이어 주는 쪽
+  key.set(q, dir.name);
   const mine = answers.filter((a) => a.q === q && a.picks.length),
     by = new Map();
   for (const a of mine) for (const n of a.known) by.set(n, [...(by.get(n) || []), a.ai]);
@@ -167,7 +169,81 @@ for (const dir of readdirSync(new URL('dist/question/', root), { withFileTypes: 
     );
 }
 
-// 4. 첫 화면과 맞히기의 묶음 숫자
+// 4. 대신 갈 나라: 같은 질문에서 AI 두 곳 이상이 추천했고, 3% 넘게 무겁고, 물가가 10% 넘게 비싸지 않은 나라부터 무거운 순서로 셋
+const level = (from, to) => {
+  // 가려던 나라의 물가를 1로 본 물가. 같은 해의 구매력평가를 지금 환율로 견줍니다.
+  const cost = (n) => {
+    const c = countries.find((x) => x.name === n),
+      p = fx.ppp[c.iso3],
+      year =
+        p &&
+        Object.keys(p)
+          .filter((y) => p[y] && fx.ppp.KOR[y])
+          .sort()
+          .at(-1);
+    return year && new Date().getUTCFullYear() - year <= 3
+      ? (p[year] * fx.currencies[c.currency].now) / fx.ppp.KOR[year]
+      : null;
+  };
+  const [a, b] = [cost(from), cost(to)];
+  return a && b ? b / a : null;
+};
+const priceWords = (x) =>
+  x === null
+    ? '물가 자료 없음'
+    : x >= 2
+      ? `물가 ${Math.round(x * 10) / 10}배`
+      : x > 1.1
+        ? `물가 ${Math.round(100 * (x - 1))}% 높음`
+        : x < 0.9
+          ? `물가 ${Math.round(100 * (1 - x))}% 낮음`
+          : '물가 비슷';
+/** 화면에 찍힌 두 숫자의 차이. 어림한 나라가 끼면 만 원 단위로 셉니다. */
+const plus = (from, to) => {
+  const about = rough.has(from) || rough.has(to),
+    r = (n) => (about ? Math.round(100 * power.get(n)) : Math.round(1000 * power.get(n)) / 10),
+    d = Math.round((r(to) - r(from)) * 10) / 10;
+  return `${about ? '약 ' : ''}+${d}만`;
+};
+const chosen = (q, from) => {
+  const by = new Map();
+  for (const a of answers.filter((x) => x.q === q)) for (const n of a.known) by.set(n, (by.get(n) || 0) + 1);
+  if (!by.has(from)) return null;
+  const last = (x) => (x === null ? 1 : x > 1.1 ? 2 : 0);
+  return [...by]
+    .filter(([n, k]) => n !== from && k >= 2 && power.has(n) && power.get(n) / power.get(from) > 1.03)
+    .map(([n]) => ({ n, x: level(from, n) }))
+    .sort((a, b) => last(a.x) - last(b.x) || power.get(b.n) - power.get(a.n))
+    .slice(0, 3);
+};
+const labels = new Map(
+  [...read('dist/index.html').matchAll(/<option value="([a-z-]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]),
+);
+for (const c of countries) {
+  if (!power.has(c.name)) continue;
+  const { html } = page(`country/${c.path}/index.html`),
+    part = html.match(/<h2>[^<]*대신<br>내 돈이 더 무거운 나라[\s\S]*?<\/section>/)?.[0] || '';
+  for (const q of gr.questions) {
+    const want = chosen(q, c.name);
+    if (!want) continue;
+    const label = labels.get(key.get(q)),
+      row = [...part.matchAll(/<li>[\s\S]*?<\/li>/g)].map((m) => m[0]).find((h) => h.includes(`>${label}</a>`));
+    const shown = [...(row || '').matchAll(/<span><b>(.*?)<\/b> <i[^>]*>(.*?)<\/i> <small>(.*?)<\/small>/g)]
+        .map((m) => m.slice(1).join(' '))
+        .join(', '),
+      real = want.map(({ n, x }) => `${n} ${plus(c.name, n)} ${priceWords(x)}`).join(', ');
+    check(shown === real, `${label}: 화면 "${shown}", 계산 "${real}"`);
+    if (!want.length && html.includes('바꿔 달 곳이 없는'))
+      check(new RegExp(`바꿔 달 곳이 없는 여행: .*?>${label}<`).test(html), `${label}: 바꿔 달 곳이 없음`);
+    for (const { n } of want) {
+      const error = (rough.get(n) || 0) + (rough.get(c.name) || 0),
+        over = 100 * (power.get(n) / power.get(c.name) - 1);
+      if (over <= error) console.log(`어림 오차 안: ${c.name} → ${n} ${over.toFixed(1)}% (오차 ${error}%)`);
+    }
+  }
+}
+
+// 5. 첫 화면과 맞히기의 묶음 숫자
 {
   const { html, text } = page('index.html'),
     find = (re, ...real) => {
@@ -208,6 +284,29 @@ for (const dir of readdirSync(new URL('dist/question/', root), { withFileTypes: 
     Number(m?.[1]) === pairs.size && Number(m?.[2]) === [...pairs.values()].filter((x) => x >= 3).length,
     `나란히 나온 짝 ${pairs.size}개, 화면 "${m?.[0]}"`,
   );
+}
+
+// 6. 모든 쪽에 흩어진 무게와 차이. 화면의 숫자에는 어느 나라의 숫자인지가 주소 이름으로 붙어 있습니다.
+{
+  const name = new Map(countries.map((c) => [c.path, c.name])),
+    all = [
+      'index.html',
+      ...countries.map((c) => `country/${c.path}/index.html`),
+      ...[...key.values()].map((k) => `question/${k}/index.html`),
+    ];
+  for (const p of all) {
+    const { html } = page(p);
+    for (const [, a, b, shown] of html.matchAll(/data-gain="([^"|]+)\|([^"]+)"[^>]*>([^<]+)</g))
+      check(
+        shown === plus(name.get(a), name.get(b)),
+        `${a} → ${b} 화면 ${shown}, 계산 ${plus(name.get(a), name.get(b))}`,
+      );
+    for (const [, a, shown] of html.matchAll(/data-(?:worth|list)="([^"|]+)"[^>]*>([^<]+)</g)) {
+      const m = shown.match(/^(?:약 )?([\d,.]+)만/);
+      if (m) same(m[1], 100 * power.get(name.get(a)), `${a} 무게`);
+      else check(!power.has(name.get(a)), `${a}: 잴 수 있는데 화면은 "${shown}"`);
+    }
+  }
 }
 
 console.log(
