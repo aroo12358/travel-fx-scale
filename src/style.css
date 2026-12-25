@@ -2226,3 +2226,109 @@ td {
     font-size: 22px;
   }
 }
+/* 접는 휴대폰의 바깥 화면(폭 280px)과, 글자를 크게 키워 폭이 260px쯤으로 줄어든 화면 */
+@media (max-width: 319px) {
+  .top {
+    gap: 6px;
+    padding: 6px 12px;
+  }
+  .stage {
+    max-width: 100%;
+  }
+  .top a {
+    font-size: 14px;
+  }
+  .top nav {
+    gap: 0;
+  }
+  .top nav a {
+    padding: 0 5px;
+  }
+  h1 {
+    font-size: 7.9vw;
+  }
+  h1.long {
+    font-size: 7.2vw;
+  }
+  .game h1 {
+    font-size: 7.6vw;
+  }
+  .desk label {
+    left: 10px;
+  }
+  .desk select {
+    padding: 22px 22px 0 9px;
+    font-size: 16px;
+    background-position: right 7px center;
+  }
+  .mine {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .mine input {
+    width: 48px;
+    font-size: 16px;
+    padding: 0 5px;
+  }
+  .readout .mine output {
+    font-size: 5.4vw;
+  }
+  .readout .mine output.long {
+    font-size: 4.6vw;
+  }
+  .marks {
+    gap: 4px;
+  }
+  .marks li {
+    zoom: 0.76;
+  }
+  #round {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .plate {
+    font-size: 16px;
+  }
+  .pan.picked .plate::before {
+    font-size: 13px;
+  }
+  .budget input {
+    width: 84px;
+  }
+  .budget label,
+  .budget span {
+    white-space: nowrap;
+  }
+  .swap .plus small:only-child {
+    margin-top: 0;
+    font-size: 13px;
+  }
+  .swap .plus {
+    padding: 22px 0 0 2px;
+  }
+  .firsts a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 6px 0;
+  }
+  #recap a > span {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  #recap svg {
+    width: 17px;
+    height: 19px;
+  }
+  .tags button {
+    padding-left: 25px;
+    padding-right: 4px;
+  }
+  .firsts tbody th {
+    font-size: 13px;
+  }
+  .firsts small {
+    white-space: normal;
+  }
+}
