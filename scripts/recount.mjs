@@ -48,7 +48,7 @@ for (const e of gr.entities) {
   if (c && !(entity.get(c.name)?.rank < e.rank)) entity.set(c.name, e);
 }
 for (const c of countries) {
-  const { text, h1 } = page(`country/${c.path}/index.html`),
+  const { html, text, h1 } = page(`country/${c.path}/index.html`),
     f = fx.currencies[c.currency];
   if (!f || h1.includes('환율만으로')) {
     check(!/만 원어치/.test(h1), '잴 수 없는 나라의 제목에 무게가 있음');
@@ -70,6 +70,11 @@ for (const c of countries) {
   check(find(/평소보다 ((?:약 )?[+−]?[\d.]+)%/, 100 * (x - 1), '평소와의 차이'), '평소와의 차이가 없음');
   find(/최근 10년 중 (\d+)%의 날보다 유리해요/, 100 * (1 - f.better / f.days), '유리한 날');
   find(/최근 10년 중 (\d+)%의 날이 지금보다 유리했어요/, (100 * f.better) / f.days, '유리했던 날');
+  for (const [, y, shown] of html.matchAll(/<tr><td>(\d{4})<\/td><td>([\d.]+)만 원어치/g)) {
+    const mine = f.months.filter(([m]) => m.startsWith(y)),
+      days = mine.reduce((s, [, , n]) => s + n, 0);
+    same(shown, (100 * f.avg * days) / mine.reduce((s, [, v, n]) => s + v * n, 0), `${y}년 평균`);
+  }
   if (f.yearAgo) find(/1년 전 같은 날에는 100만 원이 (?:약 )?([\d.]+)만/, (100 * f.avg) / f.yearAgo, '1년 전');
   const money = text.match(/100만 원이면 (?:약 )?([\d,.]*\d)(만)?/);
   if (money) check(Math.abs((num(money[1]) * (money[2] ? 1e4 : 1) * f.now) / 1e6 - 1) < 0.006, `받는 돈 ${money[0]}`);
@@ -329,6 +334,24 @@ for (const c of countries) {
       if (m) same(m[1], 100 * power.get(name.get(a)), `${a} 무게`);
       else check(!power.has(name.get(a)), `${a}: 잴 수 있는데 화면은 "${shown}"`);
     }
+  }
+}
+
+// 7. 되감기. 달별 평균을 모두 모으면 10년 평균이 되어야 하고, 통화마다 121개 달의 무게가 그 평균에서 나와야 합니다.
+{
+  where = 'assets/history.json';
+  const h = JSON.parse(read(`dist/${where}`));
+  for (const [code, k] of Object.entries(h.k)) {
+    const f = fx.currencies[code],
+      of = new Map(f.months.map(([m, v]) => [m, v]));
+    const sum = f.months.reduce((s, [, v, n]) => s + v * n, 0);
+    check(Math.abs(sum / f.days / f.avg - 1) < 1e-6, `${code}: 달별 평균을 모은 값이 10년 평균과 다름`);
+    h.months.forEach((m, i) =>
+      check(
+        of.has(m) ? Math.abs(k[i] - (1000 * f.avg) / of.get(m)) <= 0.5 + 1e-6 : k[i] === null,
+        `${code} ${m}: 화면 ${k[i]}, 계산 ${((1000 * f.avg) / of.get(m)).toFixed(1)}`,
+      ),
+    );
   }
 }
 
