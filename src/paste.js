@@ -11,7 +11,7 @@ import {
   askBack,
   RATE,
 } from './answer.mjs';
-import { clampBudget, display, gain, josa, whole } from './shared.mjs';
+import { clampBudget, display, gain, josa, whole, keptAnswers } from './shared.mjs';
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent),
   by = new Map(D.countries.map((c) => [c.p, c])),
@@ -19,13 +19,6 @@ const D = JSON.parse($('#data').textContent),
 const KEY = 'travel-fx-scale:answers',
   box = $('#answer'),
   root = document.body.dataset.root;
-const kept = () => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY)) || [];
-  } catch {
-    return [];
-  }
-};
 const store = (v) => {
   try {
     localStorage.setItem(KEY, JSON.stringify(v));
@@ -69,7 +62,7 @@ const address = () => {
 // 아래 문구는 모두 answer.mjs가 만들고, 나라 이름은 이 사이트의 표에 있는 것만 씁니다. 붙여 넣은 글에서 가져오는 도시 이름은 그 안에서 이스케이프합니다.
 function draw(head) {
   now = judge(list, get, D.distortion);
-  const sum = kept().find((k) => k.c.join() === ids(now).join());
+  const sum = keptAnswers().find((k) => k.c.join() === ids(now).join());
   if (head) $('#head').textContent = head;
   $('#board').innerHTML = boardHtml(now, budget, D.distortion);
   $('#told').innerHTML =
@@ -177,7 +170,7 @@ $('#keep').addEventListener('click', () => {
     w = Object.fromEntries(now.ok.map((x) => [x.p, Math.round(1e4 * x.r.power) / 1e4])),
     d = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
   done(
-    store([{ c, w, d, b: budget }, ...kept().filter((k) => k.c.join() !== c.join())].slice(0, 5))
+    store([{ c, w, d, b: budget }, ...keptAnswers().filter((k) => k.c.join() !== c.join())].slice(0, 5))
       ? '맡아둘게요. 이 브라우저로 다시 오면 그사이 어느 나라가 무거워졌는지 알려드려요.'
       : '이 브라우저는 저장을 막아 둬서 맡길 수 없어요. 결과 보내기로 주소를 남겨 주세요.',
   );
@@ -190,7 +183,7 @@ const el = (tag, text, cls) => {
 };
 function showKept() {
   $('.kept')?.remove();
-  const all = kept().filter((k) => k.c?.some((p) => by.has(p)));
+  const all = keptAnswers().filter((k) => k.c?.some((p) => by.has(p)));
   if (!all.length) return;
   const sec = el('section', '', 'kept'),
     wrap = el('div', '', 'wrap'),
@@ -223,7 +216,7 @@ function showKept() {
     x.type = 'button';
     x.setAttribute('aria-label', `${a.textContent} 찾아가기(목록에서 지우기)`);
     x.addEventListener('click', () => {
-      store(kept().filter((o) => o.c.join() !== k.c.join()));
+      store(keptAnswers().filter((o) => o.c.join() !== k.c.join()));
       showKept();
     });
     li.append(a, p, x);

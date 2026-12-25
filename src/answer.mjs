@@ -43,8 +43,7 @@ const clean = (text) =>
     .replace(/(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|kr|travel|io)\b\S*/gi, ' ');
 /** 글에 나온 순서대로 [{ p: 나라 주소, by: 처음 나온 이름, city: 도시 이름으로 나왔는지, n: 나온 횟수 }] */
 export function findPlaces(text) {
-  const raw = clean(text),
-    t = raw.toLowerCase(),
+  const t = clean(text).toLowerCase(),
     found = new Map();
   let end = -1; // 바로 앞 이름이 끝난 자리. '태국방콕'처럼 붙여 쓴 글도 읽습니다.
   for (const m of t.matchAll(RE)) {
@@ -67,7 +66,7 @@ export function findPlaces(text) {
     if (old) {
       old.n++;
       if (old.city && !w.city) old.named = true;
-    } else found.set(w.p, { p: w.p, by: raw.slice(m.index, m.index + n.length), city: Boolean(w.city), n: 1 });
+    } else found.set(w.p, { p: w.p, by: n, city: Boolean(w.city), n: 1 });
   }
   return [...found.values()];
 }

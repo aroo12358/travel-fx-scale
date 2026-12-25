@@ -19,6 +19,8 @@ import {
   askLine,
   weekText,
   heft,
+  keptBags,
+  keptAnswers,
 } from '../src/shared.mjs';
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
@@ -584,4 +586,30 @@ test('추천 순위와 무게의 관계: 많이 추천받을수록 무거우면 
   );
   assert.match(fameLine({ countries: list((i) => 0.8 + i / 100) }), /일수록 내 돈이 가벼운 편/);
   assert.equal(fameLine({ countries: list(() => 1) }), '');
+});
+
+test('맡겨둔 기록: 모양이 다르거나 깨진 저장값은 건너뛴다', () => {
+  const bag = { c: 'japan', f: 'taiwan', q: 'honeymoon', b: 100, w: 1.1, d: '2026-12-20' },
+    answer = { c: ['japan', 'guam'], w: { japan: 1.2 }, b: 300, d: '2026-12-20' };
+  const read = (v, f) => {
+    globalThis.localStorage = { getItem: () => v };
+    const out = f();
+    delete globalThis.localStorage;
+    return out.length;
+  };
+  for (const v of [
+    'null',
+    '{}',
+    '"abc"',
+    '5',
+    '[null]',
+    '[{}]',
+    '{broken',
+    null,
+    '[{"c":"japan","d":"2026-12-20","b":100}]',
+  ])
+    assert.deepEqual([read(v, keptBags), read(v, keptAnswers)], [0, 0], v);
+  assert.equal(read(JSON.stringify([bag, answer]), keptBags), 1);
+  assert.equal(read(JSON.stringify([bag, answer, { ...answer, w: null }]), keptAnswers), 1);
+  assert.equal(keptBags().length, 0, '저장소를 쓸 수 없는 브라우저');
 });

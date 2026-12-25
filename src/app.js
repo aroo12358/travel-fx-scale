@@ -16,6 +16,8 @@ import {
   askLine,
   weekText,
   heft,
+  keptBags,
+  keptAnswers,
 } from './shared.mjs';
 import { NOTICE } from './states.mjs';
 window.netReady?.(); // 느림 안내를 거둡니다.
@@ -214,14 +216,7 @@ const copy = (t) =>
   navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('복사할 수 없는 브라우저'));
 
 // 가방 맡겨두기: 이 브라우저에만 저장하고, 다시 오면 그사이 달라진 무게를 맨 위에 보여줍니다.
-const KEY = 'travel-fx-scale:kept';
-const kept = () => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY)) || [];
-  } catch {
-    return [];
-  }
-};
+const KEY = 'travel-fx-scale:kept'; // 읽는 곳은 shared.mjs의 keptBags()
 const store = (v) => {
   try {
     localStorage.setItem(KEY, JSON.stringify(v));
@@ -230,17 +225,10 @@ const store = (v) => {
     return false;
   }
 };
-const answers = () => {
-  try {
-    return JSON.parse(localStorage.getItem('travel-fx-scale:answers')).length || 0;
-  } catch {
-    return 0;
-  }
-};
 function showKept() {
   $('.kept')?.remove();
-  const list = kept().filter((k) => by.get(k.c) && by.get(k.f)),
-    n = answers();
+  const list = keptBags().filter((k) => by.get(k.c) && by.get(k.f)),
+    n = keptAnswers().length;
   if (!list.length && !n) return;
   const box = el('section', '', 'kept'),
     wrap = el('div', '', 'wrap'),
@@ -272,7 +260,7 @@ function showKept() {
     x.type = 'button';
     x.setAttribute('aria-label', `${c.name} 가방 찾아가기(목록에서 지우기)`);
     x.addEventListener('click', () => {
-      store(kept().filter((o) => !(o.c === k.c && o.f === k.f && o.q === k.q)));
+      store(keptBags().filter((o) => !(o.c === k.c && o.f === k.f && o.q === k.q)));
       showKept();
     });
     li.append(a, p, x);
@@ -502,7 +490,7 @@ if (why) {
     const r = weigh(current, 1, D.distortion);
     if (r.status !== 'ok') return done(`${current.name} 가방은 무게를 잴 수 없어서 맡아두지 못해요.`);
     const now = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10),
-      rest = kept().filter((o) => !(o.c === current.p && o.f === from.p && qs.get(o.q) === why));
+      rest = keptBags().filter((o) => !(o.c === current.p && o.f === from.p && qs.get(o.q) === why));
     done(
       store([{ c: current.p, f: from.p, q: why.key, b: budget, w: r.power, d: now }, ...rest].slice(0, 5))
         ? `${current.name} 가방을 맡아둘게요. 이 브라우저로 다시 오면 그사이 달라진 무게를 맨 위에 적어둘게요.`

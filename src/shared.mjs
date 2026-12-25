@@ -283,3 +283,23 @@ export function heft(power) {
     text: power > 1.03 ? `묵직! 평소보다 ${pct}` : power < 0.97 ? `가뿐! 평소보다 ${pct}` : `딱 평소 무게, ${pct}`,
   };
 }
+
+/** 브라우저에 맡겨둔 기록을 읽습니다. 모양이 다른 기록은 건너뛰어, 저장값이 깨져도 화면이 멈추지 않게 합니다. */
+function saved(key, ok) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(list) ? list.filter((x) => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && x.b > 0 && ok(x)) : [];
+  } catch {
+    return [];
+  }
+}
+/** 첫 화면에서 맡긴 가방: { c 단 나라, f 가려던 나라, q 여행 이유, b 예산, w 그날 무게, d 날짜 } */
+export const keptBags = () =>
+  saved('travel-fx-scale:kept', (x) => [x.c, x.f, x.q].every((v) => typeof v === 'string') && x.w > 0);
+/** 받은 AI 답 화면에서 맡긴 답: { c 나라들(나온 순서), w 나라마다 그날 무게, b 예산, d 날짜 } */
+export const keptAnswers = () =>
+  saved(
+    'travel-fx-scale:answers',
+    (x) =>
+      Array.isArray(x.c) && x.c.length > 0 && x.c.every((v) => typeof v === 'string') && x.w && typeof x.w === 'object',
+  );
