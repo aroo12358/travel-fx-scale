@@ -38,8 +38,21 @@ self.addEventListener('activate', (e) =>
       .then(() => self.clients.claim()),
   ),
 );
+/**
+ * 다른 앱에서 '공유'로 보낸 글(manifest의 share_target). 글은 인터넷으로 나가지 않습니다.
+ * 이 기기에 잠깐 두었다가 받은 AI 답 화면(paste.js)이 열리면서 꺼내고 지웁니다.
+ */
+async function takeShared(request) {
+  const form = await request.formData();
+  const text = ['title', 'text'].map((k) => form.get(k) || '').join('\n');
+  const box = await caches.open('shared-text');
+  await box.put(`${self.registration.scope}shared-text`, new Response(text));
+  return Response.redirect(`${self.registration.scope}answer/?from=share`, 303);
+}
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
+  if (e.request.method === 'POST' && u.href.split('?')[0] === `${self.registration.scope}answer/`)
+    return e.respondWith(takeShared(e.request));
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(
     fetch(e.request)

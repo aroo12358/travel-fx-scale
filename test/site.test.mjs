@@ -262,3 +262,20 @@ test('맨 먼저 말한 나라: 질문 페이지의 줄 수를 더하면 첫 화
     assert.ok(rows <= Number(home[1]));
   } else assert.equal(rows, 0);
 });
+
+test(
+  '공유로 받은 글은 서비스 워커가 기기 안에서 넘기고, 스크립트 주소에는 내용이 바뀌면 달라지는 표시가 붙는다',
+  opt,
+  () => {
+    const read = (f) => readFileSync(join(dist, f), 'utf8'),
+      m = JSON.parse(read('manifest.webmanifest')),
+      sw = read('sw.js');
+    assert.deepEqual([m.share_target.action, m.share_target.method], ['answer/', 'POST']);
+    for (const x of m.shortcuts) assert.ok(existsSync(join(dist, x.url, 'index.html')), x.url);
+    assert.match(sw, /method === 'POST'[\s\S]{0,120}takeShared/);
+    assert.match(read('assets/paste.js'), /caches\.delete\('shared-text'\)/);
+    const v = read('index.html').match(/app\.js\?v=([0-9a-f]{8})/)[1];
+    for (const f of ['app.js', 'paste.js', 'today.js', 'answer.js'])
+      for (const [, x] of read(`assets/${f}`).matchAll(/from '\.\/[a-z]+\.js(?:\?v=([^']*))?'/g)) assert.equal(x, v, f);
+  },
+);

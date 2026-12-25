@@ -97,8 +97,9 @@ function read(move) {
     $('#clear').hidden = false;
     $('#board').innerHTML = '';
     $('#after').hidden = $('#listed').hidden = true;
-    $('#told').innerHTML =
-      '<p class="say">나라나 도시 이름이 든 답을 붙여 넣어 주세요. 이름이 있는데도 못 찾았다면 나라 이름으로 바꿔 적어 주세요.</p>';
+    $('#told').innerHTML = /^https?:\/\/\S+$/.test(t)
+      ? '<p class="say">대화 링크만으로는 답을 읽을 수 없어요. 답의 글을 복사해서 붙여 넣어 주세요.</p>'
+      : '<p class="say">나라나 도시 이름이 든 답을 붙여 넣어 주세요. 이름이 있는데도 못 찾았다면 나라 이름으로 바꿔 적어 주세요.</p>';
     const s = skipped();
     if (s) $('#told').append(el('p', s.trim(), 'src'));
     return;
@@ -225,6 +226,18 @@ function showKept() {
   $('main').prepend(sec);
 }
 showKept();
+/** 다른 앱에서 공유로 보낸 글. 서비스 워커가 잠깐 맡아 둔 것을 꺼내고 바로 지웁니다. */
+async function takeShared() {
+  if (new URLSearchParams(location.search).get('from') !== 'share' || !window.caches) return;
+  const store = await caches.open('shared-text'),
+    r = (await store.keys())[0],
+    text = r && (await (await store.match(r)).text()).trim();
+  await caches.delete('shared-text');
+  if (!text) return;
+  box.value = text.slice(0, 30000);
+  read(true);
+}
+takeShared().catch(() => {});
 const given = fromUrl();
 if (box.value.trim())
   read(); // 새로 불러와도 브라우저가 칸에 글을 남겨 두면 그대로 잽니다

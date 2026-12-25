@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile, access, readdir } from 'node:fs/promises';
 import { config } from '../config.mjs';
 import { buildModel, monthly } from '../src/model.mjs';
@@ -27,6 +28,13 @@ m.today = kst(Date.now());
 m.status = sample ? {} : await json('data/status.json').catch(() => ({}));
 if (m.countries.length < 3) throw new Error('저울에 올릴 나라가 너무 적습니다. 이름 표를 확인하세요.');
 
+// 브라우저가 쓰는 코드. 내용이 바뀌면 주소 끝의 표시(?v=)도 바뀌어, 새 코드와 예전 코드가 섞여 돌지 않습니다.
+const names = ['app', 'shared', 'states', 'quiz', 'draw', 'tilt', 'today', 'answer', 'places', 'countries', 'paste'];
+const source = async (n) => readFile(at(`src/${n}.js`), 'utf8').catch(() => readFile(at(`src/${n}.mjs`), 'utf8'));
+const raw = await Promise.all(names.map(async (n) => [n, await source(n)]));
+m.version = createHash('sha256').update(raw.join('\n')).digest('hex').slice(0, 8);
+const scripts = raw.map(([n, code]) => [`${n}.js`, code.replace(/'\.\/([a-z]+)\.mjs'/g, `'./$1.js?v=${m.version}'`)]);
+
 const pages = {
   'index.html': home(m),
   'about/index.html': about(m),
@@ -53,26 +61,7 @@ for (const [from, to] of [
   ['src/icon.svg', 'icon.svg'],
 ])
   await cp(at(from), at(`dist/assets/${to}`));
-for (const [from, to] of [
-  ['src/app.js', 'app.js'],
-  ['src/shared.mjs', 'shared.js'],
-  ['src/states.mjs', 'states.js'],
-  ['src/quiz.mjs', 'quiz.js'],
-  ['src/draw.mjs', 'draw.js'],
-  ['src/tilt.mjs', 'tilt.js'],
-  ['src/today.js', 'today.js'],
-  ['src/answer.mjs', 'answer.js'],
-  ['src/places.mjs', 'places.js'],
-  ['src/countries.mjs', 'countries.js'],
-  ['src/paste.js', 'paste.js'],
-])
-  await writeFile(
-    at(`dist/assets/${to}`),
-    (await readFile(at(from), 'utf8')).replace(
-      /'\.\/(shared|states|quiz|draw|tilt|answer|places|countries)\.mjs'/g,
-      "'./$1.js'",
-    ),
-  );
+for (const [name, code] of scripts) await writeFile(at(`dist/assets/${name}`), code);
 await cp(at('src/fonts/'), at('dist/assets/fonts/'), { recursive: true });
 // 홈 화면에 추가하면 앱처럼 열리고, 인터넷이 끊겨도 마지막에 본 환율로 잽니다.
 await writeFile(
@@ -90,6 +79,18 @@ await writeFile(
       { src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
     ],
+    // 아이콘을 길게 누르면 나오는 바로가기
+    shortcuts: [
+      { name: '오늘의 가방 맞히기', url: 'today/', icons: [{ src: 'assets/icon-192.png', sizes: '192x192' }] },
+      { name: '받은 AI 답 달아보기', url: 'answer/', icons: [{ src: 'assets/icon-192.png', sizes: '192x192' }] },
+    ],
+    // 안드로이드에서 다른 앱의 글을 공유로 받습니다. 받는 일은 sw.js가 이 기기 안에서 합니다.
+    share_target: {
+      action: 'answer/',
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: { title: 'title', text: 'text' },
+    },
   }),
 );
 await writeFile(

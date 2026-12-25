@@ -129,7 +129,7 @@ ${body}
 <p><a href="${root}about/index.html">재는 법과 만든 방법</a>${config.repoUrl ? ` ${ext(config.repoUrl, '소스 코드')}` : ''}</p>
 </div></footer>
 <script type="application/json" id="data">${JSON.stringify(data || {}).replace(/</g, '\\u003c')}</script>
-<script type="module" src="${root}assets/app.js" onerror="netFailed()"></script>${also ? `\n<script type="module" src="${root}assets/${also}" onerror="netFailed()"></script>` : ''}
+<script type="module" src="${root}assets/app.js?v=${m.version}" onerror="netFailed()"></script>${also ? `\n<script type="module" src="${root}assets/${also}?v=${m.version}" onerror="netFailed()"></script>` : ''}
 <noscript><p class="net">자바스크립트가 꺼져 있어 ${off}</p></noscript>
 </body>
 </html>
@@ -354,7 +354,7 @@ export function today(m) {
 <div id="play"><div class="board" id="board"><i class="post"></i><i class="beam"></i>${pan(get(t.left), 'left')}${pan(get(t.right), 'right')}</div></div><div id="over" hidden><ul class="recap" id="recap"></ul></div></div></section>
 <section class="counter"><div class="wrap play"><div class="row"><ol class="marks" id="marks" aria-label="오늘 푼 문제">${'<li></li>'.repeat(5)}</ol><p id="round">${day(m.today).slice(6)} 문제</p></div><div id="told" role="status"><p class="say">같은 100만 원도 환율이 평소보다 유리하면 무거워져요. <b>내 돈이 더 무거울 것 같은 가방</b>을 눌러보세요.</p></div><div class="acts" id="after"></div><p id="done" role="status"></p><p class="src" id="proof">${day(m.week)} 주 측정, 출처: GenRank.com</p></div></section>
 <section class="qs"><div class="wrap"><h2>나란히 추천받아도<br>무게는 달라요</h2><p class="intro">이번 주 AI 답 ${m.talk.answers}개에는 환율로 잴 수 있는 나라 짝이 ${whole(all.length)}개 나란히 적혀 있었어요. 그중 <b>${whole(wide)}개</b>는 100만 원이 ${MIN_GAP}만 원어치 넘게 차이 나요. 문제는 모두 이 짝에서 나와요. 차이가 큰 짝부터 내서 갈수록 어려워져요.</p>
-<ul class="qlist"><li><a href="../index.html">가려던 나라 대신 갈 곳 찾기</a></li><li><a href="../index.html#finding">AI 답 하나 안의 차이 보기</a></li><li><a href="../about/index.html">무게를 재는 법</a></li></ul>
+<ul class="qlist"><li><a href="../index.html">가려던 나라 대신 갈 곳 찾기</a></li><li><a href="../index.html#finding">AI 답 하나 안의 차이 보기</a></li><li><a href="../answer/index.html">내가 받은 AI 답 달아보기</a></li><li><a href="../about/index.html">무게를 재는 법</a></li></ul>
 <p class="src">${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준. 기준이 되는 평소 환율은 최근 10년 평균이에요.</p></div></section>`
       : `<section class="sky plain"><div class="wrap"><h1 id="ask">오늘은 문제를 쉬어요</h1><p class="sub">이번 주에는 나란히 견줄 나라가 모자라요. <a href="../index.html">첫 화면</a>에서 가려던 나라를 달아보세요.</p></div></section>`,
   });
@@ -386,7 +386,7 @@ export function answer(m) {
 <section class="qs"><div class="wrap"><div id="listed"><h2>답에 나온 나라,<br>무거운 순서로</h2><p class="intro" id="basis">${basis(j)}</p><ul class="cells picks" id="rows">${rowsHtml(j, B, config.distortion, '../')}</ul>
 <div id="more">${moreHtml(j, list, B, config.distortion, '../')}</div></div>
 <p class="src" id="src">환율 ${day(m.fxAsOf)} 기준이고, 100만 원어치가 최근 10년 평균이에요. 물가는 세계은행 ${m.pppYear || ''}년 값이에요. 자주 추천받는 나라는 ${day(m.week)} 주 측정, 출처: GenRank.com</p>
-<details class="rest"><summary>어떤 이름을 알아보나요?</summary><p class="intro">나라 ${list.length}곳과 도시, 섬 이름 ${cities}개를 알아봐요. 도시가 나오면 그 나라의 환율로 재요. 비교하느라 잠깐 나온 나라도 함께 세고, ‘빈’이나 ‘나라’처럼 다른 뜻으로 더 자주 쓰는 도시 이름은 건너뛰어요.</p></details></div></section>`,
+<details class="rest"><summary>어떤 이름을 알아보나요?</summary><p class="intro">나라 ${list.length}곳과 도시, 섬 이름 ${cities}개를 알아봐요. 도시가 나오면 그 나라의 환율로 재요. 비교하느라 잠깐 나온 나라도 함께 세고, ‘빈’이나 ‘나라’처럼 다른 뜻으로 더 자주 쓰는 도시 이름은 건너뛰어요.</p></details><details class="rest"><summary>AI 앱에서 바로 보내려면</summary><p class="intro">안드로이드 휴대폰에서 이 사이트를 홈 화면에 추가해 두면, AI 앱에서 답을 골라 공유를 누를 때 ‘환율 저울’이 함께 나와요. 누르면 글이 이 화면에 바로 들어와요. 글은 휴대폰 안에서만 옮겨지고, 들어온 뒤에는 지워요. 아이폰에서는 답을 복사한 다음 위의 붙여넣기를 눌러 주세요.</p></details></div></section>`,
   });
 }
 export function home(m) {
