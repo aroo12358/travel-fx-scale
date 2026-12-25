@@ -3,6 +3,7 @@ import { weigh, bagTone, bagScale, esc } from './shared.mjs';
 import { smallBag, labelSize } from './draw.mjs';
 import { roll, leaning } from './tilt.mjs';
 import { scoreCard, sendCard, sendText } from './card.mjs';
+import { onReturn } from './states.mjs';
 import { daily, answerHtml, askOf, cheer, kst, shareText, streak } from './quiz.mjs';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -55,21 +56,28 @@ function dress(box, p, shown) {
 // 첫 화면의 맛보기: 오늘 날짜의 첫 문제로 바꾸고, 이미 풀었으면 점수를 보여줍니다.
 const tease = $('.tease');
 if (tease) {
-  const t = make(date)[0],
-    s = load();
-  if (t)
-    for (const a of tease.querySelectorAll('[data-side]')) {
-      const p = t[a.dataset.side];
-      dress(a, p);
-      a.href = `./today/index.html?pick=${p}`;
+  const said = ['#tease-p', '#tease-go'].map((q) => [$(q), $(q).textContent]);
+  const today = () => {
+    const date = kst(Date.now()),
+      t = make(date)[0],
+      s = load();
+    for (const [e, text] of said) e.textContent = text;
+    if (t)
+      for (const a of tease.querySelectorAll('[data-side]')) {
+        const p = t[a.dataset.side];
+        dress(a, p);
+        a.href = `./today/index.html?pick=${p}`;
+      }
+    if (s.d === date && s.marks?.length) {
+      const over = s.marks.length === s.tasks?.length;
+      $('#tease-p').textContent = over
+        ? `오늘은 ${s.marks.length}개 중 ${s.marks.filter(Boolean).length}개를 맞혔어요. 내일 0시에 새 문제가 나와요.`
+        : `오늘 문제를 ${s.marks.length}개까지 풀었어요. 이어서 풀 수 있어요.`;
+      $('#tease-go').textContent = over ? '오늘 결과 다시 보기' : '이어서 풀기';
     }
-  if (s.d === date && s.marks?.length) {
-    const over = s.marks.length === s.tasks?.length;
-    $('#tease-p').textContent = over
-      ? `오늘은 ${s.marks.length}개 중 ${s.marks.filter(Boolean).length}개를 맞혔어요. 내일 0시에 새 문제가 나와요.`
-      : `오늘 문제를 ${s.marks.length}개까지 풀었어요. 이어서 풀 수 있어요.`;
-    $('#tease-go').textContent = over ? '오늘 결과 다시 보기' : '이어서 풀기';
-  }
+  };
+  today();
+  onReturn(today); // 다음 날 돌아왔거나, 문제를 풀고 뒤로 왔을 때
 }
 
 const board = $('#board');
@@ -246,7 +254,8 @@ if (board) {
     if (keyboard) next.focus({ preventScroll: true });
   }
   function finish() {
-    const hit = marks.filter(Boolean).length;
+    const hit = marks.filter(Boolean).length,
+      past = kst(Date.now()) !== date; // 풀다가 0시를 넘겼을 때
     dots();
     open = false;
     $('#play').hidden = true;
@@ -274,7 +283,9 @@ if (board) {
         'p',
         practice
           ? '연습은 오늘 점수에 들어가지 않아요.'
-          : '내일 0시에 새 문제 다섯 개가 나와요. 줄을 누르면 그 나라를 저울에 올려볼 수 있어요.',
+          : past
+            ? '그사이 0시가 지나 새 문제 다섯 개가 나왔어요.'
+            : '내일 0시에 새 문제 다섯 개가 나와요. 줄을 누르면 그 나라를 저울에 올려볼 수 있어요.',
         'say',
       ),
     );
@@ -282,6 +293,7 @@ if (board) {
     const home = el('a', '내 여행지 재보기');
     home.href = '../index.html';
     $('#after').replaceChildren(
+      ...(past ? [button('새 문제 풀기', () => location.reload())] : []),
       ...(practice ? [] : [button('점수 보내기', send), button('그림으로 보내기', sendPic)]),
       home,
       button(
@@ -328,6 +340,10 @@ if (board) {
     if (!open && !$('#play').hidden) tilt(parseFloat(board.style.getPropertyValue('--r')) || 0);
   });
   ask();
+  // 다음 날 돌아오면 새 문제로 바꿉니다. 풀던 판은 끝까지 풀고 결과까지 볼 수 있게 둡니다.
+  onReturn(() => {
+    if (kst(Date.now()) !== date && (!marks.length || !$('#over').hidden)) location.reload();
+  });
   // 첫 화면에서 가방을 누르고 왔으면 그 답으로 바로 저울을 기울입니다.
   const pick = new URLSearchParams(location.search).get('pick'),
     t = tasks[0],

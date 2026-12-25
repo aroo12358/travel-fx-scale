@@ -15,6 +15,19 @@ export const NOTICE = {
   newer: '그사이 새 자료가 나왔어요.',
 };
 
+/**
+ * 켜 둔 탭으로 돌아왔을 때 할 일. 휴대폰에서는 탭을 닫지 않고 며칠 뒤에 다시 보는 일이 흔합니다.
+ * f(true)는 뒤로 가기로 되살아난 화면입니다. 그때는 다른 페이지에서 바뀐 기록도 다시 읽어야 합니다.
+ */
+export const onReturn = (f) => {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') f(false);
+  });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) f(true);
+  });
+};
+
 /** 결과가 비었을 때. from = 가려던 나라 이름(이스케이프한 글), ask = 질문 */
 export const EMPTY = {
   noSwap: (from, ask) =>

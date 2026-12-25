@@ -688,3 +688,21 @@ test('평소와 차이가 0%면 유리하다거나 불리하다고 말하지 않
   assert.match(resultHtml(at(99.6), 100, 1.15), /평소보다 <b class="down">−0\.4%/);
   assert.match(askLine(at(101, month), '신혼여행', 100, 1.15), /환율보다 약 1% 유리해/);
 });
+test('켜 둔 탭으로 돌아오거나 뒤로 가기로 되살아나면 알아차린다', async () => {
+  const { onReturn } = await import('../src/states.mjs');
+  const doc = new EventTarget(),
+    win = new EventTarget(),
+    got = [];
+  doc.visibilityState = 'hidden';
+  globalThis.document = doc;
+  globalThis.addEventListener = win.addEventListener.bind(win);
+  onReturn((revived) => got.push(revived));
+  delete globalThis.addEventListener;
+  doc.dispatchEvent(new Event('visibilitychange')); // 탭을 떠날 때는 아무 일도 하지 않습니다
+  doc.visibilityState = 'visible';
+  doc.dispatchEvent(new Event('visibilitychange'));
+  win.dispatchEvent(new Event('pageshow')); // 처음 열 때
+  win.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  delete globalThis.document;
+  assert.deepEqual(got, [false, true]);
+});

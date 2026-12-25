@@ -13,7 +13,7 @@ import {
   opening,
   RATE,
 } from './answer.mjs';
-import { bagScale, clampBudget, display, gain, josa, whole, keptAnswers } from './shared.mjs';
+import { bagScale, clampBudget, display, gain, josa, one, whole, keptAnswers } from './shared.mjs';
 import { heroBag } from './draw.mjs';
 import { bagCard, copyText, pairCard, sendCard, sendText } from './card.mjs';
 const $ = (s) => document.querySelector(s);
@@ -45,7 +45,8 @@ const dayOf = (iso) => {
 const example = findPlaces(box.placeholder);
 let budget = clampBudget(new URLSearchParams(location.search).get('krw')) || 100,
   list = example,
-  now = null;
+  now = null; // null이면 붙여 넣은 글에서 나라를 찾지 못한 상태
+const promise = $('#private').textContent;
 
 /** 주소에 적힌 나라들. 답에 나온 순서대로 적혀 있습니다. */
 const fromUrl = () =>
@@ -63,18 +64,19 @@ const address = () => {
 
 // 아래 문구는 모두 answer.mjs가 만들고, 나라 이름은 이 사이트의 표에 있는 것만 씁니다. 붙여 넣은 글에서 가져오는 도시 이름은 그 안에서 이스케이프합니다.
 function draw(head) {
+  $('#done').textContent = ''; // 앞의 답이나 예산으로 한 일의 알림
   now = judge(list, get, D.distortion);
   const sum = keptAnswers().find((k) => k.c.join() === ids(now).join());
   if (head) $('#head').textContent = head;
   $('#board').innerHTML = boardHtml(now, budget, D.distortion);
   $('#told').innerHTML =
-    `<p class="say">${verdict(now, budget, D.distortion)}</p>${box.value && now.first ? `<p class="src">${RATE.test(box.value) ? '이 답은 환율도 말했어요.' : '이 답에는 환율 이야기가 없어요.'}${skipped()}</p>` : ''}`;
+    `<p class="say">${verdict(now, budget, D.distortion)}</p>${box.value.trim() && now.first ? `<p class="src">${RATE.test(box.value) ? '이 답은 환율도 말했어요.' : '이 답에는 환율 이야기가 없어요.'}${skipped()}</p>` : ''}`;
   $('#basis').textContent = basis(now);
   $('#rows').innerHTML = rowsHtml(now, budget, D.distortion, root, sum?.w);
   $('#more').innerHTML = moreHtml(now, D.countries, budget, D.distortion, root);
   $('#listed').hidden = false;
   $('#after').hidden = !now.first;
-  $('#clear').hidden = !box.value;
+  $('#clear').hidden = !box.value.trim();
   try {
     history.replaceState(null, '', address());
   } catch {
@@ -94,7 +96,9 @@ function read(move) {
     draw('예시 답을 달아본 결과');
     return;
   }
+  $('#private').textContent = promise;
   if (!found.length) {
+    now = null;
     $('#head').textContent = '나라를 찾지 못했어요';
     $('#clear').hidden = false;
     $('#board').innerHTML = '';
@@ -137,7 +141,7 @@ $('#clear').addEventListener('click', () => {
 });
 addEventListener('budget', (e) => {
   budget = e.detail;
-  draw();
+  if (now) draw();
 });
 
 $('#back').addEventListener('click', () => {
@@ -231,7 +235,7 @@ function showKept() {
         'b',
         !moved || Math.abs(moved.d) < 0.1
           ? '아직 모두 그대로예요.'
-          : `${josa(moved.x.c.name, '이', '가')} 그사이 ${Math.abs(moved.d)}만 원어치 ${moved.d > 0 ? '무거워졌어요.' : '가벼워졌어요.'}`,
+          : `${josa(moved.x.c.name, '이', '가')} 그사이 ${one(Math.abs(moved.d))}만 원어치 ${moved.d > 0 ? '무거워졌어요.' : '가벼워졌어요.'}`,
       ),
     );
     const x = el('button', '찾아가기');
@@ -240,6 +244,7 @@ function showKept() {
     x.addEventListener('click', () => {
       store(keptAnswers().filter((o) => o.c.join() !== k.c.join()));
       showKept();
+      $('.kept button')?.focus({ preventScroll: true });
     });
     li.append(a, p, x);
     ul.append(li);

@@ -680,6 +680,11 @@ h2 {
 .net:empty {
   padding: 0;
 }
+.net.stay {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
 .net button {
   min-height: 44px;
   margin-left: 6px;

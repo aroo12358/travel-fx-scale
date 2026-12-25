@@ -21,7 +21,7 @@ import {
   tagSize,
 } from './shared.mjs';
 import { bagCard, copyText, sendCard, sendText } from './card.mjs';
-import { NOTICE } from './states.mjs';
+import { NOTICE, onReturn } from './states.mjs';
 
 // 배포 직후에는 브라우저가 들고 있던 예전 화면에 새 코드가 붙을 수 있습니다. 표시가 다르면 화면을 한 번만 새로 받습니다.
 const VERSION = '__VERSION__';
@@ -97,7 +97,8 @@ function draw(drop) {
     if (D.src?.[current.p]) $('#src').innerHTML = D.src[current.p]; // 빌드할 때 이스케이프해 둔 문구
     $('#tagday').textContent = '';
     if (why) {
-      past = null;
+      if (drop) past = null; // 예산만 바꾸면 되감은 달에 그대로 둡니다
+      $('#done').textContent = ''; // 앞의 나라나 예산으로 한 일의 알림
       next();
       rewind();
     }
@@ -142,8 +143,10 @@ function remember() {
   }
 }
 if (input) {
+  let later;
   input.value = budget;
   input.addEventListener('input', () => {
+    clearTimeout(later);
     const v = clampBudget(input.value),
       bad = v === null || Number(input.value) > 9999;
     $('#krw-err').hidden = !bad;
@@ -156,8 +159,11 @@ if (input) {
   });
   input.addEventListener('blur', () => {
     input.value = budget;
-    $('#krw-err').hidden = true;
     input.removeAttribute('aria-invalid');
+    // 경고 줄을 바로 거두면 화면이 밀려 올라가, 막 누르려던 버튼을 놓칩니다
+    later = setTimeout(() => {
+      $('#krw-err').hidden = true;
+    }, 400);
   });
 }
 if (why) {
@@ -276,6 +282,7 @@ function showKept() {
     x.addEventListener('click', () => {
       store(keptBags().filter((o) => !(o.c === k.c && o.f === k.f && o.q === k.q)));
       showKept();
+      $('.kept button')?.focus({ preventScroll: true }); // 목록을 다시 그렸으니 초점을 돌려줍니다
     });
     li.append(a, p, x);
     ul.append(li);
@@ -303,6 +310,15 @@ const say = (t, retry) => {
     p.append(' ', b);
   }
 };
+const isNew = (j) => j.fxAsOf > D.fxAsOf || j.week > D.week;
+const newer = () => {
+  const b = el('button', '새로 보기');
+  b.type = 'button';
+  b.addEventListener('click', () => location.reload());
+  return [`${NOTICE.newer} `, b];
+};
+const record = (o) =>
+  fetch(new URL(`${document.body.dataset.root}assets/history.json`, location.href), { cache: 'no-cache', ...o });
 async function load() {
   if (H || busy) return;
   busy = true;
@@ -311,10 +327,7 @@ async function load() {
     stop = new AbortController(),
     limit = setTimeout(() => stop.abort(), 15000);
   try {
-    const r = await fetch(new URL(`${document.body.dataset.root}assets/history.json`, location.href), {
-      signal: stop.signal,
-      cache: 'no-cache',
-    });
+    const r = await record({ signal: stop.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const j = await r.json();
     if (!j.months?.length || !j.k) throw new Error('빈 기록');
@@ -324,12 +337,9 @@ async function load() {
     $('#when-from').textContent = monthLabel(H.months[0]);
     rewind();
     // 화면을 열어 둔 사이 새 자료가 배포됐으면 알립니다.
-    if (H.fxAsOf > D.fxAsOf || H.week > D.week) {
-      const p = el('p', `${NOTICE.newer} `, 'src warn'),
-        b = el('button', '새로 보기');
-      b.type = 'button';
-      b.addEventListener('click', () => location.reload());
-      p.append(b);
+    if (isNew(H)) {
+      const p = el('p', '', 'src warn');
+      p.append(...newer());
       $('#src').after(p);
     }
   } catch {
@@ -486,6 +496,22 @@ if (why) {
   if (document.readyState === 'complete') load();
   else addEventListener('load', load);
 }
+
+// 켜 둔 탭으로 돌아오면 그사이 새 자료가 나왔는지 봅니다. 한 시간 안에 돌아왔으면 묻지 않고, 맞히기는 풀던 문제를 그대로 둡니다.
+let asked = Date.now();
+onReturn(async (revived) => {
+  if (revived && why) showKept();
+  if (!D.fxAsOf || D.page === 'today' || Date.now() - asked < 36e5) return;
+  asked = Date.now();
+  try {
+    const r = await record();
+    if (!r.ok || !isNew(await r.json())) return;
+    $('#net').replaceChildren(...newer());
+    $('#net').classList.add('stay');
+  } catch {
+    asked = 0; // 인터넷이 끊겼으면 다음에 돌아올 때 다시 봅니다
+  }
+});
 
 // 자료가 오래됐으면 숨기지 않고 알립니다.
 if (D.fxAsOf && $('#src')) {
