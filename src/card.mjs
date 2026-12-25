@@ -147,6 +147,45 @@ export const scoreCard = (o, marks) =>
       x.drawImage(await bitmap(smallBag(hit ? 'heavy' : 'none', 1), 64, 72), left + i * w, belt - 28 - h, w, h);
   });
 
+/** 글을 복사합니다. 클립보드를 쓸 수 없는 브라우저(다른 앱 안에서 열린 화면 등)에서는 옛 방식으로 한 번 더 해 봅니다. */
+export async function copyText(text) {
+  try {
+    return await navigator.clipboard.writeText(text);
+  } catch {
+    /* 아래에서 다시 */
+  }
+  const box = document.createElement('textarea'),
+    was = document.activeElement;
+  box.value = text;
+  box.readOnly = true;
+  box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.append(box);
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    /* 복사를 아예 막은 브라우저 */
+  }
+  box.remove();
+  was?.focus?.({ preventScroll: true });
+  if (!ok) throw new Error('복사할 수 없는 브라우저');
+}
+/** 글과 주소를 보냅니다. 보내기 창이 없거나 열리지 않으면 복사해 둡니다. */
+export async function sendText(title, text, say, copied) {
+  if (navigator.share)
+    try {
+      await navigator.share({ title, text });
+      return say('보냈어요.');
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  await copyText(text).then(
+    () => say(copied),
+    () => say('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'),
+  );
+}
 /** 그림을 보냅니다. 그림을 보낼 수 없는 브라우저에서는 파일로 저장합니다. */
 export async function sendCard(make, say) {
   const file = await make().catch(() => null);

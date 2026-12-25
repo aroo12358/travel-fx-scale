@@ -2,7 +2,7 @@
 import { weigh, bagTone, bagScale, esc } from './shared.mjs';
 import { smallBag, labelSize } from './draw.mjs';
 import { roll, leaning } from './tilt.mjs';
-import { scoreCard, sendCard } from './card.mjs';
+import { scoreCard, sendCard, sendText } from './card.mjs';
 import { daily, answerHtml, askOf, cheer, kst, shareText, streak } from './quiz.mjs';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -316,28 +316,13 @@ if (board) {
       },
     );
   };
-  async function send() {
-    const text = shareText(date, marks),
-      url = new URL('.', location.href).href,
-      say = (t) => {
-        $('#done').textContent = t;
-      };
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: '오늘의 가방 맞히기', text: `${text}\n${url}` });
-        say('보냈어요.');
-      } catch (e) {
-        if (e.name !== 'AbortError') say('보내지 못했어요. 주소창의 주소를 복사해 주세요.');
-      }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
-      say('점수와 주소를 복사했어요. 답은 들어 있지 않으니 마음 놓고 보내세요.');
-    } catch {
-      say('복사하지 못했어요. 주소창의 주소를 복사해 주세요.');
-    }
-  }
+  const send = () =>
+    sendText(
+      '오늘의 가방 맞히기',
+      `${shareText(date, marks)}\n${new URL('.', location.href).href}`,
+      (t) => ($('#done').textContent = t),
+      '점수와 주소를 복사했어요. 답은 들어 있지 않으니 마음 놓고 보내세요.',
+    );
   for (const b of all('.pan')) b.addEventListener('click', (e) => choose(b.dataset.side, e.detail === 0));
   addEventListener('resize', () => {
     if (!open && !$('#play').hidden) tilt(parseFloat(board.style.getPropertyValue('--r')) || 0);

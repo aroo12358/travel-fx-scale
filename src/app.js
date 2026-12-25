@@ -20,7 +20,7 @@ import {
   keptAnswers,
   tagSize,
 } from './shared.mjs';
-import { bagCard, sendCard } from './card.mjs';
+import { bagCard, copyText, sendCard, sendText } from './card.mjs';
 import { NOTICE } from './states.mjs';
 
 // 배포 직후에는 브라우저가 들고 있던 예전 화면에 새 코드가 붙을 수 있습니다. 표시가 다르면 화면을 한 번만 새로 받습니다.
@@ -227,8 +227,6 @@ const here = () => {
   });
   return u.href;
 };
-const copy = (t) =>
-  navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('복사할 수 없는 브라우저'));
 
 // 가방 맡겨두기: 이 브라우저에만 저장하고, 다시 오면 그사이 달라진 무게를 맨 위에 보여줍니다.
 const KEY = 'travel-fx-scale:kept'; // 읽는 곳은 shared.mjs의 keptBags()
@@ -419,7 +417,7 @@ if (why) {
     scene();
   });
   $('#ask').addEventListener('click', () =>
-    copy($('#ask-line').textContent).then(
+    copyText($('#ask-line').textContent).then(
       () => done('복사했어요. 쓰시는 AI에 붙여 넣으면 환율까지 따져서 일정을 짜줘요.'),
       () => {
         $('.peek').open = true;
@@ -429,26 +427,14 @@ if (why) {
     ),
   );
   const more = () => (current === from ? null : gain(from, current, budget, D.distortion));
-  $('#share').addEventListener('click', async () => {
+  $('#share').addEventListener('click', () => {
     const g = more(),
       text = g
         ? `${why.label}, ${from.name} 대신 ${current.name}: ${whole(budget)}만 원이 ${g}만 원어치 더 무거워요`
         : ok()
           ? `${why.label}, ${current.name}: ${whole(budget)}만 원이 ${display(current, budget, D.distortion)}`
           : `${why.label}, ${current.name}: 환율로는 못 재는 나라라서 함께 추천받은 나라를 달아봤어요`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: '여행 환율 저울', text: `${text}\n${here()}` });
-        done('보냈어요.');
-      } catch (e) {
-        if (e.name !== 'AbortError') done('보내지 못했어요. 주소창의 주소를 복사해 주세요.');
-      }
-      return;
-    }
-    copy(`${text}\n${here()}`).then(
-      () => done('결과와 주소를 복사했어요.'),
-      () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'),
-    );
+    sendText('여행 환율 저울', `${text}\n${here()}`, done, '결과와 주소를 복사했어요.');
   });
   $('#pic')?.addEventListener('click', () => sendCard(() => picture(more()), done));
   $('#keep').addEventListener('click', () => {

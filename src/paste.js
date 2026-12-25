@@ -15,7 +15,7 @@ import {
 } from './answer.mjs';
 import { bagScale, clampBudget, display, gain, josa, whole, keptAnswers } from './shared.mjs';
 import { heroBag } from './draw.mjs';
-import { bagCard, pairCard, sendCard } from './card.mjs';
+import { bagCard, copyText, pairCard, sendCard, sendText } from './card.mjs';
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent),
   by = new Map(D.countries.map((c) => [c.p, c])),
@@ -31,8 +31,6 @@ const store = (v) => {
     return false;
   }
 };
-const copy = (t) =>
-  navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('복사할 수 없는 브라우저'));
 const done = (t) => {
   $('#done').textContent = '';
   setTimeout(() => {
@@ -142,31 +140,25 @@ addEventListener('budget', (e) => {
   draw();
 });
 
-$('#back').addEventListener('click', () =>
-  copy(askBack(now, budget, D.distortion, D.fxAsOf)).then(
+$('#back').addEventListener('click', () => {
+  const line = askBack(now, budget, D.distortion, D.fxAsOf);
+  copyText(line).then(
     () => done('질문을 복사했어요. 답을 준 AI에 이어서 붙여 넣으면 환율까지 따져서 다시 알려줘요.'),
-    () => done('복사하지 못했어요. 이 브라우저는 복사를 막아 뒀어요.'),
-  ),
-);
-$('#share').addEventListener('click', async () => {
+    () => {
+      const quote = document.createElement('blockquote');
+      quote.textContent = line;
+      $('#done').replaceChildren('글을 골라 뒀어요. 길게 눌러 복사해 주세요.', quote);
+      getSelection().selectAllChildren(quote);
+    },
+  );
+});
+$('#share').addEventListener('click', () => {
   const url = new URL(address(), location.href).href,
     f = now.first.c,
     text = now.top
       ? `${opening(now)}, 지금은 ${now.top.c.name}에서 ${whole(budget)}만 원이 ${gain(f, now.top.c, budget, D.distortion)}만 원어치 더 무거워요`
       : `${opening(now)}, ${whole(budget)}만 원이 지금 ${display(f, budget, D.distortion)}`;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: '여행 환율 저울', text: `${text}\n${url}` });
-      done('보냈어요.');
-    } catch (e) {
-      if (e.name !== 'AbortError') done('보내지 못했어요. 주소창의 주소를 복사해 주세요.');
-    }
-    return;
-  }
-  copy(`${text}\n${url}`).then(
-    () => done('결과와 주소를 복사했어요. 주소에는 나라 이름만 들어 있어요.'),
-    () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'),
-  );
+  sendText('여행 환율 저울', `${text}\n${url}`, done, '결과와 주소를 복사했어요. 주소에는 나라 이름만 들어 있어요.');
 });
 
 $('#pic').addEventListener('click', () =>
