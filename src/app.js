@@ -381,7 +381,8 @@ function scene() {
     then = past === null ? power : H.k[current.cur][past] / 1000;
   read(past === null ? display(current, budget, D.distortion) : `${one(budget * then)}만 원어치`);
   $('#bag').setAttribute('transform', `translate(180 262) scale(${bagScale(then).toFixed(3)})`);
-  $('#feel').textContent = LIFT; // 다른 달의 무게를 말하던 글을 지웁니다
+  // 아래 꼬리표는 지금 값이라, 저울 숫자가 언제 것인지 저울판에 적습니다
+  $('#feel').textContent = past === null ? LIFT : `${monthLabel(H.months[past])}의 무게예요`;
   for (const [k, v] of Object.entries(bagTone(then > 1.03 ? 'heavy' : then < 0.97 ? 'light' : 'even')))
     $('svg.bag').style.setProperty(k, v);
   $('#tagday').textContent = past === null ? '' : H.months[past].replace('-', '. ').replace(' 0', ' ');
@@ -394,16 +395,16 @@ const ok = () => weigh(current, 1, D.distortion).status === 'ok';
 const picture = (g) =>
   bagCard(
     {
-      title: current === from ? `${why.label}, ${current.name}` : `${from.name} 대신 ${current.name}`,
+      title: current === from || past !== null ? `${why.label}, ${current.name}` : `${from.name} 대신 ${current.name}`,
       big: ok() ? `${whole(budget)}만 원은 ${$('#readout').textContent}` : '환율로는 못 재는 가방이에요',
       small: !ok()
         ? '같은 이유로 추천받은 나라를 달아보세요'
-        : g
-          ? `${g}만 원어치 더 무거워요`
-          : past === null
-            ? $('#week').textContent || '지금 환율로 달았어요'
-            : `${monthLabel(H.months[past])} 환율`,
-      fxAsOf: D.fxAsOf,
+        : past !== null
+          ? `${monthLabel(H.months[past])} 환율이었다면`
+          : g
+            ? `${g}만 원어치 더 무거워요`
+            : $('#week').textContent || '지금 환율로 달았어요',
+      fxAsOf: past === null ? D.fxAsOf : H.months[past],
       name: current.p,
     },
     $('svg.bag').outerHTML,
