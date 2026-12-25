@@ -9,9 +9,13 @@ import {
   rowsHtml,
   moreHtml,
   askBack,
+  lean,
+  opening,
   RATE,
 } from './answer.mjs';
-import { clampBudget, display, gain, josa, whole, keptAnswers } from './shared.mjs';
+import { bagScale, clampBudget, display, gain, josa, whole, keptAnswers } from './shared.mjs';
+import { heroBag } from './draw.mjs';
+import { bagCard, pairCard, sendCard } from './card.mjs';
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent),
   by = new Map(D.countries.map((c) => [c.p, c])),
@@ -148,8 +152,8 @@ $('#share').addEventListener('click', async () => {
   const url = new URL(address(), location.href).href,
     f = now.first.c,
     text = now.top
-      ? `AI가 ${josa(f.name, '을', '를')} 먼저 추천했지만, 지금은 ${now.top.c.name}에서 ${whole(budget)}만 원이 ${gain(f, now.top.c, budget, D.distortion)}만 원어치 더 무거워요`
-      : `AI가 먼저 추천한 ${f.name}, ${whole(budget)}만 원이 지금 ${display(f, budget, D.distortion)}`;
+      ? `${opening(now)}, 지금은 ${now.top.c.name}에서 ${whole(budget)}만 원이 ${gain(f, now.top.c, budget, D.distortion)}만 원어치 더 무거워요`
+      : `${opening(now)}, ${whole(budget)}만 원이 지금 ${display(f, budget, D.distortion)}`;
   if (navigator.share) {
     try {
       await navigator.share({ title: '여행 환율 저울', text: `${text}\n${url}` });
@@ -164,6 +168,31 @@ $('#share').addEventListener('click', async () => {
     () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'),
   );
 });
+
+$('#pic').addEventListener('click', () =>
+  sendCard(() => {
+    const f = now.first,
+      other = now.top || now.sorted.find((x) => x !== f && x.r.status === 'ok'),
+      o = {
+        title: opening(now),
+        big: now.top
+          ? `${now.top.c.name}에서 ${gain(f.c, now.top.c, budget, D.distortion)}만 원어치 더 무거워요`
+          : `${whole(budget)}만 원은 ${display(f.c, budget, D.distortion)}`,
+        small: now.top ? `${whole(budget)}만 원을 지금 환율로 달았어요` : '지금 환율로 달았어요',
+        fxAsOf: D.fxAsOf,
+        name: f.p,
+      },
+      bag = (x) => ({
+        name: x.c.name,
+        kind: x.r.kind,
+        power: x.r.power,
+        text: display(x.c, budget, D.distortion).replace(' 원어치', ''),
+      });
+    return other
+      ? pairCard(o, [bag(f), bag(other)], lean(f, other))
+      : bagCard(o, heroBag(f.c.name, bagScale(f.r.power), f.r.kind), f.c.name, f.r.power);
+  }, done),
+);
 
 // 맡겨두기: 나라 이름과 그날의 무게만 이 브라우저에 남깁니다.
 $('#keep').addEventListener('click', () => {

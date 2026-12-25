@@ -178,15 +178,23 @@ export function missing(j, all, distortion, top = 20, n = 3) {
     .sort((a, b) => b.r.power - a.r.power)
     .slice(0, n);
 }
+/** 두 가방의 무게 차이만큼 저울이 기우는 각도 */
+export const lean = (l, r) => Math.max(-9, Math.min(9, 32 * (r.r.power / l.r.power - 1)));
 /** 양팔 저울. 왼쪽은 맨 먼저 말한 나라, 오른쪽은 가장 무거운 나라(없으면 그다음으로 무거운 나라)입니다. 두 곳이 안 되면 비웁니다. */
 export function boardHtml(j, budget, distortion) {
   const l = j.first,
     r = l && (j.top || j.sorted.find((x) => x !== l && x.r.status === 'ok'));
   if (!r) return '';
-  const deg = Math.max(-9, Math.min(9, 32 * (r.r.power / l.r.power - 1))),
+  const deg = lean(l, r),
     pan = (x, s, on) =>
       `<div class="pan ${s}${on ? ' heavy' : ''}">${pairBag(x.c.name, x.r.kind).replace('scale(.86)', `scale(${bagScale(x.r.power).toFixed(3)})`)}<span class="plate">${display(x.c, budget, distortion).replace('원어치', '')}</span></div>`;
   return `<div class="board versus" style="--r:${deg.toFixed(2)}deg;--k:${(Math.sin((deg * Math.PI) / 180) / 4).toFixed(4)}"><i class="post"></i><i class="beam"></i>${pan(l, 'left', deg < 0)}${pan(r, 'right', deg > 0)}</div>`;
+}
+/** 보내는 글과 그림의 첫 줄. 맨 먼저 나온 나라를 잴 수 없어 다음 나라부터 견줬으면 '먼저 말했다'고 적지 않습니다. */
+export function opening(j) {
+  const f = j.first.c.name;
+  if (j.rows[0] !== j.first) return j.top ? `AI 답에 나온 ${josa(f, '과', '와')} 견주면` : `AI 답에 나온 ${f}`;
+  return j.top ? `AI는 ${josa(f, '을', '를')} 먼저 말했지만` : `AI가 먼저 말한 ${f}`;
 }
 /** 저울이 하는 한마디 */
 export function verdict(j, budget, distortion) {

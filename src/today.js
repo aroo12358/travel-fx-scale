@@ -2,6 +2,7 @@
 import { weigh, bagTone, bagScale, esc } from './shared.mjs';
 import { smallBag, labelSize } from './draw.mjs';
 import { roll, leaning } from './tilt.mjs';
+import { scoreCard, sendCard } from './card.mjs';
 import { daily, answerHtml, askOf, cheer, kst, shareText, streak } from './quiz.mjs';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -281,7 +282,7 @@ if (board) {
     const home = el('a', '내 여행지 재보기');
     home.href = '../index.html';
     $('#after').replaceChildren(
-      ...(practice ? [] : [button('점수 보내기', send)]),
+      ...(practice ? [] : [button('점수 보내기', send), button('그림으로 보내기', sendPic)]),
       home,
       button(
         '연습 문제 더 풀기',
@@ -296,6 +297,25 @@ if (board) {
       ),
     );
   }
+  const sendPic = () => {
+    const [, m, d] = date.split('-').map(Number);
+    return sendCard(
+      () =>
+        scoreCard(
+          {
+            title: `${m}월 ${d}일, 오늘의 가방 맞히기`,
+            big: '같은 100만 원, 어디서 더 무거울까요?',
+            small: '날마다 새 문제 다섯 개',
+            fxAsOf: D.fxAsOf,
+            name: `quiz-${date}`,
+          },
+          marks,
+        ),
+      (t) => {
+        $('#done').textContent = t;
+      },
+    );
+  };
   async function send() {
     const text = shareText(date, marks),
       url = new URL('.', location.href).href,

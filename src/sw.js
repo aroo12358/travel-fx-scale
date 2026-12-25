@@ -8,6 +8,7 @@ const CORE = [
   'assets/states.js',
   'assets/quiz.js',
   'assets/draw.js',
+  'assets/card.js',
   'assets/tilt.js',
   'assets/today.js',
   'today/',

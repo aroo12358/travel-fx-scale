@@ -19,6 +19,7 @@ import {
   keptBags,
   keptAnswers,
 } from './shared.mjs';
+import { bagCard, sendCard } from './card.mjs';
 import { NOTICE } from './states.mjs';
 window.netReady?.(); // 느림 안내를 거둡니다.
 const $ = (s) => document.querySelector(s);
@@ -374,72 +375,24 @@ function scene() {
   s.setAttribute('aria-valuetext', monthLabel(H.months[past]));
   $('#then').innerHTML = rewindText(current.name, H.months[past], then, power, budget);
 }
-/** 결과를 꼬리표 그림(1080×1350)으로 그립니다. 메신저에 주소와 함께 보냅니다. */
-async function picture(g) {
-  const power = past === null ? weigh(current, 1, D.distortion).power : null,
-    W = 1080,
-    c = el('canvas'),
-    x = c.getContext('2d'),
-    svg = $('svg.bag').cloneNode(true);
-  c.width = W;
-  c.height = 1350;
-  svg.querySelectorAll('text').forEach((t) => t.remove());
-  svg.setAttribute('width', 390);
-  svg.setAttribute('height', 296);
-  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  svg.querySelector('.drop').removeAttribute('style');
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
-  await img.decode();
-  const k = 2.4,
-    ox = (W - 390 * k) / 2,
-    oy = 905 - 296 * k,
-    put = (t, size, y, color, weight = 900) => {
-      x.fillStyle = color;
-      for (let z = size; z > 20; z -= 2) {
-        x.font = `${weight} ${z}px 'Gothic A1', 'Gothic A1 Rest', sans-serif`;
-        if (x.measureText(t).width < W - 120) break;
-      }
-      x.fillText(t, W / 2, y);
-    };
-  x.textAlign = 'center';
-  x.fillStyle = '#57B6E0';
-  x.fillRect(0, 0, W, 905);
-  x.fillStyle = '#10222E';
-  x.fillRect(0, 905, W, 445);
-  put(current === from ? `${why.label}, ${current.name}` : `${from.name} 대신 ${current.name}`, 84, 142, '#10222E');
-  x.drawImage(img, ox, oy, 390 * k, 296 * k);
-  x.save();
-  x.translate(ox, oy);
-  x.scale(k, k);
-  x.translate(180, 262);
-  const s = bagScale(power ?? H.k[current.cur][past] / 1000);
-  x.scale(s, s);
-  x.translate(64, -150);
-  x.rotate((8 * Math.PI) / 180);
-  x.translate(-64, 150);
-  x.fillStyle = '#10222E';
-  x.font = `900 ${current.name.length > 6 ? 13 : current.name.length > 4 ? 16 : 19}px 'Gothic A1', 'Gothic A1 Rest', sans-serif`;
-  x.fillText(current.name, 86, -126);
-  x.restore();
-  put(`${whole(budget)}만 원은 ${$('#readout').textContent}`, 74, 1035, '#fff');
-  put(
-    g
-      ? `${g}만 원어치 더 무거워요`
-      : past === null
-        ? $('#week').textContent || '지금 환율로 달았어요'
-        : `${monthLabel(H.months[past])} 환율`,
-    50,
-    1120,
-    '#8FE0FF',
+/** 지금 저울을 그림 한 장으로. g는 가려던 나라보다 무거워진 금액 */
+const picture = (g) =>
+  bagCard(
+    {
+      title: current === from ? `${why.label}, ${current.name}` : `${from.name} 대신 ${current.name}`,
+      big: `${whole(budget)}만 원은 ${$('#readout').textContent}`,
+      small: g
+        ? `${g}만 원어치 더 무거워요`
+        : past === null
+          ? $('#week').textContent || '지금 환율로 달았어요'
+          : `${monthLabel(H.months[past])} 환율`,
+      fxAsOf: D.fxAsOf,
+      name: current.p,
+    },
+    $('svg.bag').outerHTML,
+    current.name,
+    past === null ? weigh(current, 1, D.distortion).power : H.k[current.cur][past] / 1000,
   );
-  put('여행 환율 저울  aroo12358.github.io/travel-fx-scale', 34, 1235, '#D5E0E6', 700);
-  put(`환율 ${D.fxAsOf} 기준. AI 추천 출처: GenRank.com`, 28, 1285, '#B4C4CD', 500);
-  const blob = await new Promise((r) => {
-    c.toBlob(r, 'image/png');
-  });
-  return new File([blob], `${current.p}-travel-fx-scale.png`, { type: 'image/png' });
-}
 if (why) {
   $('#when').addEventListener('input', (e) => {
     const i = Number(e.target.value),
@@ -458,34 +411,27 @@ if (why) {
       },
     ),
   );
+  const more = () => (current === from ? null : gain(from, current, budget, D.distortion));
   $('#share').addEventListener('click', async () => {
-    const g = current === from ? null : gain(from, current, budget, D.distortion),
+    const g = more(),
       text = g
         ? `${why.label}, ${from.name} 대신 ${current.name}: ${whole(budget)}만 원이 ${g}만 원어치 더 무거워요`
         : `${why.label}, ${current.name}: ${whole(budget)}만 원이 ${display(current, budget, D.distortion)}`;
-    const file = await picture(g).catch(() => null),
-      pic = file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {};
     if (navigator.share) {
       try {
-        await navigator.share({ title: '여행 환율 저울', text: `${text}\n${here()}`, ...pic });
+        await navigator.share({ title: '여행 환율 저울', text: `${text}\n${here()}` });
         done('보냈어요.');
       } catch (e) {
         if (e.name !== 'AbortError') done('보내지 못했어요. 주소창의 주소를 복사해 주세요.');
       }
       return;
     }
-    await copy(`${text}\n${here()}`).then(
-      () => done('결과와 주소를 복사했어요. '),
-      () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요. '),
+    copy(`${text}\n${here()}`).then(
+      () => done('결과와 주소를 복사했어요.'),
+      () => done('복사하지 못했어요. 주소창의 주소를 복사해 주세요.'),
     );
-    if (file)
-      setTimeout(() => {
-        const a = el('a', '그림으로도 받기');
-        a.href = URL.createObjectURL(file);
-        a.download = file.name;
-        $('#done').append(a);
-      }, 80);
   });
+  $('#pic').addEventListener('click', () => sendCard(() => picture(more()), done));
   $('#keep').addEventListener('click', () => {
     const r = weigh(current, 1, D.distortion);
     if (r.status !== 'ok') return done(`${current.name} 가방은 무게를 잴 수 없어서 맡아두지 못해요.`);

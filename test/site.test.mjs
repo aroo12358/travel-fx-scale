@@ -280,3 +280,13 @@ test(
       for (const [, x] of read(`assets/${f}`).matchAll(/from '\.\/[a-z]+\.js(?:\?v=([^']*))?'/g)) assert.equal(x, v, f);
   },
 );
+
+test('화면 기능 파일은 모두 오프라인 저장 목록에 있고, 결과가 나오는 화면마다 그림으로 보내기가 있다', opt, () => {
+  const read = (f) => readFileSync(join(dist, f), 'utf8'),
+    sw = read('sw.js');
+  for (const f of readdirSync(join(dist, 'assets')).filter((x) => x.endsWith('.js')))
+    assert.ok(sw.includes(`'assets/${f}'`), f);
+  for (const f of ['index.html', 'answer/index.html']) assert.match(read(f), /id="pic">그림으로 보내기</, f);
+  assert.match(read('assets/today.js'), /그림으로 보내기/);
+  assert.doesNotMatch(read('assets/card.js'), /fetch\(|XMLHttpRequest|sendBeacon/, '그림은 어디에도 올리지 않습니다');
+});

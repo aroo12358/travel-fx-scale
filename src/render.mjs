@@ -149,7 +149,7 @@ const nextSteps = (
   why,
 ) => `<div class="next"><h2 class="hint" id="next-h">${esc(ro(c.name))} 정했다면</h2><div class="acts"><a id="fly" href="${flightUrl(c.name)}" target="_blank" rel="noopener">항공권 찾아보기</a><button type="button" id="ask">환율 넣은 질문 복사하기</button></div>
 <details class="peek"><summary>복사될 질문 보기</summary><blockquote id="ask-line">${esc(askLine(c, why, B, config.distortion))}</blockquote></details>
-<div class="acts small"><button type="button" id="keep">가방 맡겨두기</button><button type="button" id="cal">월요일마다 다시 재기</button><button type="button" id="share">결과 보내기</button></div><p id="done" role="status"></p></div>`;
+<div class="acts small"><button type="button" id="keep">가방 맡겨두기</button><button type="button" id="cal">월요일마다 다시 재기</button><button type="button" id="share">결과 보내기</button><button type="button" id="pic">그림으로 보내기</button></div><p id="done" role="status"></p></div>`;
 /** GenRank API와 환율을 마지막으로 확인한 결과. 받지 못했으면 그렇다고 적습니다. */
 function statusLine(m) {
   const x = sourceStatus(m.status, m.week, m.fxAsOf);
@@ -382,7 +382,7 @@ export function answer(m) {
 <p class="src" id="private">글은 이 브라우저 안에서만 읽어요. 어디로도 보내지 않고, 저장하지도 않아요.</p></div></section>
 <section class="counter weighed" id="weighed"><div class="wrap play"><h2 class="hint" id="head" tabindex="-1">예시 답을 달아본 결과</h2><div id="board">${boardHtml(j, B, config.distortion)}</div>
 <div id="told" role="status"><p class="say">${verdictOf(j, B, config.distortion)}</p></div>${budgetInput()}
-<div class="acts" id="after"><button type="button" id="back">환율 넣어 되묻기</button><button type="button" id="keep">이 답 맡겨두기</button><button type="button" id="share">결과 보내기</button></div><p id="done" role="status"></p></div></section>
+<div class="acts" id="after"><button type="button" id="back">환율 넣어 되묻기</button><button type="button" id="keep">이 답 맡겨두기</button><button type="button" id="share">결과 보내기</button><button type="button" id="pic">그림으로 보내기</button></div><p id="done" role="status"></p></div></section>
 <section class="qs"><div class="wrap"><div id="listed"><h2>답에 나온 나라,<br>무거운 순서로</h2><p class="intro" id="basis">${basis(j)}</p><ul class="cells picks" id="rows">${rowsHtml(j, B, config.distortion, '../')}</ul>
 <div id="more">${moreHtml(j, list, B, config.distortion, '../')}</div></div>
 <p class="src" id="src">환율 ${day(m.fxAsOf)} 기준이고, 100만 원어치가 최근 10년 평균이에요. 물가는 세계은행 ${m.pppYear || ''}년 값이에요. 자주 추천받는 나라는 ${day(m.week)} 주 측정, 출처: GenRank.com</p>

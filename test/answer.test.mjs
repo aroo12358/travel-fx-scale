@@ -10,6 +10,7 @@ import {
   boardHtml,
   rowsHtml,
   askBack,
+  opening,
 } from '../src/answer.mjs';
 import { countries, names } from '../src/countries.mjs';
 import { places } from '../src/places.mjs';
@@ -151,4 +152,13 @@ test('목록과 되묻는 질문: 붙여 넣은 글자를 이스케이프하고,
   assert.match(q, /2026년 12월 23일 환율로 100만 원이/);
   assert.match(q, /나라 110만 원어치/);
   assert.doesNotMatch(q, /<|undefined|NaN/);
+});
+
+test('보내는 글의 첫 줄: 맨 먼저 나온 나라를 잴 수 없으면 먼저 말했다고 적지 않는다', () => {
+  const row = (name, status = 'ok') => ({ c: { name }, r: { status } }),
+    [swiss, japan, egypt] = [row('스위스'), row('일본'), row('이집트', 'nofx')];
+  assert.equal(opening({ rows: [swiss, japan], first: swiss, top: japan }), 'AI는 스위스를 먼저 말했지만');
+  assert.equal(opening({ rows: [japan, swiss], first: japan, top: null }), 'AI가 먼저 말한 일본');
+  assert.equal(opening({ rows: [egypt, swiss, japan], first: swiss, top: japan }), 'AI 답에 나온 스위스와 견주면');
+  assert.equal(opening({ rows: [egypt, japan], first: japan, top: null }), 'AI 답에 나온 일본');
 });

@@ -29,7 +29,20 @@ m.status = sample ? {} : await json('data/status.json').catch(() => ({}));
 if (m.countries.length < 3) throw new Error('저울에 올릴 나라가 너무 적습니다. 이름 표를 확인하세요.');
 
 // 브라우저가 쓰는 코드. 내용이 바뀌면 주소 끝의 표시(?v=)도 바뀌어, 새 코드와 예전 코드가 섞여 돌지 않습니다.
-const names = ['app', 'shared', 'states', 'quiz', 'draw', 'tilt', 'today', 'answer', 'places', 'countries', 'paste'];
+const names = [
+  'app',
+  'shared',
+  'states',
+  'quiz',
+  'draw',
+  'card',
+  'tilt',
+  'today',
+  'answer',
+  'places',
+  'countries',
+  'paste',
+];
 const source = async (n) => readFile(at(`src/${n}.js`), 'utf8').catch(() => readFile(at(`src/${n}.mjs`), 'utf8'));
 const raw = await Promise.all(names.map(async (n) => [n, await source(n)]));
 m.version = createHash('sha256').update(raw.join('\n')).digest('hex').slice(0, 8);
