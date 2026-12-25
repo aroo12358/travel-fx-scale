@@ -56,6 +56,7 @@ const must = params.get('tag'),
 let current = canWear(params.get('tag')) ? by.get(params.get('tag')) : from; // 지금 가방에 달린 꼬리표
 const start = !location.search;
 let past = null; // 되감은 달의 번호. null이면 지금
+const LIFT = '가방을 꾹 눌러 들어보세요';
 const el = (tag, text, cls) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -92,7 +93,7 @@ function draw(drop) {
     tag.textContent = current.name;
     tag.setAttribute('font-size', tagSize(current.name));
     $('#lift').setAttribute('aria-label', `${current.name} 가방 들어보기`);
-    $('#feel').textContent = '가방을 꾹 눌러 들어보세요';
+    $('#feel').textContent = LIFT;
     if (D.src?.[current.p]) $('#src').innerHTML = D.src[current.p]; // 빌드할 때 이스케이프해 둔 문구
     $('#tagday').textContent = '';
     if (why) {
@@ -380,6 +381,7 @@ function scene() {
     then = past === null ? power : H.k[current.cur][past] / 1000;
   read(past === null ? display(current, budget, D.distortion) : `${one(budget * then)}만 원어치`);
   $('#bag').setAttribute('transform', `translate(180 262) scale(${bagScale(then).toFixed(3)})`);
+  $('#feel').textContent = LIFT; // 다른 달의 무게를 말하던 글을 지웁니다
   for (const [k, v] of Object.entries(bagTone(then > 1.03 ? 'heavy' : then < 0.97 ? 'light' : 'even')))
     $('svg.bag').style.setProperty(k, v);
   $('#tagday').textContent = past === null ? '' : H.months[past].replace('-', '. ').replace(' 0', ' ');
