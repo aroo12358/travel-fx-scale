@@ -26,7 +26,7 @@ self.addEventListener('install', (e) =>
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(CORE))
+      .then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))) // 브라우저가 들고 있던 예전 파일 말고 새 파일로
       .then(() => self.skipWaiting()),
   ),
 );

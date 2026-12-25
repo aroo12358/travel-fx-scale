@@ -95,7 +95,7 @@ await writeFile(
 );
 await writeFile(
   at('dist/sw.js'),
-  (await readFile(at('src/sw.js'), 'utf8')).replace('__VERSION__', `${m.week}-${m.fxAsOf}`),
+  (await readFile(at('src/sw.js'), 'utf8')).replace('__VERSION__', `${m.week}-${m.fxAsOf}-${m.version}`),
 );
 if (
   await access(at('og/')).then(
