@@ -69,12 +69,14 @@ export function weigh(c, budget, distortion = 1.15) {
   const swell = c.real ? power / c.real : 1;
   if (swell > distortion || swell < 1 / distortion || power > 1.5 || power < 1 / 1.5)
     return { status: 'distorted', ...base };
-  const pct = (power - 1) * 100;
+  const pct = (power - 1) * 100,
+    shown = c.est ? '약 ' + signed(Math.round(pct)).replace('.0', '') : signed(pct);
   return {
     status: 'ok',
     ...base,
     worth: c.est ? '약 ' + whole(budget * power) : one(budget * power),
-    pct: c.est ? '약 ' + signed(Math.round(pct)).replace('.0', '') : signed(pct),
+    pct: shown,
+    flat: /^(약 )?0(\.0)?%$/.test(shown), // '0% 유리해'라고 말하지 않게
     heavy: Math.round(pct * 10) >= 0,
     kind: power > 1.03 ? 'heavy' : power < 0.97 ? 'light' : 'even', // 3% 안쪽은 평소와 비슷하다고 봅니다
     days: daysText(better, days),
@@ -113,7 +115,7 @@ export function resultHtml(c, budget, distortion) {
     : '';
   if (r.status === 'distorted')
     return `<p class="say">${whole(budget)}만 원이면 <b>${r.money}</b>.<br>${esc(josa(c.name, '은', '는'))} 10년 사이 현지 물가가 많이 올라서, 환율만 보면 내 돈이 실제보다 무거워 보여요.</p>${local}`;
-  return `<p class="say">${whole(budget)}만 원이면 <b>${r.money}</b>. 평소보다 <b class="${r.heavy ? 'up' : 'down'}">${r.pct}</b><br>${r.days}</p>${local}${c.est ? `<p class="local">${estimateNote(c)}</p>` : ''}`;
+  return `<p class="say">${whole(budget)}만 원이면 <b>${r.money}</b>. ${r.flat ? '평소와 거의 같아요' : `평소보다 <b class="${r.heavy ? 'up' : 'down'}">${r.pct}</b>`}<br>${r.days}</p>${local}${c.est ? `<p class="local">${estimateNote(c)}</p>` : ''}`;
 }
 export const display = (c, budget, distortion) => {
   const r = weigh(c, budget, distortion);
@@ -260,7 +262,7 @@ export function askLine(c, why, budget, distortion) {
   const fx =
     r.status === 'nofx'
       ? ` ${c.name} 돈의 최근 환율을 먼저 찾아서 그 값으로 계산하고, 어디서 찾았는지도 알려줘.`
-      : ` 지금 환율로 ${r.money}이고,${r.status === 'ok' ? ` 최근 10년 평균 환율보다 ${r.pct.replace(/^(약 )?[+−]/, '$1')} ${r.heavy ? '유리해' : '불리해'}.` : ' 환율보다 현지 물가를 더 따져야 하는 나라야.'}`;
+      : ` 지금 환율로 ${r.money}이고,${r.status === 'ok' ? (r.flat ? ' 최근 10년 평균 환율과 거의 같아.' : ` 최근 10년 평균 환율보다 ${r.pct.replace(/^(약 )?[+−]/, '$1')} ${r.heavy ? '유리해' : '불리해'}.`) : ' 환율보다 현지 물가를 더 따져야 하는 나라야.'}`;
   return `${c.name} 여행 일정을 짜줘. 여행 이유는 '${why}'이고, 항공권을 뺀 예산은 ${whole(budget)}만 원이야.${fx}${r.local ? ` 현지 물가로는 한국에서 ${r.local}만 원 쓰는 것과 비슷해.` : ''} 이 돈에 맞춰 하루에 쓸 돈도 나눠줘.`;
 }
 

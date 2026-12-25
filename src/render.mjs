@@ -577,7 +577,7 @@ export function country(m, c) {
     .sort((a, b) => b.mentions - a.mentions);
   const now =
     r.status === 'ok'
-      ? `${c.name}에서 지금 100만 원은 ${r.money}, 평소 환율로 치면 ${r.worth}만 원어치예요(${r.pct}).`
+      ? `${c.name}에서 지금 100만 원은 ${r.money}, 평소 환율로 치면 ${r.worth}만 원어치예요(${r.flat ? '평소와 거의 같음' : r.pct}).`
       : r.status === 'nofx'
         ? `${c.name} 돈은 믿고 쓸 만한 최근 환율이 없어 아직 재지 못했어요.`
         : `${josa(c.name, '은', '는')} 물가가 크게 올라 환율만으로는 내 돈의 무게를 잴 수 없어요.`;

@@ -67,7 +67,9 @@ for (const c of countries) {
     return m;
   };
   check(find(/(?:약 )?([\d.,]+)만 원어치/, 100 * x, '무게'), '무게가 없음');
-  check(find(/평소보다 ((?:약 )?[+−]?[\d.]+)%/, 100 * (x - 1), '평소와의 차이'), '평소와의 차이가 없음');
+  if (text.includes('평소와 거의 같아요'))
+    check(Math.abs(x - 1) < (f.est ? 0.0051 : 0.00051), '평소와 다른데 같다고 적음');
+  else check(find(/평소보다 ((?:약 )?[+−]?[\d.]+)%/, 100 * (x - 1), '평소와의 차이'), '평소와의 차이가 없음');
   find(/최근 10년 중 (\d+)%의 날보다 유리해요/, 100 * (1 - f.better / f.days), '유리한 날');
   find(/최근 10년 중 (\d+)%의 날이 지금보다 유리했어요/, (100 * f.better) / f.days, '유리했던 날');
   for (const [, y, shown] of html.matchAll(/<tr><td>(\d{4})<\/td><td>([\d.]+)만 원어치/g)) {

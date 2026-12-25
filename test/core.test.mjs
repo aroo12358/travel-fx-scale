@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { sourceStatus } from '../src/states.mjs';
 import { readFileSync } from 'node:fs';
 import {
+  resultHtml,
   weigh,
   daysText,
   josa,
@@ -676,4 +677,14 @@ test('공유 그림마다 대체 글이 있고, 그림에 적힌 말을 그대�
     /‘이집트’ 이름표가 달린 가방과 “이집트 여행, 지금 이집트파운드는 쌀까 비쌀까”라는 글/,
   );
   assert.match(ogAlt('q-없는질문', qs), /여행 가방이 놓인 그림/);
+});
+test('평소와 차이가 0%면 유리하다거나 불리하다고 말하지 않는다', () => {
+  const at = (avg, est) => ({ ...find('일본'), real: null, est, fx: { now: 100, avg, better: 1300, days: 2600 } }),
+    month = { month: '2026-10', max: 2 };
+  for (const c of [at(100.03), at(99.97), at(100.4, month), at(99.6, month)]) {
+    assert.match(resultHtml(c, 100, 1.15), /\. 평소와 거의 같아요<br>/);
+    assert.match(askLine(c, '신혼여행', 100, 1.15), /최근 10년 평균 환율과 거의 같아\./);
+  }
+  assert.match(resultHtml(at(99.6), 100, 1.15), /평소보다 <b class="down">−0\.4%/);
+  assert.match(askLine(at(101, month), '신혼여행', 100, 1.15), /환율보다 약 1% 유리해/);
 });
