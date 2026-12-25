@@ -469,7 +469,7 @@ export function fameLine(m) {
     : Math.abs(f.rho) < 0.15
       ? ' 추천을 많이 받는 것과 내 돈이 무거운 것은 거의 관계가 없었어요.'
       : '';
-  return `<p class="intro">AI 추천 20위 안에서 잴 수 있는 ${f.top}곳 중 <b>${f.light}곳</b>은 평소보다 내 돈이 가벼워요.${more}</p>`;
+  return `<p class="intro">AI 추천 20위 안에서 잴 수 있는 ${f.top}곳 중 <b>${f.light}곳</b>은 내 돈이 평소보다 3% 넘게 가벼워요.${more}</p>`;
 }
 
 export function verdict(c) {
@@ -668,11 +668,15 @@ ${k ? `<table class="firsts"><thead><tr><th scope="col">AI</th><th scope="col">�
 ${kept ? `<p class="off">맨 먼저 말한 나라보다 무거운 나라가 없던 답: ${kept}</p>` : ''}<p class="src">GenRank가 답에서 나라로 뽑은 곳끼리 견줬어요.${skip ? ` 지역 이름으로 시작하는 등 맨 먼저 나온 나라를 가릴 수 없는 답 ${skip}개는 뺐어요.` : ''}</p><p class="mine-too"><a class="go" href="${root}answer/index.html">내가 받은 AI 답도 달아보기</a></p></div></section>
 `;
 }
+/** 가장 많은 AI가 고른 나라. 공동 1위는 추천 순위 순서로 모두 적습니다. */
 function mostPicked(m, q) {
-  const [p, ais] = Object.entries(q.by).sort(
-    (x, y) => y[1].length - x[1].length || m.byPath.get(x[0]).rank - m.byPath.get(y[0]).rank,
-  )[0];
-  return `${m.byPath.get(p).name}(${ais.length}곳)`;
+  const all = Object.entries(q.by),
+    n = Math.max(...all.map(([, ais]) => ais.length)),
+    tops = all
+      .filter(([, ais]) => ais.length === n)
+      .map(([p]) => m.byPath.get(p))
+      .sort((x, y) => (x.rank || 999) - (y.rank || 999));
+  return `${tops.map((c) => c.name).join(', ')}(AI ${n}곳${tops.length > 1 ? '씩' : ''})`;
 }
 function bisLine(m) {
   const all = [...m.countries, ...m.rest],

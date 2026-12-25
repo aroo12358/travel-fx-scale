@@ -74,7 +74,7 @@ export function weigh(c, budget, distortion = 1.15) {
     status: 'ok',
     ...base,
     worth: c.est ? '약 ' + whole(budget * power) : one(budget * power),
-    pct: c.est ? '약 ' + signed(pct).replace(/\.\d/, '') : signed(pct),
+    pct: c.est ? '약 ' + signed(Math.round(pct)).replace('.0', '') : signed(pct),
     heavy: Math.round(pct * 10) >= 0,
     kind: power > 1.03 ? 'heavy' : power < 0.97 ? 'light' : 'even', // 3% 안쪽은 평소와 비슷하다고 봅니다
     days: daysText(better, days),

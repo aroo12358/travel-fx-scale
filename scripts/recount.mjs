@@ -1,0 +1,219 @@
+// 만들어진 페이지(dist/)에 적힌 숫자를 원자료(data/)에서 따로 다시 계산해 대조합니다. 쓰는 법: npm run build && npm run recount
+// 화면을 만드는 계산(src/model.mjs, src/shared.mjs, src/quiz.mjs)은 일부러 쓰지 않습니다. 나라 이름표만 함께 씁니다.
+import { readFileSync, readdirSync } from 'node:fs';
+import { countries, findCountry } from '../src/countries.mjs';
+
+const root = new URL('../', import.meta.url),
+  read = (p) => readFileSync(new URL(p, root), 'utf8'),
+  fx = JSON.parse(read('data/fx.json')),
+  gr = JSON.parse(read('data/genrank.json'));
+const wrong = [];
+let checked = 0,
+  where = '';
+const check = (ok, what) => {
+  checked++;
+  if (!ok) wrong.push(`${where}: ${what}`);
+};
+/** 화면에 보이는 글만 남깁니다. */
+const plain = (html) =>
+  html
+    .replace(/<(script|style|svg|noscript)\b[\s\S]*?<\/\1>/g, '')
+    .replace(/<br>|<\/(h\d|p|li|tr|td|th|div|summary|small|b|span|option|a)>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ');
+const page = (p) => {
+  where = p;
+  const html = read(`dist/${p}`);
+  return { html, text: plain(html), h1: plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '').trim() };
+};
+const num = (s) => Number(s.replace(/,/g, '').replace('−', '-').replace('약 ', '').replace('+', ''));
+/** 화면의 숫자(적힌 자릿수까지)와 계산한 값이 같은지 봅니다. */
+const same = (shown, real, what) => {
+  const digits = shown.split('.')[1]?.length || 0;
+  check(
+    Math.abs(num(shown) - real) <= 0.5 / 10 ** digits + 1e-6,
+    `${what} 화면 ${shown}, 계산 ${real.toFixed(digits + 2)}`,
+  );
+};
+
+// 1. 나라마다: 무게, 평소와의 차이, 받는 돈, 유리했던 날, 물가, 순위, AI별 횟수
+const power = new Map(), // 환율로 잴 수 있는 나라의 무게(평소 = 1)
+  rough = new Map(); // 어림한 환율의 최대 오차(%)
+const entity = new Map();
+for (const e of gr.entities) {
+  const c = findCountry(e.name);
+  if (c && !(entity.get(c.name)?.rank < e.rank)) entity.set(c.name, e);
+}
+for (const c of countries) {
+  const { text, h1 } = page(`country/${c.path}/index.html`),
+    f = fx.currencies[c.currency];
+  if (!f || h1.includes('환율만으로')) {
+    check(!/만 원어치/.test(h1), '잴 수 없는 나라의 제목에 무게가 있음');
+    continue;
+  }
+  const x = f.avg / f.now;
+  power.set(c.name, x);
+  if (f.est) rough.set(c.name, f.est.max);
+  check(
+    x > 1.03 ? h1.includes('무거워요') : x < 0.97 ? h1.includes('가벼워요') : /평소|비슷/.test(h1),
+    `제목 "${h1}", 계산 ${x.toFixed(3)}`,
+  );
+  const find = (re, real, what) => {
+    const m = text.match(re);
+    if (m) same(m[1], real, what);
+    return m;
+  };
+  check(find(/(?:약 )?([\d.,]+)만 원어치/, 100 * x, '무게'), '무게가 없음');
+  check(find(/평소보다 ((?:약 )?[+−]?[\d.]+)%/, 100 * (x - 1), '평소와의 차이'), '평소와의 차이가 없음');
+  find(/최근 10년 중 (\d+)%의 날보다 유리해요/, 100 * (1 - f.better / f.days), '유리한 날');
+  find(/최근 10년 중 (\d+)%의 날이 지금보다 유리했어요/, (100 * f.better) / f.days, '유리했던 날');
+  if (f.yearAgo) find(/1년 전 같은 날에는 100만 원이 (?:약 )?([\d.]+)만/, (100 * f.avg) / f.yearAgo, '1년 전');
+  const money = text.match(/100만 원이면 (?:약 )?([\d,.]*\d)(만)?/);
+  if (money) check(Math.abs((num(money[1]) * (money[2] ? 1e4 : 1) * f.now) / 1e6 - 1) < 0.006, `받는 돈 ${money[0]}`);
+  const price = text.match(/한국에서 ([\d.]+)만 원 ?쓰는 것과 비슷해요\. (\d{4})년/);
+  if (price) same(price[1], ((100 / f.now) * fx.ppp.KOR[price[2]]) / fx.ppp[c.iso3][price[2]], '물가');
+  const e = entity.get(c.name);
+  if (!e?.rank) continue;
+  check(text.includes(`AI 추천 ${e.rank}위`), `추천 ${e.rank}위`);
+  const up = e.previousRank && e.previousRank - e.rank;
+  if (up)
+    check(
+      text.includes(`지난주보다 ${Math.abs(up)}계단 ${up > 0 ? '위' : '아래'}`),
+      `순위 ${e.previousRank} → ${e.rank}`,
+    );
+  for (const k of e.cells)
+    if (k.trials) {
+      const ai = gr.models.find((m) => m.id === k.model).name;
+      check(text.includes(`${ai} ${k.trials}번 중 ${k.mentions}번`), `${ai} ${k.mentions}/${k.trials}`);
+    }
+}
+
+// 2. 답마다: 가장 무거운 나라와 가벼운 나라, 맨 먼저 말한 나라, 나란히 나온 짝
+const answers = gr.questions.flatMap((q) =>
+  q.answers.map((a) => {
+    const picks = [...a.picks]
+      .sort((x, y) => x.rank - y.rank)
+      .map((p) => ({ rank: p.rank, name: findCountry(p.name)?.name }));
+    return {
+      q,
+      ai: gr.models.find((m) => m.id === a.model).name,
+      picks,
+      known: [...new Set(picks.map((p) => p.name).filter(Boolean))],
+    };
+  }),
+);
+const spread = [],
+  firsts = [],
+  pairs = new Map();
+for (const a of answers) {
+  const ok = a.known.filter((n) => power.has(n)).sort((x, y) => power.get(y) - power.get(x));
+  if (ok.length < 2) continue;
+  spread.push({ ...a, gap: 100 * (power.get(ok[0]) - power.get(ok.at(-1))) });
+  ok.forEach((x, i) =>
+    ok.slice(i + 1).forEach((y) => pairs.set([x, y].sort().join(), 100 * (power.get(x) - power.get(y)))),
+  );
+  const first = a.picks[0];
+  if (first.rank !== 1 || !power.has(first.name)) continue;
+  const over = 100 * (power.get(ok[0]) / power.get(first.name) - 1),
+    error = (rough.get(ok[0]) || 0) + (rough.get(first.name) || 0);
+  firsts.push({ ...a, first: first.name, top: ok[0], heavier: over > Math.max(3, error) });
+}
+
+// 3. 질문 페이지 일곱 쪽
+for (const dir of readdirSync(new URL('dist/question/', root), { withFileTypes: true })) {
+  if (!dir.isDirectory()) continue;
+  const { html, text, h1 } = page(`question/${dir.name}/index.html`),
+    q = gr.questions.find((x) => x.text === h1);
+  if (!q) continue; // 옛 주소에서 새 주소로 이어 주는 쪽
+  const mine = answers.filter((a) => a.q === q && a.picks.length),
+    by = new Map();
+  for (const a of mine) for (const n of a.known) by.set(n, [...(by.get(n) || []), a.ai]);
+  check(text.includes(`AI ${mine.length}곳이 추천한 나라 ${by.size}곳`), `AI ${mine.length}곳, 나라 ${by.size}곳`);
+  const rows = [
+    ...(html.match(/<ul class="cells picks">[\s\S]*?<\/ul>/)?.[0] || '').matchAll(/<li>[\s\S]*?<\/li>/g),
+  ].map((m) => plain(m[0]).trim());
+  const most = Math.max(...[...by.values()].map((x) => x.length)),
+    said = text.match(/가장 많은 AI가 고른 곳은 (.*?)이에요/)?.[1] || '';
+  for (const [n, ais] of by) {
+    check(
+      said.split('(')[0].split(', ').includes(n) === (ais.length === most),
+      `${n}: 가장 많은 AI(${most}곳)가 고른 곳`,
+    );
+    const row = rows.find((r) => r.startsWith(`${n} AI `)) || '';
+    check(
+      row.includes(ais.length === mine.length ? `AI ${ais.length}곳 모두 추천` : `AI ${ais.length}곳 추천: `) &&
+        (ais.length === mine.length || ais.every((a) => row.includes(a))),
+      `${n}: 추천한 AI ${ais.length}곳, 화면 "${row}"`,
+    );
+  }
+  const heavy = [...by.keys()].filter((n) => power.has(n)).sort((a, b) => power.get(b) - power.get(a))[0];
+  check(new RegExp(`내 돈이 가장 무거운 곳은 ${heavy} ?,`).test(text), `가장 무거운 곳 ${heavy}`);
+  const f = firsts.filter((a) => a.q === q),
+    k = f.filter((a) => a.heavier);
+  if (k.length && f.length > 1) {
+    const m = text.match(/답 (\d+)개 (?:중 (\d+)개는|모두) 더 무거운/);
+    check(
+      m && Number(m[1]) === f.length && Number(m[2] || m[1]) === k.length,
+      `맨 먼저 말한 나라: 견준 답 ${f.length}개 중 ${k.length}개, 화면 "${m?.[0]}"`,
+    );
+  }
+  for (const a of k)
+    check(
+      new RegExp(`${a.ai.replace(/[.()]/g, '\\$&')} ${a.first} .{0,16}만 ${a.top} `).test(text),
+      `${a.ai}: ${a.first} → ${a.top}`,
+    );
+}
+
+// 4. 첫 화면과 맞히기의 묶음 숫자
+{
+  const { html, text } = page('index.html'),
+    find = (re, ...real) => {
+      const m = text.match(re);
+      check(
+        m && real.every((v, i) => (Number.isInteger(v) ? num(m[i + 1]) === v : Math.abs(num(m[i + 1]) - v) <= 0.0501)),
+        `${re.source} 화면 "${m?.[0]}", 계산 ${real.map((v) => Math.round(v * 100) / 100)}`,
+      );
+    };
+  find(/평균 ([\d.]+)만 원어치 차이/, spread.reduce((s, a) => s + a.gap, 0) / spread.length);
+  find(/답 (\d+)개 중 (\d+)개 ?는 어느 나라를/, spread.length, spread.filter((a) => a.gap >= 20).length);
+  find(/답 (\d+)개 중 (\d+)개 ?는 맨 먼저/, firsts.length, firsts.filter((a) => a.heavier).length);
+  const top = [...entity].filter(([n, e]) => e.rank <= 20 && power.has(n));
+  find(/20위 안에서 잴 수 있는 (\d+)곳 중 (\d+)곳/, top.length, top.filter(([n]) => power.get(n) < 0.97).length);
+  for (const q of gr.questions) {
+    const most = spread.filter((a) => a.q === q).sort((a, b) => b.gap - a.gap)[0];
+    if (most) check(text.includes(`${most.ai}의 답`), `차이가 가장 큰 답 ${most.ai}`);
+  }
+  // 나라 목록. 유로를 쓰는 나라는 한 줄에 모여 있습니다.
+  const all = html.slice(html.indexOf('id="countries"'));
+  const rows = [...all.matchAll(/<li\b[\s\S]*?<\/li>/g)].map((m) => [m[0], plain(m[0]).trim()]);
+  for (const [n, e] of entity) {
+    const [li, row] = rows.find(([h]) => h.includes(`>${n}<`)) || [];
+    if (!power.has(n)) {
+      check(all.includes(`>${n}<`), `목록에 없는 나라: ${n}`); // 잴 수 없는 나라는 목록 아래에 이름만 적습니다.
+      continue;
+    }
+    check(row, `목록에 없는 나라: ${n}`);
+    if (!row) continue;
+    if (!li.includes('class="euro"')) check(row.includes(`AI 추천 ${e.rank}위`), `${n} ${e.rank}위, 화면 "${row}"`);
+    same(row.match(/([\d,.]+)만 원어치/)?.[1] || '0', 100 * power.get(n), `${n} 무게`);
+  }
+}
+{
+  const { text } = page('today/index.html'),
+    m = text.match(/나라 짝이 (\d+)개 나란히.*?(\d+)개 ?는 100만 원이/);
+  check(
+    Number(m?.[1]) === pairs.size && Number(m?.[2]) === [...pairs.values()].filter((x) => x >= 3).length,
+    `나란히 나온 짝 ${pairs.size}개, 화면 "${m?.[0]}"`,
+  );
+}
+
+console.log(
+  `${gr.week || gr.window?.to_week} 주, 환율 ${fx.asOf}: 숫자 ${checked}개를 대조해 ${wrong.length}개가 달랐습니다.`,
+);
+if (wrong.length) {
+  console.log(wrong.slice(0, 40).join('\n'));
+  process.exitCode = 1;
+}

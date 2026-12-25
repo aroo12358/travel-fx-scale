@@ -199,6 +199,9 @@ test('어림값은 약이라고 적고 자릿수를 줄이며 오차를 알린�
   assert.equal(w.worth, '약 103');
   assert.equal(w.money, '약 19,100,000동');
   assert.equal(w.pct, '약 +3%');
+  // 잘라 내지 않고 반올림합니다: 과테말라의 −6.7%를 −6%로 적은 적이 있습니다
+  const pct = (avg) => weigh({ ...c, fx: { now: 100, avg, better: 1500, days: 2558 } }, 100).pct;
+  assert.deepEqual([pct(93.28), pct(103.6), pct(99.7)], ['약 −7%', '약 +4%', '약 0%']);
   assert.match(estimateNote(c), /8월 것까지.*2\.9%/);
 });
 
@@ -584,7 +587,7 @@ test('추천 순위와 무게의 관계: 많이 추천받을수록 무거우면 
   assert.equal(fame(list(() => 1).slice(0, 10)), null);
   assert.match(
     fameLine({ countries: list((i) => (i % 2 ? 1.1 : 0.9)) }),
-    /잴 수 있는 20곳 중 <b>10곳<\/b>은 평소보다 내 돈이 가벼워요\. 추천을 많이/,
+    /잴 수 있는 20곳 중 <b>10곳<\/b>은 내 돈이 평소보다 3% 넘게 가벼워요\. 추천을 많이/,
   );
   assert.match(fameLine({ countries: list((i) => 0.8 + i / 100) }), /일수록 내 돈이 가벼운 편/);
   assert.equal(fameLine({ countries: list(() => 1) }), '');
