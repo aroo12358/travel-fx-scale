@@ -395,7 +395,9 @@ function scene() {
   $('#feel').textContent = past === null ? LIFT : `${monthLabel(H.months[past])}의 무게예요`;
   for (const [k, v] of Object.entries(bagTone(then > 1.03 ? 'heavy' : then < 0.97 ? 'light' : 'even')))
     $('svg.bag').style.setProperty(k, v);
-  $('#tagday').textContent = past === null ? '' : H.months[past].replace('-', '. ').replace(' 0', ' ');
+  const day = past === null ? '' : H.months[past].replace('-', '. ').replace(' 0', ' ');
+  $('#tagday').textContent = day;
+  $('#lift').setAttribute('aria-label', `${current.name} ${day && `${day} `}가방 들어보기`);
   if (past === null) return rewind();
   s.setAttribute('aria-valuetext', monthLabel(H.months[past]));
   $('#then').innerHTML = rewindText(current.name, H.months[past], then, power, budget);

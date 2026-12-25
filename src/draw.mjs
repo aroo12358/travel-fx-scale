@@ -11,7 +11,7 @@ export function heroBag(name, scale, kind = 'heavy') {
 <rect x="-88" y="-198" width="176" height="186" rx="20" style="fill:var(--a)"/><path d="M40 -198H68Q88 -198 88 -178V-32Q88 -12 68 -12H40Z" style="fill:var(--b)"/>
 <path d="M-54 -176V-34M-20 -176V-34M14 -176V-34" style="stroke:var(--b)" stroke-width="6" stroke-linecap="round"/><path d="M-74 -184H30" style="stroke:var(--l)" stroke-width="5" stroke-linecap="round"/>
 <rect x="-70" y="-12" width="26" height="12" rx="5" fill="#10222E"/><rect x="44" y="-12" width="26" height="12" rx="5" fill="#10222E"/>
-<g transform="rotate(8 64 -150)"><path d="M34 -206L60 -160" stroke="#fff" stroke-width="3"/><rect x="34" y="-162" width="104" height="58" rx="6" fill="#fff"/><text id="tag" x="86" y="-126" text-anchor="middle" font-size="${tagSize(name)}" font-weight="900" fill="#10222E">${esc(name)}</text><text id="tagday" x="86" y="-110" text-anchor="middle" font-size="12" font-weight="700" fill="#4A5F6B"></text></g>
+<g transform="rotate(8 64 -150)"><path d="M34 -206L60 -160" stroke="#fff" stroke-width="3"/><rect x="34" y="-162" width="104" height="58" rx="6" fill="#fff"/><text id="tag" x="86" y="-126" text-anchor="middle" font-size="${tagSize(name)}" font-weight="900" fill="#10222E">${esc(name)}</text> <text id="tagday" x="86" y="-110" text-anchor="middle" font-size="12" font-weight="700" fill="#4A5F6B"></text></g>
 </g></g>
 <g class="plate"><rect x="34" y="262" width="322" height="34" rx="6" fill="#E6EBED"/><rect x="34" y="290" width="322" height="6" fill="#AEBBC2"/></g></svg>`;
 }
