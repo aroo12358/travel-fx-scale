@@ -21,7 +21,7 @@ import { findPlaces, judge, basis, boardHtml, rowsHtml, moreHtml, verdict as ver
 import { places } from './places.mjs';
 import { answerPairs, askOf, daily, MIN_GAP } from './quiz.mjs';
 import { netScript, sourceStatus } from './states.mjs';
-import { lastWeek, movers } from './model.mjs';
+import { fame, lastWeek, movers } from './model.mjs';
 
 const SOURCES = { ECB: '유럽중앙은행', BIS: '국제결제은행' };
 const B = 100; // 첫 화면 기본 예산(만 원)
@@ -446,10 +446,23 @@ ${
 <p class="intro">AI에게 던진 질문 ${m.questions.length}개마다, 많이 추천받았지만 내 돈이 덜 무거운 나라와 그 대신 갈 나라를 하나씩 골랐어요. <span class="key heavy"></span>빨간 가방은 내 돈이 평소보다 무거운 나라, <span class="key even"></span>노란 가방은 비슷한 나라, <span class="key light"></span>회색 가방은 가벼운 나라예요.</p>
 ${pairs(m)}
 <p class="src">${day(m.week)} 주 측정, 출처: GenRank.com. ${ext(genrankUrl.category(m.category.key), 'GenRank에서 원본 보기')}</p></div></section>
-<section class="all" id="countries"><div class="wrap"><h2>추천받은 나라 ${m.countries.length}곳 모두 재기</h2><p class="intro">내 돈이 무거운 나라부터 적었어요. 위에서 바꾼 예산이 여기에도 적용돼요.</p>
+<section class="all" id="countries"><div class="wrap"><h2>추천받은 나라 ${m.countries.length}곳 모두 재기</h2>${fameLine(m)}<p class="intro">내 돈이 무거운 나라부터 적었어요. 위에서 바꾼 예산이 여기에도 적용돼요.</p>
 ${countryList(m)}
 <p class="src">${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준.</p></div></section>`,
   });
+}
+
+/** 추천 순위와 무게의 관계. 우연으로 보기 어려울 만큼 뚜렷하거나(2/√n), 거의 없을 때만 말합니다. */
+export function fameLine(m) {
+  const f = fame(m.countries);
+  if (!f || !f.light) return '';
+  const strong = Math.abs(f.rho) >= 2 / Math.sqrt(f.n);
+  const more = strong
+    ? ` 많이 추천받는 나라일수록 내 돈이 ${f.rho > 0 ? '무거운' : '가벼운'} 편이었어요.`
+    : Math.abs(f.rho) < 0.15
+      ? ' 추천을 많이 받는 것과 내 돈이 무거운 것은 거의 관계가 없었어요.'
+      : '';
+  return `<p class="intro">AI 추천 20위 안에서 잴 수 있는 ${f.top}곳 중 <b>${f.light}곳</b>은 평소보다 내 돈이 가벼워요.${more}</p>`;
 }
 
 export function verdict(c) {

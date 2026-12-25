@@ -254,3 +254,33 @@ export function movers(list, asOf, top = 20, n = 3) {
     .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))
     .slice(0, n);
 }
+
+/** 같은 값은 가운데 순위로 매깁니다. */
+function ranks(values) {
+  const sorted = values.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]),
+    out = [];
+  for (let i = 0; i < sorted.length;) {
+    let j = i;
+    while (j < sorted.length && sorted[j][0] === sorted[i][0]) j++;
+    for (let k = i; k < j; k++) out[sorted[k][1]] = (i + j - 1) / 2;
+    i = j;
+  }
+  return out;
+}
+/**
+ * AI가 많이 추천하는 나라일수록 내 돈도 무거운지 봅니다. rho는 추천 순위와 무게의 순위상관(스피어만)입니다.
+ * 1이면 많이 추천받을수록 무겁고, -1이면 가볍고, 0이면 관계가 없습니다.
+ */
+export function fame(list, top = 20) {
+  const rows = list.map((c) => ({ c, r: weigh(c, 1) })).filter((x) => x.c.rank && x.r.status === 'ok');
+  if (rows.length < 20) return null;
+  const a = ranks(rows.map((x) => -x.c.rank)),
+    b = ranks(rows.map((x) => x.r.power)),
+    mean = (rows.length - 1) / 2,
+    sum = (f) => rows.reduce((s, _, i) => s + f(i), 0);
+  const rho =
+    sum((i) => (a[i] - mean) * (b[i] - mean)) /
+    Math.sqrt(sum((i) => (a[i] - mean) ** 2) * sum((i) => (b[i] - mean) ** 2));
+  const often = rows.filter((x) => x.c.rank <= top);
+  return { rho, n: rows.length, top: often.length, light: often.filter((x) => x.r.kind === 'light').length };
+}

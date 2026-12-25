@@ -25,7 +25,8 @@ import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer } from '../src/genrank.mjs';
 import { roll, leaning } from '../src/tilt.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
-import { buildModel, purpose, answerSpread, firstPicks, monthly, lastWeek, movers } from '../src/model.mjs';
+import { buildModel, purpose, answerSpread, firstPicks, fame, monthly, lastWeek, movers } from '../src/model.mjs';
+import { fameLine } from '../src/render.mjs';
 
 const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
 
@@ -558,4 +559,29 @@ test('맨 먼저 말한 나라: 답에 나온 순서의 첫 나라를 같은 답
     0,
     '차이가 어림 오차보다 작으면 세지 않는다',
   );
+});
+
+test('추천 순위와 무게의 관계: 많이 추천받을수록 무거우면 1, 가벼우면 -1에 가깝고, 나라가 모자라면 말하지 않는다', () => {
+  const list = (f) =>
+    Array.from({ length: 30 }, (_, i) => ({
+      name: `나라${i}`,
+      unit: '원',
+      rank: i + 1,
+      fx: { now: 1, avg: f(i), better: 0, days: 10 },
+      est: null,
+      price: null,
+      real: null,
+    }));
+  assert.equal(fame(list((i) => 1.3 - i / 100)).rho.toFixed(2), '1.00');
+  assert.equal(fame(list((i) => 0.8 + i / 100)).rho.toFixed(2), '-1.00');
+  const even = fame(list((i) => (i % 2 ? 1.1 : 0.9)));
+  assert.ok(Math.abs(even.rho) < 0.15);
+  assert.deepEqual([even.top, even.light, even.n], [20, 10, 30]);
+  assert.equal(fame(list(() => 1).slice(0, 10)), null);
+  assert.match(
+    fameLine({ countries: list((i) => (i % 2 ? 1.1 : 0.9)) }),
+    /잴 수 있는 20곳 중 <b>10곳<\/b>은 평소보다 내 돈이 가벼워요\. 추천을 많이/,
+  );
+  assert.match(fameLine({ countries: list((i) => 0.8 + i / 100) }), /일수록 내 돈이 가벼운 편/);
+  assert.equal(fameLine({ countries: list(() => 1) }), '');
 });
