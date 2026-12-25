@@ -84,12 +84,14 @@ const T = `
 괌|guam|GUM|USD|달러
 사이판|saipan|MNP|USD|달러`;
 const byName = new Map();
-export const countries = T.trim().split('\n').map((line) => {
-  const [name, path, iso3, currency, unit, ...aliases] = line.split('|');
-  const c = { name, path, iso3, currency, unit };
-  for (const n of [name, ...aliases]) byName.set(n, c);
-  return c;
-});
+export const countries = T.trim()
+  .split('\n')
+  .map((line) => {
+    const [name, path, iso3, currency, unit, ...aliases] = line.split('|');
+    const c = { name, path, iso3, currency, unit };
+    for (const n of [name, ...aliases]) byName.set(n, c);
+    return c;
+  });
 /** [이름, 나라] 짝. 다른 이름(타이완, 터키, 호주의 오스트레일리아)도 들어 있습니다. */
 export const names = [...byName];
 /** '일본(도쿄)', '태국 (방콕)'처럼 괄호가 붙은 이름도 앞부분으로 찾습니다. */

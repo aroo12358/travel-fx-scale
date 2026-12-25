@@ -1,6 +1,7 @@
 // 환율: 유럽중앙은행 기준환율(매 영업일). 물가: 세계은행 구매력평가(PPP, 해마다).
 export const ECB_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml';
-export const PPP_URL = 'https://api.worldbank.org/v2/country/all/indicator/PA.NUS.PRVT.PP?format=json&per_page=4000&date=2014:2035';
+export const PPP_URL =
+  'https://api.worldbank.org/v2/country/all/indicator/PA.NUS.PRVT.PP?format=json&per_page=4000&date=2014:2035';
 
 /** ECB XML → Map(날짜 → { 통화: 1유로당 값 }) */
 export function parseEcb(xml) {
@@ -45,7 +46,16 @@ export function summarize(series, years = 10) {
     else weekly.push([d, sig(v)]);
     last = wk;
   }
-  return { asOf, from: win[0][0], now: sig(now), avg: sig(avg), better, days: win.length, yearAgo: past ? sig(past[1]) : null, weekly };
+  return {
+    asOf,
+    from: win[0][0],
+    now: sig(now),
+    avg: sig(avg),
+    better,
+    days: win.length,
+    yearAgo: past ? sig(past[1]) : null,
+    weekly,
+  };
 }
 
 /** 잘못된 원본(시험용 값, 멈춘 파일)을 걸러냅니다. 실제로 ECB의 CSV판에서 이런 값을 봤습니다. */
@@ -55,20 +65,31 @@ export function checkEcb(days, today = new Date()) {
   if (dates.length < 6000) problems.push(`날짜가 ${dates.length}개뿐입니다`);
   const age = (today - Date.parse(dates.at(-1))) / 864e5;
   if (!(age < 8)) problems.push(`마지막 날짜가 ${dates.at(-1)}입니다`);
-  const krw = ecbSeries(days, 'EUR').slice(-2600).map(([, v]) => v);
+  const krw = ecbSeries(days, 'EUR')
+    .slice(-2600)
+    .map(([, v]) => v);
   if (krw.some((v) => v < 900 || v > 2800)) problems.push('원화 값이 범위를 벗어났습니다');
-  if (krw.some((v, i) => i && Math.abs(v / krw[i - 1] - 1) > 0.15)) problems.push('하루 만에 15% 넘게 뛴 값이 있습니다');
+  if (krw.some((v, i) => i && Math.abs(v / krw[i - 1] - 1) > 0.15))
+    problems.push('하루 만에 15% 넘게 뛴 값이 있습니다');
   if (problems.length) throw new Error('ECB 자료 이상: ' + problems.join(', '));
 }
 
 /** 나라별 연도별 구매력평가. only에 있는 나라만 남깁니다. */
 export function parsePpp(json, only) {
   const out = {};
-  for (const r of json[1] || []) if (r.value && r.countryiso3code && (!only || only.has(r.countryiso3code))) (out[r.countryiso3code] ??= {})[r.date] = sig(r.value);
+  for (const r of json[1] || [])
+    if (r.value && r.countryiso3code && (!only || only.has(r.countryiso3code)))
+      (out[r.countryiso3code] ??= {})[r.date] = sig(r.value);
   return out;
 }
 /** 두 나라 모두 값이 있는 가장 최근 해 */
-const lastYear = (a, b) => Math.max(...Object.keys(a || {}).filter((y) => b?.[y]).map(Number), 0);
+const lastYear = (a, b) =>
+  Math.max(
+    ...Object.keys(a || {})
+      .filter((y) => b?.[y])
+      .map(Number),
+    0,
+  );
 
 /** 현지에서 쓰는 1원이 한국에서 쓰는 몇 원과 비슷한지. 1보다 크면 현지가 싼 편입니다. */
 export function priceRatio(ppp, iso3, krwPerUnit, today = new Date()) {
@@ -82,9 +103,16 @@ export function priceRatio(ppp, iso3, krwPerUnit, today = new Date()) {
  * 해마다 두 나라의 구매력평가로 환율을 고친 뒤 10년 평균과 지금을 견줍니다.
  */
 export function realPower(ppp, iso3, f) {
-  const p = ppp[iso3], k = ppp.KOR, last = lastYear(p, k);
+  const p = ppp[iso3],
+    k = ppp.KOR,
+    last = lastYear(p, k);
   if (!last) return null;
   const v = [];
-  for (const [d, x] of f.weekly) { const y = Math.min(Number(d.slice(0, 4)), last); if (p[y] && k[y]) v.push((x * p[y]) / k[y]); }
-  return v.length < f.weekly.length * 0.9 ? null : sig(v.reduce((a, b) => a + b, 0) / v.length / ((f.now * p[last]) / k[last]));
+  for (const [d, x] of f.weekly) {
+    const y = Math.min(Number(d.slice(0, 4)), last);
+    if (p[y] && k[y]) v.push((x * p[y]) / k[y]);
+  }
+  return v.length < f.weekly.length * 0.9
+    ? null
+    : sig(v.reduce((a, b) => a + b, 0) / v.length / ((f.now * p[last]) / k[last]));
 }

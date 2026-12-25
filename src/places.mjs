@@ -70,4 +70,9 @@ cuba 아바나 바라데로
 australia 시드니 멜버른 골드코스트 브리즈번 케언스 퍼스 울룰루 태즈메이니아
 new-zealand 퀸스타운 오클랜드 밀퍼드사운드 밀포드사운드 로토루아
 fiji 난디`;
-export const places = T.trim().split('\n').flatMap((line) => { const [path, ...names] = line.split(' '); return names.map((name) => [name, path]); });
+export const places = T.trim()
+  .split('\n')
+  .flatMap((line) => {
+    const [path, ...names] = line.split(' ');
+    return names.map((name) => [name, path]);
+  });
