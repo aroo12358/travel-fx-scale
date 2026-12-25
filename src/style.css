@@ -589,6 +589,11 @@ h2 {
 .next blockquote::after {
   content: '”';
 }
+.acts.small,
+.weighed .acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
 .acts.small a,
 .acts.small button {
   min-height: 44px;
@@ -1311,6 +1316,10 @@ td {
     order: 2;
     align-items: start;
   }
+  .readout > output {
+    justify-self: center;
+    margin-inline: auto; /* 저울 한가운데 아래에 */
+  }
   .readout .mine output {
     font-size: 29px;
   }
@@ -1485,6 +1494,13 @@ td {
   .stage {
     width: 270px;
     width: clamp(240px, calc(100svh - 414px), 270px);
+  }
+  .acts.small {
+    grid-template-columns: auto auto;
+  }
+  .acts.small button {
+    padding: 0 6px;
+    font-size: 14px;
   }
   .feel {
     font-size: 13px;
@@ -2029,6 +2045,9 @@ td {
   font-size: 16px;
   margin-bottom: 6px;
 }
+.paste h1 span {
+  display: block;
+}
 .paste textarea {
   display: block;
   width: 100%;
@@ -2123,8 +2142,16 @@ td {
   .paste #clear {
     min-width: 0;
   }
+  /* 넓은 화면에서는 제목을 한 줄로 두어, 달아본 저울까지 첫 화면에 들어오게 합니다 */
+  .paste h1 span {
+    display: inline;
+  }
+  .paste textarea {
+    min-height: 92px;
+    height: 92px;
+  }
   .weighed {
-    padding: 36px 0 44px;
+    padding: 22px 0 44px;
   }
   .weighed .wrap {
     max-width: none;
