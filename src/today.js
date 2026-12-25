@@ -124,6 +124,11 @@ if (board) {
     board.style.setProperty('--r', `${deg}deg`);
     board.style.setProperty('--t', `${(Math.sin((deg * Math.PI) / 180) * board.clientWidth) / 4}px`);
   };
+  // 휴대폰을 가로로 눕히면 해설과 버튼이 화면 밖에 나옵니다. 다 보이는 화면에서는 움직이지 않습니다.
+  const reveal = (e) => {
+    const { top, bottom } = e.getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) e.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+  };
   const button = (text, on, cls = '') => {
     const b = el('button', text, cls);
     b.type = 'button';
@@ -207,6 +212,7 @@ if (board) {
       g.getBoundingClientRect();
       g.classList.add('go');
     }
+    if (marks.length) reveal(board);
     if (keyboard === true) $('.pan.left').focus({ preventScroll: true });
     if (marks.length)
       guide(
@@ -251,6 +257,7 @@ if (board) {
     $('#proof').replaceChildren(`${week} 주 측정, 출처: GenRank.com. `, more);
     const next = button(marks.length === tasks.length ? '결과 보기' : '다음 문제', (e) => ask(e.detail === 0));
     $('#after').replaceChildren(next);
+    reveal($('#after'));
     if (keyboard) next.focus({ preventScroll: true });
   }
   function finish() {

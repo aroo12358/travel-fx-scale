@@ -1547,6 +1547,10 @@ td {
   font-size: 16px;
   line-height: 1.5;
 }
+.board,
+#after {
+  scroll-margin: 14px; /* 가로로 눕힌 휴대폰에서 저울과 버튼을 화면 안으로 밀 때의 여백 */
+}
 .board {
   position: relative;
   width: min(420px, 100%);
