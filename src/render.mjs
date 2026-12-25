@@ -702,7 +702,7 @@ export function about(m) {
     r = w(eg);
   return layout(m, {
     path: 'about/',
-    og: 'home',
+    og: m.og?.has('about.png') ? 'about' : 'home',
     ld: crumbs('재는 법과 만든 방법'),
     title: '재는 법과 만든 방법',
     desc: '여행 환율 저울이 어떤 자료로, 어떤 식으로 무게를 재는지, 무엇을 재지 않는지 적었어요.',

@@ -19,7 +19,7 @@
 | 주소 | 제목 | 설명 | 공유 그림 |
 |---|---|---|---|
 | [/](https://aroo12358.github.io/travel-fx-scale/) | 여행 환율 저울 | 가려던 나라와 여행 이유를 고르면, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아요. 싱가포르 대신 일본이면 100만 원에 28.9만 원어치 더. | [home.png](../og/home.png) |
-| [/about/](https://aroo12358.github.io/travel-fx-scale/about/) | 재는 법과 만든 방법  | 여행 환율 저울이 어떤 자료로, 어떤 식으로 무게를 재는지, 무엇을 재지 않는지 적었어요. | [home.png](../og/home.png) |
+| [/about/](https://aroo12358.github.io/travel-fx-scale/about/) | 재는 법과 만든 방법  | 여행 환율 저울이 어떤 자료로, 어떤 식으로 무게를 재는지, 무엇을 재지 않는지 적었어요. | [about.png](../og/about.png) |
 | [/today/](https://aroo12358.github.io/travel-fx-scale/today/) | 오늘의 가방 맞히기: 내 돈이 더 무거운 나라는?  | AI가 한 답에 나란히 추천한 두 나라, 100만 원은 어디서 더 무거울까요? 지금 환율로 재는 문제가 날마다 다섯 개씩 나오고, 휴대폰을 저울처럼 기울여 답할 수 있어요. | [today.png](../og/today.png) |
 
 ## 나라
@@ -86,7 +86,7 @@
 | [/country/thailand/](https://aroo12358.github.io/travel-fx-scale/country/thailand/) | 태국 여행 환율과 대신 갈 나라  | 태국에서 지금 100만 원은 25,428바트, 평소 환율로 치면 96.2만 원어치예요(−3.8%). AI 추천 3위, 지난주와 같은 순위. 대신 갈 만한 나라는 인도네시아. 2026년 12월 23일 환율 기준. | [thailand.png](../og/thailand.png) |
 | [/country/argentina/](https://aroo12358.github.io/travel-fx-scale/country/argentina/) | 아르헨티나 여행 환율과 대신 갈 나라  | 아르헨티나는 물가가 크게 올라 환율만으로는 내 돈의 무게를 잴 수 없어요. 이번 주 AI 추천 순위에는 없는 나라예요. 2026년 12월 23일 환율 기준. | [argentina.png](../og/argentina.png) |
 | [/country/australia/](https://aroo12358.github.io/travel-fx-scale/country/australia/) | 호주 여행 환율과 대신 갈 나라  | 호주에서 지금 100만 원은 1,150호주달러, 평소 환율로 치면 100.6만 원어치예요(+0.6%). AI 추천 17위, 지난주보다 3계단 아래. 대신 갈 만한 나라는 일본. 2026년 12월 23일 환율 기준. | [australia.png](../og/australia.png) |
-| [/country/guatemala/](https://aroo12358.github.io/travel-fx-scale/country/guatemala/) | 과테말라 여행 환율과 대신 갈 나라  | 과테말라에서 지금 100만 원은 약 5,710케찰, 평소 환율로 치면 약 93만 원어치예요(약 −6%). AI 추천 52위, 지난주보다 2계단 위. 대신 갈 만한 나라는 인도네시아. 2026년 12월 23일 환율 기준. | [guatemala.png](../og/guatemala.png) |
+| [/country/guatemala/](https://aroo12358.github.io/travel-fx-scale/country/guatemala/) | 과테말라 여행 환율과 대신 갈 나라  | 과테말라에서 지금 100만 원은 약 5,710케찰, 평소 환율로 치면 약 93만 원어치예요(약 −7%). AI 추천 52위, 지난주보다 2계단 위. 대신 갈 만한 나라는 인도네시아. 2026년 12월 23일 환율 기준. | [guatemala.png](../og/guatemala.png) |
 | [/country/hong-kong/](https://aroo12358.github.io/travel-fx-scale/country/hong-kong/) | 홍콩 여행 환율과 대신 갈 나라  | 홍콩에서 지금 100만 원은 5,854홍콩달러, 평소 환율로 치면 94만 원어치예요(−6.0%). 이번 주 AI 추천 순위에는 없는 나라예요. 2026년 12월 23일 환율 기준. | [hong-kong.png](../og/hong-kong.png) |
 | [/country/indonesia/](https://aroo12358.github.io/travel-fx-scale/country/indonesia/) | 인도네시아 여행 환율과 대신 갈 나라  | 인도네시아에서 지금 100만 원은 13,763,877루피아, 평소 환율로 치면 114.5만 원어치예요(+14.5%). AI 추천 10위, 지난주와 같은 순위. 대신 갈 만한 나라는 일본. 2026년 12월 23일 환율 기준. | [indonesia.png](../og/indonesia.png) |
 | [/country/lithuania/](https://aroo12358.github.io/travel-fx-scale/country/lithuania/) | 리투아니아 여행 환율과 대신 갈 나라  | 리투아니아에서 지금 100만 원은 700유로, 평소 환율로 치면 98.4만 원어치예요(−1.6%). AI 추천 62위, 지난주보다 5계단 위. 2026년 12월 23일 환율 기준. | [lithuania.png](../og/lithuania.png) |

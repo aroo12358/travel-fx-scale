@@ -117,15 +117,15 @@ test('느림, 실패, 끊김 안내가 첫 HTML과 화면 코드에 있다', opt
   for (const v of Object.values(hist.k)) assert.equal(v.length, hist.months.length);
 });
 test(
-  '나라와 질문 페이지는 저마다 다른 공유 그림을 쓰고, 쓰는 그림은 모두 있다',
+  '모든 페이지가 저마다 다른 공유 그림을 쓰고, 쓰는 그림은 모두 있다',
   { skip: opt.skip || !process.env.SITE_URL },
   () => {
     const seen = new Set();
     for (const [f, h] of pages) {
-      if (!/^(country|question)\//.test(f)) continue;
+      if (f === '404.html' || h.includes('http-equiv="refresh"')) continue; // 옛 주소에서 이어 주는 쪽은 그림이 없습니다.
       const g = h.match(/og:image" content="[^"]*\/og\/([^"]+)"/)?.[1];
       assert.ok(g, f);
-      if (g !== 'home.png' && g !== 'question.png') {
+      if ((g !== 'home.png' && g !== 'question.png') || !/^(country|question)\//.test(f)) {
         assert.ok(!seen.has(g), `${f} ${g}`);
         seen.add(g);
       } // 새 주에 처음 나온 나라와 질문은 기본 그림을 씁니다.
