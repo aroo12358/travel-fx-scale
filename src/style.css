@@ -229,6 +229,7 @@ h2 {
 .stage {
   position: relative;
   width: min(310px, 100%);
+  width: clamp(248px, calc(100svh - 414px), 310px); /* 낮은 화면에서도 바꿔 달 꼬리표가 첫 화면에 보이게 */
   margin: 4px auto 0;
 }
 .bag {
@@ -262,12 +263,13 @@ h2 {
   position: absolute;
   left: 9%;
   right: 9%;
-  bottom: 2.4%;
+  bottom: 2%;
   height: 8.6%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
+  font-size: clamp(13px, calc((100svh - 414px) * 0.05), 14px);
   line-height: 1.3;
   font-weight: 900;
   color: var(--ink);
@@ -1482,6 +1484,7 @@ td {
   }
   .stage {
     width: 270px;
+    width: clamp(240px, calc(100svh - 414px), 270px);
   }
   .feel {
     font-size: 13px;
