@@ -22,6 +22,7 @@ import { places } from './places.mjs';
 import { answerPairs, askOf, daily, MIN_GAP } from './quiz.mjs';
 import { netScript, sourceStatus } from './states.mjs';
 import { fame, lastWeek, movers, yearly } from './model.mjs';
+import { ogAlt } from './ogcards.mjs';
 
 const SOURCES = { ECB: '유럽중앙은행', BIS: '국제결제은행' };
 const B = 100; // 첫 화면 기본 예산(만 원)
@@ -100,7 +101,7 @@ function layout(
 <title>${esc(T)}</title>
 <meta name="description" content="${esc(desc)}">
 ${m.sample || hide ? '<meta name="robots" content="noindex">' : ''}
-${canon ? `<link rel="canonical" href="${esc(encodeURI(canon))}">\n<meta property="og:url" content="${esc(encodeURI(canon))}">\n<meta property="og:image" content="${esc(config.siteUrl)}/og/${og}.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">` : ''}
+${canon ? `<link rel="canonical" href="${esc(encodeURI(canon))}">\n<meta property="og:url" content="${esc(encodeURI(canon))}">\n<meta property="og:image" content="${esc(config.siteUrl)}/og/${og}.png">\n<meta property="og:image:alt" content="${ogAlt(og, m.questions)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="${config.name}">

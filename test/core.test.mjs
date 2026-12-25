@@ -40,6 +40,7 @@ import {
   movers,
 } from '../src/model.mjs';
 import { fameLine } from '../src/render.mjs';
+import { ogAlt, ogCards } from '../src/ogcards.mjs';
 
 const jp = { unit: '엔', fx: { now: 8, avg: 10, better: 10, days: 2558 }, price: 1.03 };
 
@@ -663,4 +664,16 @@ test('가장 무거운 인기 나라를 추천한 답과 그중 환율을 말한
   assert.deepEqual(heavyTalk(said, [a, b, far]), { c: a, pct: '+20.0%', answers: 5, rate: 1 });
   assert.equal(heavyTalk(said.slice(1), [a, b, far]), null); // 답이 모자라면 말하지 않습니다
   assert.equal(heavyTalk(said, [c('라', 1, 10)]), null); // 무거운 나라가 없는 주
+});
+test('공유 그림마다 대체 글이 있고, 그림에 적힌 말을 그대로 읽어 준다', () => {
+  const qs = [{ text: '신혼여행 가기 좋은 나라 추천해 줘', slug: 'x' }];
+  for (const [file, title] of ogCards(qs)) {
+    const alt = ogAlt(file, qs);
+    assert.ok(alt.includes(title.replace(/<br>/g, ' ')) && !/[<>]/.test(alt), alt);
+  }
+  assert.match(
+    ogAlt('egypt', qs),
+    /‘이집트’ 이름표가 달린 가방과 “이집트 여행, 지금 이집트파운드는 쌀까 비쌀까”라는 글/,
+  );
+  assert.match(ogAlt('q-없는질문', qs), /여행 가방이 놓인 그림/);
 });
