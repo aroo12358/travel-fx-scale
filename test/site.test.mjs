@@ -294,3 +294,27 @@ test('화면 기능 파일은 모두 오프라인 저장 목록에 있고, 결�
   assert.match(read('assets/today.js'), /그림으로 보내기/);
   assert.doesNotMatch(read('assets/card.js'), /fetch\(|XMLHttpRequest|sendBeacon/, '그림은 어디에도 올리지 않습니다');
 });
+
+test('환율로 잴 수 없는 나라의 페이지는 더 무거운 나라가 있다고 말하지 않는다', opt, () => {
+  const all = readdirSync(join(dist, 'country')).filter((x) => existsSync(join(dist, 'country', x, 'index.html')));
+  let n = 0;
+  for (const c of all) {
+    const h = readFileSync(join(dist, 'country', c, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
+    if (
+      !/아직 재지 못했어요|환율만으로<br>못 재요|환율만으로 못 재요/.test(
+        h
+          .match(/<h1>[\s\S]*?<\/h1>/)?.[0]
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/\s+/g, ' ') || '',
+      )
+    )
+      continue;
+    n++;
+    assert.doesNotMatch(
+      h,
+      /대신<br>내 돈이 더 무거운|무거운 가방은 없어요|이미 가장 무거운|환율과 물가를 정리했어요/,
+      c,
+    );
+  }
+  assert.ok(n > 5, `${n}곳`);
+});

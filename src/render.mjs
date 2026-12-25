@@ -514,20 +514,23 @@ ${ticks.map((v) => `<span class="y" style="top:${((Y(v) / H) * 100).toFixed(2)}%
 function instead(m, c, asked, r, root) {
   const yes = asked.filter((x) => x.s.list.length),
     no = asked.filter((x) => !x.s.list.length),
-    link = (x) => `<a href="${toolLink(root, c.path, x.q)}">${esc(x.q.label)}</a>`;
+    link = (x) => `<a href="${toolLink(root, c.path, x.q)}">${esc(x.q.label)}</a>`,
+    ok = r.status === 'ok'; // 이 나라를 잴 수 없으면 어느 쪽이 더 무거운지 말하지 않습니다
   const list = yes
     .map(
       (x) =>
-        `<li>${link(x)}<p>${x.s.list.map((y) => `<span><b>${esc(y.c.name)}</b> ${r.status === 'ok' ? `<i data-gain="${c.path}|${y.p}">${plus(gain(c, y.c, B, config.distortion))}만</i>` : `<i data-worth="${y.p}">${w(y.c).worth}만</i>`} <small>${y.price.short}</small></span>`).join('')}</p></li>`,
+        `<li>${link(x)}<p>${x.s.list.map((y) => `<span><b>${esc(y.c.name)}</b> ${ok ? `<i data-gain="${c.path}|${y.p}">${plus(gain(c, y.c, B, config.distortion))}만</i>` : `<i data-worth="${y.p}">${w(y.c).worth}만</i>`}${ok || c.price ? ` <small>${y.price.short}</small>` : ''}</span>`).join('')}</p></li>`,
     )
     .join('');
   const rest = no.length
-    ? `<p class="off">${yes.length ? `${esc(josa(c.name, '이', '가'))} 이미 가장 무거운 여행: ` : '바꿔 달 곳이 없는 여행: '}${no.map(link).join(', ')}</p>`
+    ? `<p class="off">${!ok ? '함께 추천받은 나라를 못 찾은 여행: ' : yes.length ? `${esc(josa(c.name, '이', '가'))} 이미 가장 무거운 여행: ` : '바꿔 달 곳이 없는 여행: '}${no.map(link).join(', ')}</p>`
     : '';
-  const from = r.status === 'ok' ? lighter(m, c, asked) : [];
+  const from = ok ? lighter(m, c, asked) : [];
   const back = from.length
     ? `<h2>이 나라 대신이라면<br>${esc(josa(c.name, '이', '가'))} 더 무거워요</h2><p class="intro">같은 질문에서 함께 추천받았지만 내 돈이 덜 무거운 나라예요. ${esc(c.name)} 물가가 더 비싼 경우는 뺐어요.</p><ul class="qlist alts">${from.map((x) => `<li><a href="${root}index.html?to=${x.c.path}&amp;for=${encodeURIComponent(x.q.key)}&amp;tag=${c.path}">${esc(x.c.name)} 대신 ${esc(c.name)}</a><p><span><i data-gain="${x.c.path}|${c.path}">${plus(gain(x.c, c, B, config.distortion))}만</i> <small>${x.price.short}</small></span></p></li>`).join('')}</ul>`
     : '';
+  if (!ok)
+    return `<section class="qs"><div class="wrap"><h2>${esc(josa(c.name, '과', '와'))} 함께<br>추천받은 나라</h2><p class="intro">${esc(josa(c.name, '은', '는'))} 저울에 못 올려서 어느 쪽이 더 무거운지는 말할 수 없어요. ${yes.length ? `이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서 AI 두 곳 이상이 추천한 나라를 ${c.price ? '물가도 낮거나 비슷한 곳부터' : '내 돈이 무거운 순서로'} 적었어요. 여행 이유를 누르면 그 나라들을 저울에 달아볼 수 있어요.</p><ul class="qlist alts">${list}</ul>` : `이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서 AI 두 곳 이상이 추천한 다른 나라도 찾지 못했어요.</p>`}${rest}</div></section>`;
   return `<section class="qs"><div class="wrap">${yes.length ? `<h2>${esc(c.name)} 대신<br>내 돈이 더 무거운 나라</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문에서, AI 두 곳 이상이 추천한 나라만 찾았어요. 여행 이유를 누르면 저울에서 바꿔 달아볼 수 있어요. 물가도 낮거나 비슷한 나라를 먼저 적었어요.</p><ul class="qlist alts">${list}</ul>${rest}` : `<h2>${esc(c.name)}보다<br>무거운 가방은 없어요</h2><p class="intro">이번 주에 ${esc(josa(c.name, '을', '를'))} 추천한 질문 ${asked.length}개를 모두 찾아봐도, AI 두 곳 이상이 추천한 나라 중 내 돈이 3% 넘게 더 무거운 곳은 없었어요. 꼬리표를 그대로 두세요.</p>${rest}`}${back}</div></section>`;
 }
 /** 같은 질문에서 함께 추천받았지만 내 돈이 덜 무거운 나라. 저울의 규칙(swaps)이 이 나라를 권하고 물가도 더 비싸지 않을 때만 넣습니다. */
@@ -563,17 +566,16 @@ export function country(m, c) {
   const now =
     r.status === 'ok'
       ? `${c.name}에서 지금 100만 원은 ${r.money}, 평소 환율로 치면 ${r.worth}만 원어치예요(${r.pct}).`
-      : `${c.name}의 환율과 물가를 정리했어요.`;
+      : r.status === 'nofx'
+        ? `${c.name} 돈은 믿고 쓸 만한 최근 환율이 없어 아직 재지 못했어요.`
+        : `${josa(c.name, '은', '는')} 물가가 크게 올라 환율만으로는 내 돈의 무게를 잴 수 없어요.`;
   return layout(m, {
     path: `country/${c.path}/`,
     og: m.og?.has(`${c.path}.png`) ? c.path : 'home',
     title: `${c.name} 여행 환율과 대신 갈 나라`,
     ld: crumbs(`${c.name} 여행 환율`),
     hide: !c.rank && !c.fx, // 순위도 환율도 없는 나라는 알려줄 것이 적어 검색에는 내놓지 않습니다.
-    desc: `${now} ${ranked}${swap ? ` 대신 갈 만한 나라로는 ${swap.c.name}.` : ''} ${day(m.fxAsOf)} 환율 기준.`.replace(
-      /나라로는 (.+?)\./,
-      (_, n) => `나라는 ${n}.`,
-    ),
+    desc: `${now} ${ranked}${swap ? ` ${r.status === 'ok' ? '대신 갈 만한' : '함께 추천받은'} 나라는 ${swap.c.name}.` : ''} ${day(m.fxAsOf)} 환율 기준.`,
     data: {
       page: 'country',
       first: c.path,
