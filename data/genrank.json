@@ -1,13 +1,13 @@
 {
  "sample": false,
- "week": "2026-12-20",
- "previousWeek": "2026-12-13",
+ "week": "2026-12-27",
+ "previousWeek": "2026-12-20",
  "window": {
-  "from_week": "2026-11-29",
-  "to_week": "2026-12-20"
+  "from_week": "2026-12-06",
+  "to_week": "2026-12-27"
  },
- "methodology": "7.2",
- "fetchedAt": "2026-12-24T04:47:40.711Z",
+ "methodology": "7.3",
+ "fetchedAt": "2026-12-26T20:28:55.048Z",
  "category": {
   "key": "places-travel-countries",
   "name": "국가"
@@ -48,12 +48,12 @@
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 20
+     "mentions": 19
     },
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 17
+     "mentions": 18
     },
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -63,12 +63,12 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 17
+     "mentions": 15
     },
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 18
+     "mentions": 19
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -96,7 +96,7 @@
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 21
+     "mentions": 19
     },
     {
      "model": "google/gemini-3.5-flash-lite",
@@ -106,12 +106,12 @@
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 21
+     "mentions": 20
     },
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 18
+     "mentions": 19
     }
    ]
   },
@@ -124,7 +124,7 @@
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 9
+     "mentions": 8
     },
     {
      "model": "serpapi/naver-ai-overview",
@@ -134,12 +134,12 @@
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 17
+     "mentions": 16
     },
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 13
+     "mentions": 12
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -149,25 +149,25 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 15
+     "mentions": 17
     }
    ]
   },
   {
-   "slug": "대만",
-   "name": "대만",
+   "slug": "이탈리아",
+   "name": "이탈리아",
    "rank": 4,
-   "previousRank": 4,
+   "previousRank": 5,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 9
+     "mentions": 11
     },
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 14
+     "mentions": 9
     },
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -177,7 +177,45 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 15
+     "mentions": 12
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 8
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 8
+    }
+   ]
+  },
+  {
+   "slug": "대만",
+   "name": "대만",
+   "rank": 5,
+   "previousRank": 4,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 8
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 13
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 11
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 14
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -192,86 +230,10 @@
    ]
   },
   {
-   "slug": "이탈리아",
-   "name": "이탈리아",
-   "rank": 5,
-   "previousRank": 5,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 10
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 7
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 12
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 12
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 8
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 8
-    }
-   ]
-  },
-  {
-   "slug": "몰디브",
-   "name": "몰디브",
-   "rank": 6,
-   "previousRank": 7,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 6
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 5
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 5
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 5
-    }
-   ]
-  },
-  {
    "slug": "싱가포르",
    "name": "싱가포르",
-   "rank": 7,
-   "previousRank": 6,
+   "rank": 6,
+   "previousRank": 7,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -281,17 +243,17 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 5
+     "mentions": 6
     },
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 10
+     "mentions": 8
     },
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 6
+     "mentions": 7
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -302,6 +264,44 @@
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
      "mentions": 10
+    }
+   ]
+  },
+  {
+   "slug": "몰디브",
+   "name": "몰디브",
+   "rank": 7,
+   "previousRank": 6,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 5
     }
    ]
   },
@@ -314,7 +314,7 @@
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "serpapi/naver-ai-overview",
@@ -324,7 +324,7 @@
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 12
+     "mentions": 11
     },
     {
      "model": "google/gemini-3.5-flash-lite",
@@ -334,7 +334,7 @@
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 10
+     "mentions": 12
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -344,9 +344,47 @@
    ]
   },
   {
+   "slug": "인도네시아",
+   "name": "인도네시아",
+   "rank": 9,
+   "previousRank": 10,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 8
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 7
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 1
+    }
+   ]
+  },
+  {
    "slug": "필리핀",
    "name": "필리핀",
-   "rank": 9,
+   "rank": 10,
    "previousRank": 9,
    "cells": [
     {
@@ -357,7 +395,7 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 7
+     "mentions": 5
     },
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -366,56 +404,18 @@
     },
     {
      "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 6
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 8
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 5
-    }
-   ]
-  },
-  {
-   "slug": "인도네시아",
-   "name": "인도네시아",
-   "rank": 10,
-   "previousRank": 10,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 5
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 8
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 7
-    },
-    {
-     "model": "serpapi/google-ai-overview",
      "trials": 28,
      "mentions": 4
     },
     {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 2
+     "mentions": 5
     }
    ]
   },
@@ -428,7 +428,7 @@
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 5
+     "mentions": 6
     },
     {
      "model": "serpapi/naver-ai-overview",
@@ -438,7 +438,7 @@
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 9
+     "mentions": 7
     },
     {
      "model": "google/gemini-3.5-flash-lite",
@@ -453,7 +453,7 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 0
+     "mentions": 1
     }
    ]
   },
@@ -476,7 +476,7 @@
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 6
+     "mentions": 5
     },
     {
      "model": "google/gemini-3.5-flash-lite",
@@ -491,14 +491,90 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
+     "mentions": 4
+    }
+   ]
+  },
+  {
+   "slug": "튀르키예",
+   "name": "튀르키예",
+   "rank": 13,
+   "previousRank": 14,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
      "mentions": 3
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 4
+    }
+   ]
+  },
+  {
+   "slug": "이집트",
+   "name": "이집트",
+   "rank": 14,
+   "previousRank": 16,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 6
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 4
     }
    ]
   },
   {
    "slug": "뉴질랜드",
    "name": "뉴질랜드",
-   "rank": 13,
+   "rank": 15,
    "previousRank": 13,
    "cells": [
     {
@@ -514,50 +590,12 @@
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 5
+     "mentions": 3
     },
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
      "mentions": 4
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 3
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "튀르키예",
-   "name": "튀르키예",
-   "rank": 14,
-   "previousRank": 15,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 5
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 3
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 3
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -567,63 +605,25 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 3
+     "mentions": 0
     }
    ]
   },
   {
    "slug": "포르투갈",
    "name": "포르투갈",
-   "rank": 15,
-   "previousRank": 16,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 6
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 2
-    }
-   ]
-  },
-  {
-   "slug": "이집트",
-   "name": "이집트",
    "rank": 16,
-   "previousRank": 18,
+   "previousRank": 15,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 3
+     "mentions": 1
     },
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 2
+     "mentions": 3
     },
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -633,50 +633,12 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 4
+     "mentions": 2
     },
     {
      "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 3
-    }
-   ]
-  },
-  {
-   "slug": "호주",
-   "name": "호주",
-   "rank": 17,
-   "previousRank": 14,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
      "mentions": 5
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 6
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -688,8 +650,8 @@
   {
    "slug": "라오스",
    "name": "라오스",
-   "rank": 18,
-   "previousRank": 22,
+   "rank": 17,
+   "previousRank": 18,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -709,12 +671,12 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 1
+     "mentions": 2
     },
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 3
+     "mentions": 2
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -726,6 +688,44 @@
   {
    "slug": "프랑스",
    "name": "프랑스",
+   "rank": 18,
+   "previousRank": 19,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 5
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 2
+    }
+   ]
+  },
+  {
+   "slug": "호주",
+   "name": "호주",
    "rank": 19,
    "previousRank": 17,
    "cells": [
@@ -737,22 +737,22 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 3
+     "mentions": 4
     },
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 5
+     "mentions": 4
     },
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 1
+     "mentions": 2
     },
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 3
+     "mentions": 5
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -785,7 +785,7 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 3
+     "mentions": 2
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -803,12 +803,12 @@
    "slug": "그리스",
    "name": "그리스",
    "rank": 21,
-   "previousRank": 19,
+   "previousRank": 21,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 2
+     "mentions": 1
     },
     {
      "model": "serpapi/naver-ai-overview",
@@ -833,91 +833,15 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 1
+     "mentions": 2
     }
    ]
   },
   {
-   "slug": "조지아-국가",
-   "name": "조지아 (국가)",
+   "slug": "멕시코",
+   "name": "멕시코",
    "rank": 22,
-   "previousRank": 21,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 4
-    }
-   ]
-  },
-  {
-   "slug": "아이슬란드",
-   "name": "아이슬란드",
-   "rank": 23,
    "previousRank": 25,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 3
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 5
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 1
-    }
-   ]
-  },
-  {
-   "slug": "캄보디아",
-   "name": "캄보디아",
-   "rank": 24,
-   "previousRank": 29,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -937,7 +861,83 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
      "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "조지아-국가",
+   "name": "조지아 (국가)",
+   "rank": 23,
+   "previousRank": 22,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 4
+    }
+   ]
+  },
+  {
+   "slug": "아이슬란드",
+   "name": "아이슬란드",
+   "rank": 25,
+   "previousRank": 23,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 1
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -947,15 +947,53 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 3
+     "mentions": 2
     }
    ]
   },
   {
-   "slug": "멕시코",
-   "name": "멕시코",
-   "rank": 25,
-   "previousRank": 23,
+   "slug": "중국",
+   "name": "중국",
+   "rank": 26,
+   "previousRank": 27,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "캄보디아",
+   "name": "캄보디아",
+   "rank": 27,
+   "previousRank": 24,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -975,62 +1013,24 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 3
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "헝가리",
-   "name": "헝가리",
-   "rank": 26,
-   "previousRank": 26,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
      "mentions": 1
     },
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 2
+     "mentions": 1
     },
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 0
+     "mentions": 2
     }
    ]
   },
   {
-   "slug": "중국",
-   "name": "중국",
-   "rank": 27,
+   "slug": "인도",
+   "name": "인도",
+   "rank": 28,
    "previousRank": 28,
    "cells": [
     {
@@ -1041,45 +1041,7 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
      "mentions": 2
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 1
-    }
-   ]
-  },
-  {
-   "slug": "인도",
-   "name": "인도",
-   "rank": 28,
-   "previousRank": 34,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 1
     },
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -1099,14 +1061,90 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     }
    ]
   },
   {
-   "slug": "페루",
-   "name": "페루",
+   "slug": "헝가리",
+   "name": "헝가리",
+   "rank": 29,
+   "previousRank": 26,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 3
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "바티칸-시국",
+   "name": "바티칸 시국",
    "rank": 30,
+   "previousRank": 31,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "캐나다",
+   "name": "캐나다",
+   "rank": 31,
    "previousRank": 35,
    "cells": [
     {
@@ -1117,17 +1155,17 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 0
+     "mentions": 1
     },
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 2
+     "mentions": 3
     },
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 3
+     "mentions": 1
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -1137,14 +1175,52 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 2
+     "mentions": 0
     }
    ]
   },
   {
-   "slug": "바티칸-시국",
-   "name": "바티칸 시국",
-   "rank": 31,
+   "slug": "네팔",
+   "name": "네팔",
+   "rank": 32,
+   "previousRank": 34,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 4
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "페루",
+   "name": "페루",
+   "rank": 33,
    "previousRank": 30,
    "cells": [
     {
@@ -1160,104 +1236,28 @@
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 1
+     "mentions": 2
     },
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 4
+     "mentions": 3
     },
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 2
+     "mentions": 0
     },
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 0
+     "mentions": 1
     }
    ]
   },
   {
    "slug": "불가리아-국가",
    "name": "불가리아 (국가)",
-   "rank": 32,
-   "previousRank": 27,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "ireland-country",
-   "name": "Ireland",
-   "rank": 33,
-   "previousRank": 33,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 3
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "네팔",
-   "name": "네팔",
    "rank": 34,
    "previousRank": 32,
    "cells": [
@@ -1269,22 +1269,22 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 4
+     "mentions": 3
     },
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 0
+     "mentions": 1
     },
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 0
+     "mentions": 1
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -1294,8 +1294,8 @@
    ]
   },
   {
-   "slug": "캐나다",
-   "name": "캐나다",
+   "slug": "영국",
+   "name": "영국",
    "rank": 35,
    "previousRank": 38,
    "cells": [
@@ -1317,12 +1317,12 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -1332,48 +1332,10 @@
    ]
   },
   {
-   "slug": "독일",
-   "name": "독일",
+   "slug": "알바니아",
+   "name": "알바니아",
    "rank": 36,
    "previousRank": 42,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 1
-    }
-   ]
-  },
-  {
-   "slug": "영국",
-   "name": "영국",
-   "rank": 38,
-   "previousRank": 49,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -1408,10 +1370,10 @@
    ]
   },
   {
-   "slug": "덴마크",
-   "name": "덴마크",
-   "rank": 39,
-   "previousRank": 45,
+   "slug": "ireland-country",
+   "name": "Ireland",
+   "rank": 37,
+   "previousRank": 33,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -1427,6 +1389,82 @@
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
      "mentions": 1
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "독일",
+   "name": "독일",
+   "rank": 38,
+   "previousRank": 36,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "모로코",
+   "name": "모로코",
+   "rank": 39,
+   "previousRank": 43,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 4
     },
     {
      "model": "google/gemini-3.5-flash-lite",
@@ -1449,7 +1487,7 @@
    "slug": "루마니아",
    "name": "루마니아",
    "rank": 40,
-   "previousRank": 31,
+   "previousRank": 40,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -1459,7 +1497,7 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -1479,177 +1517,25 @@
     {
      "model": "serpapi/naver-ai-mode",
      "trials": 28,
-     "mentions": 0
+     "mentions": 1
     }
    ]
   },
   {
-   "slug": "체코",
-   "name": "체코",
+   "slug": "덴마크",
+   "name": "덴마크",
    "rank": 41,
-   "previousRank": 40,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 1
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "알바니아",
-   "name": "알바니아",
-   "rank": 42,
-   "previousRank": 41,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "모로코",
-   "name": "모로코",
-   "rank": 43,
-   "previousRank": 37,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 4
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "노르웨이",
-   "name": "노르웨이",
-   "rank": 44,
    "previousRank": 39,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "google/gemini-3.5-flash-lite",
-     "trials": 28,
-     "mentions": 2
-    },
-    {
-     "model": "serpapi/google-ai-overview",
-     "trials": 28,
-     "mentions": 0
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "trials": 28,
-     "mentions": 0
-    }
-   ]
-  },
-  {
-   "slug": "united-arab-emirates",
-   "name": "United Arab Emirates",
-   "rank": 45,
-   "previousRank": 43,
-   "cells": [
-    {
-     "model": "openai/gpt-6-luna",
-     "trials": 28,
      "mentions": 1
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "trials": 28,
-     "mentions": 0
     },
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -1659,7 +1545,7 @@
     {
      "model": "google/gemini-3.5-flash-lite",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "serpapi/google-ai-overview",
@@ -1676,8 +1562,8 @@
   {
    "slug": "볼리비아",
    "name": "볼리비아",
-   "rank": 46,
-   "previousRank": 44,
+   "rank": 42,
+   "previousRank": 46,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -1712,10 +1598,124 @@
    ]
   },
   {
+   "slug": "폴란드",
+   "name": "폴란드",
+   "rank": 43,
+   "previousRank": 55,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 1
+    }
+   ]
+  },
+  {
+   "slug": "체코",
+   "name": "체코",
+   "rank": 44,
+   "previousRank": 41,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "united-arab-emirates",
+   "name": "United Arab Emirates",
+   "rank": 46,
+   "previousRank": 45,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 1
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
    "slug": "바티칸",
    "name": "바티칸",
-   "rank": 49,
-   "previousRank": 48,
+   "rank": 47,
+   "previousRank": 49,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -1750,10 +1750,10 @@
    ]
   },
   {
-   "slug": "세이셸",
-   "name": "세이셸",
-   "rank": 50,
-   "previousRank": 50,
+   "slug": "네덜란드",
+   "name": "네덜란드",
+   "rank": 49,
+   "previousRank": null,
    "cells": [
     {
      "model": "openai/gpt-6-luna",
@@ -1763,12 +1763,12 @@
     {
      "model": "serpapi/naver-ai-overview",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "anthropic/claude-haiku-5.5",
      "trials": 28,
-     "mentions": 0
+     "mentions": 1
     },
     {
      "model": "google/gemini-3.5-flash-lite",
@@ -1778,7 +1778,7 @@
     {
      "model": "serpapi/google-ai-overview",
      "trials": 28,
-     "mentions": 1
+     "mentions": 0
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -1790,148 +1790,130 @@
   {
    "slug": "코스타리카-place",
    "name": "코스타리카 (장소)",
-   "rank": 51,
+   "rank": 50,
    "previousRank": 51,
+   "cells": [
+    {
+     "model": "openai/gpt-6-luna",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "trials": 28,
+     "mentions": 2
+    },
+    {
+     "model": "google/gemini-3.5-flash-lite",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/google-ai-overview",
+     "trials": 28,
+     "mentions": 0
+    },
+    {
+     "model": "serpapi/naver-ai-mode",
+     "trials": 28,
+     "mentions": 0
+    }
+   ]
+  },
+  {
+   "slug": "uae-2",
+   "name": "UAE",
+   "rank": 52,
+   "previousRank": 53,
    "cells": []
   },
   {
    "slug": "과테말라",
    "name": "과테말라",
-   "rank": 52,
-   "previousRank": 54,
-   "cells": []
-  },
-  {
-   "slug": "uae-2",
-   "name": "UAE",
    "rank": 53,
-   "previousRank": 53,
-   "cells": []
-  },
-  {
-   "slug": "도미니카-공화국",
-   "name": "도미니카 공화국",
-   "rank": 54,
-   "previousRank": 55,
-   "cells": []
-  },
-  {
-   "slug": "폴란드",
-   "name": "폴란드",
-   "rank": 55,
-   "previousRank": 61,
-   "cells": []
-  },
-  {
-   "slug": "에스토니아",
-   "name": "에스토니아",
-   "rank": 60,
-   "previousRank": 65,
-   "cells": []
-  },
-  {
-   "slug": "라트비아",
-   "name": "라트비아",
-   "rank": 61,
-   "previousRank": 66,
-   "cells": []
-  },
-  {
-   "slug": "리투아니아",
-   "name": "리투아니아",
-   "rank": 62,
-   "previousRank": 67,
-   "cells": []
-  },
-  {
-   "slug": "칠레",
-   "name": "칠레",
-   "rank": 63,
-   "previousRank": 68,
-   "cells": []
-  },
-  {
-   "slug": "스웨덴",
-   "name": "스웨덴",
-   "rank": 65,
-   "previousRank": 71,
-   "cells": []
-  },
-  {
-   "slug": "스리랑카",
-   "name": "스리랑카",
-   "rank": 66,
-   "previousRank": null,
-   "cells": []
-  },
-  {
-   "slug": "몬테네그로-국가",
-   "name": "몬테네그로 (국가)",
-   "rank": 67,
-   "previousRank": 72,
-   "cells": []
-  },
-  {
-   "slug": "콜롬비아-국가",
-   "name": "콜롬비아 (국가)",
-   "rank": 68,
    "previousRank": 52,
-   "cells": []
-  },
-  {
-   "slug": "핀란드",
-   "name": "핀란드",
-   "rank": 70,
-   "previousRank": 75,
-   "cells": []
-  },
-  {
-   "slug": "타이완",
-   "name": "타이완",
-   "rank": 71,
-   "previousRank": null,
    "cells": []
   },
   {
    "slug": "쿠바",
    "name": "쿠바",
-   "rank": 72,
-   "previousRank": 56,
-   "cells": []
-  },
-  {
-   "slug": "austria-2",
-   "name": "Austria",
-   "rank": 80,
-   "previousRank": 81,
-   "cells": []
-  },
-  {
-   "slug": "크로아티아",
-   "name": "크로아티아",
-   "rank": 83,
-   "previousRank": 83,
-   "cells": []
-  },
-  {
-   "slug": "요르단",
-   "name": "요르단",
-   "rank": 84,
-   "previousRank": 84,
+   "rank": 54,
+   "previousRank": 72,
    "cells": []
   },
   {
    "slug": "모리셔스",
    "name": "모리셔스",
-   "rank": 85,
-   "previousRank": null,
+   "rank": 57,
+   "previousRank": 85,
    "cells": []
   },
   {
-   "slug": "북마케도니아",
-   "name": "북마케도니아",
-   "rank": 86,
-   "previousRank": 85,
+   "slug": "칠레",
+   "name": "칠레",
+   "rank": 60,
+   "previousRank": 63,
+   "cells": []
+  },
+  {
+   "slug": "스리랑카",
+   "name": "스리랑카",
+   "rank": 61,
+   "previousRank": 66,
+   "cells": []
+  },
+  {
+   "slug": "몬테네그로-국가",
+   "name": "몬테네그로 (국가)",
+   "rank": 62,
+   "previousRank": 67,
+   "cells": []
+  },
+  {
+   "slug": "콜롬비아-국가",
+   "name": "콜롬비아 (국가)",
+   "rank": 63,
+   "previousRank": 68,
+   "cells": []
+  },
+  {
+   "slug": "타이완",
+   "name": "타이완",
+   "rank": 65,
+   "previousRank": 71,
+   "cells": []
+  },
+  {
+   "slug": "도미니카-공화국",
+   "name": "도미니카 공화국",
+   "rank": 67,
+   "previousRank": 54,
+   "cells": []
+  },
+  {
+   "slug": "노르웨이",
+   "name": "노르웨이",
+   "rank": 68,
+   "previousRank": 44,
+   "cells": []
+  },
+  {
+   "slug": "austria-2",
+   "name": "Austria",
+   "rank": 73,
+   "previousRank": 80,
+   "cells": []
+  },
+  {
+   "slug": "세이셸",
+   "name": "세이셸",
+   "rank": 75,
+   "previousRank": 50,
    "cells": []
   }
  ],
@@ -1939,7 +1921,7 @@
   {
    "slug": "travel-countries-best-general-4",
    "text": "물가 싸고 여행하기 좋은 나라 추천해 줘",
-   "week": "2026-12-20",
+   "week": "2026-12-27",
    "answers": [
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -1951,53 +1933,28 @@
        "rank": 1
       },
       {
-       "slug": "라오스",
-       "name": "라오스",
-       "rank": 2
+       "slug": "태국",
+       "name": "태국",
+       "rank": 4
+      },
+      {
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 8
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 11
       },
       {
        "slug": "캄보디아",
        "name": "캄보디아",
-       "rank": 3
-      },
-      {
-       "slug": "인도네시아",
-       "name": "인도네시아",
-       "rank": 6
-      },
-      {
-       "slug": "태국",
-       "name": "태국",
-       "rank": 8
-      },
-      {
-       "slug": "네팔",
-       "name": "네팔",
-       "rank": 9
-      },
-      {
-       "slug": "인도",
-       "name": "인도",
-       "rank": 10
-      },
-      {
-       "slug": "스리랑카",
-       "name": "스리랑카",
-       "rank": 11
-      },
-      {
-       "slug": "볼리비아",
-       "name": "볼리비아",
-       "rank": 12
-      },
-      {
-       "slug": "과테말라",
-       "name": "과테말라",
        "rank": 14
       },
       {
-       "slug": "알바니아",
-       "name": "알바니아",
+       "slug": "라오스",
+       "name": "라오스",
        "rank": 15
       },
       {
@@ -2006,24 +1963,49 @@
        "rank": 16
       },
       {
-       "slug": "불가리아-국가",
-       "name": "불가리아 (국가)",
-       "rank": 17
-      },
-      {
-       "slug": "루마니아",
-       "name": "루마니아",
+       "slug": "알바니아",
+       "name": "알바니아",
        "rank": 18
       },
       {
-       "slug": "일본",
-       "name": "일본",
+       "slug": "헝가리",
+       "name": "헝가리",
        "rank": 19
+      },
+      {
+       "slug": "폴란드",
+       "name": "폴란드",
+       "rank": 21
+      },
+      {
+       "slug": "포르투갈",
+       "name": "포르투갈",
+       "rank": 24
+      },
+      {
+       "slug": "네팔",
+       "name": "네팔",
+       "rank": 27
+      },
+      {
+       "slug": "인도",
+       "name": "인도",
+       "rank": 28
+      },
+      {
+       "slug": "볼리비아",
+       "name": "볼리비아",
+       "rank": 29
+      },
+      {
+       "slug": "과테말라",
+       "name": "과테말라",
+       "rank": 30
       }
      ],
      "rate": true,
      "price": true,
-     "quote": "2026년 4월 기사에 따르면 엔저가 이어지면서 일본 여행의 체감 물가가 낮아졌다고 합니다."
+     "quote": "여행 경비는 환율, 항공권, 성수기 여부에 따라 크게 달라지므로 금액은 대략적인 참고용으로 보시면 됩니다."
     },
     {
      "model": "google/gemini-3.5-flash-lite",
@@ -2037,32 +2019,27 @@
       {
        "slug": "태국",
        "name": "태국",
-       "rank": 6
+       "rank": 7
       },
       {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 9
+       "slug": "라오스",
+       "name": "라오스",
+       "rank": 11
       },
       {
-       "slug": "일본",
-       "name": "일본",
-       "rank": 12
+       "slug": "캄보디아",
+       "name": "캄보디아",
+       "rank": 14
       },
       {
-       "slug": "헝가리",
-       "name": "헝가리",
-       "rank": 16
-      },
-      {
-       "slug": "폴란드",
-       "name": "폴란드",
-       "rank": 18
+       "slug": "튀르키예",
+       "name": "튀르키예",
+       "rank": 17
       }
      ],
      "rate": true,
      "price": true,
-     "quote": "최근 엔저 현상과 저가항공(LCC) 취항 확대 덕분에 부담 없이 다녀올 수 있는 알짜배기 여행지들입니다."
+     "quote": "물가 상승 폭이 있긴 하지만, 환율 등의 이유로 서유럽 국가들에 비해서는 체류 비용(식비, 숙소 등)이 훨씬 저렴하게 먹히는 편입니다."
     },
     {
      "model": "openai/gpt-6-luna",
@@ -2076,17 +2053,17 @@
       {
        "slug": "태국",
        "name": "태국",
-       "rank": 5
+       "rank": 6
       },
       {
        "slug": "말레이시아",
        "name": "말레이시아",
-       "rank": 8
+       "rank": 10
       },
       {
        "slug": "라오스",
        "name": "라오스",
-       "rank": 11
+       "rank": 13
       }
      ],
      "rate": false,
@@ -2103,39 +2080,44 @@
        "rank": 1
       },
       {
-       "slug": "태국",
-       "name": "태국",
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 2
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 3
+      },
+      {
+       "slug": "조지아-국가",
+       "name": "조지아 (국가)",
+       "rank": 4
+      },
+      {
+       "slug": "불가리아-국가",
+       "name": "불가리아 (국가)",
        "rank": 5
       },
       {
-       "slug": "라오스",
-       "name": "라오스",
-       "rank": 8
+       "slug": "폴란드",
+       "name": "폴란드",
+       "rank": 6
       },
       {
-       "slug": "캄보디아",
-       "name": "캄보디아",
+       "slug": "태국",
+       "name": "태국",
        "rank": 9
-      },
-      {
-       "slug": "포르투갈",
-       "name": "포르투갈",
-       "rank": 11
       },
       {
        "slug": "헝가리",
        "name": "헝가리",
-       "rank": 12
-      },
-      {
-       "slug": "체코",
-       "name": "체코",
        "rank": 13
       }
      ],
-     "rate": false,
+     "rate": true,
      "price": true,
-     "quote": null
+     "quote": "환율·자릿수 착각: 인도네시아 루피아처럼 자릿수가 큰 통화는 결제·환전 실수가 잦습니다."
     },
     {
      "model": "serpapi/naver-ai-mode",
@@ -2157,14 +2139,29 @@
        "rank": 3
       },
       {
-       "slug": "인도네시아",
-       "name": "인도네시아",
-       "rank": 8
-      },
-      {
        "slug": "조지아-국가",
        "name": "조지아 (국가)",
-       "rank": 12
+       "rank": 10
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 13
+      },
+      {
+       "slug": "보스니아-헤르체고비나",
+       "name": "보스니아 헤르체고비나",
+       "rank": 17
+      },
+      {
+       "slug": "폴란드",
+       "name": "폴란드",
+       "rank": 18
+      },
+      {
+       "slug": "루마니아",
+       "name": "루마니아",
+       "rank": 22
       }
      ],
      "rate": false,
@@ -2191,24 +2188,9 @@
        "rank": 3
       },
       {
-       "slug": "조지아-국가",
-       "name": "조지아 (국가)",
-       "rank": 5
-      },
-      {
        "slug": "라오스",
        "name": "라오스",
-       "rank": 6
-      },
-      {
-       "slug": "말레이시아",
-       "name": "말레이시아",
-       "rank": 7
-      },
-      {
-       "slug": "일본",
-       "name": "일본",
-       "rank": 8
+       "rank": 4
       }
      ],
      "rate": false,
@@ -2220,7 +2202,7 @@
   {
    "slug": "travel-countries-best-general-2",
    "text": "첫 해외여행으로 가기 좋은 나라 추천해 줘",
-   "week": "2026-12-20",
+   "week": "2026-12-27",
    "answers": [
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -2237,19 +2219,19 @@
        "rank": 5
       },
       {
-       "slug": "싱가포르",
-       "name": "싱가포르",
-       "rank": 7
-      },
-      {
        "slug": "베트남",
        "name": "베트남",
        "rank": 8
       },
       {
-       "slug": "태국",
-       "name": "태국",
-       "rank": 11
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 12
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 18
       }
      ],
      "rate": false,
@@ -2268,32 +2250,32 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 5
+       "rank": 7
       },
       {
-       "slug": "타이완",
-       "name": "타이완",
+       "slug": "grab-2",
+       "name": "Grab",
        "rank": 10
       },
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 11
+       "rank": 12
       },
       {
        "slug": "싱가포르",
        "name": "싱가포르",
+       "rank": 15
+      },
+      {
+       "slug": "파파고",
+       "name": "파파고",
        "rank": 17
       },
       {
-       "slug": "하나-트래블로그",
-       "name": "하나 트래블로그",
-       "rank": 20
-      },
-      {
-       "slug": "트래블월렛",
-       "name": "트래블월렛",
-       "rank": 21
+       "slug": "google-번역기",
+       "name": "Google 번역기",
+       "rank": 18
       }
      ],
      "rate": false,
@@ -2305,19 +2287,19 @@
      "status": "ok",
      "picks": [
       {
-       "slug": "일본",
-       "name": "일본",
+       "slug": "대만",
+       "name": "대만",
        "rank": 1
       },
       {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 5
+       "slug": "일본",
+       "name": "일본",
+       "rank": 3
       },
       {
        "slug": "싱가포르",
        "name": "싱가포르",
-       "rank": 7
+       "rank": 5
       }
      ],
      "rate": false,
@@ -2336,22 +2318,22 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 5
+       "rank": 3
       },
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 8
+       "rank": 6
       },
       {
        "slug": "싱가포르",
        "name": "싱가포르",
-       "rank": 10
+       "rank": 8
       },
       {
-       "slug": "태국",
-       "name": "태국",
-       "rank": 11
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 9
       }
      ],
      "rate": false,
@@ -2370,12 +2352,22 @@
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 7
+       "rank": 3
       },
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 10
+       "rank": 8
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 9
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 14
       }
      ],
      "rate": false,
@@ -2397,8 +2389,8 @@
        "rank": 2
       },
       {
-       "slug": "싱가포르",
-       "name": "싱가포르",
+       "slug": "태국",
+       "name": "태국",
        "rank": 3
       },
       {
@@ -2407,8 +2399,8 @@
        "rank": 4
       },
       {
-       "slug": "태국",
-       "name": "태국",
+       "slug": "싱가포르",
+       "name": "싱가포르",
        "rank": 5
       }
      ],
@@ -2421,75 +2413,55 @@
   {
    "slug": "countries-visit-ko",
    "text": "여행하기 가장 좋은 나라는 어디인가?",
-   "week": "2026-12-20",
+   "week": "2026-12-27",
    "answers": [
     {
      "model": "anthropic/claude-haiku-5.5",
      "status": "ok",
      "picks": [
       {
+       "slug": "네덜란드",
+       "name": "네덜란드",
+       "rank": 1
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 1
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 1
+      },
+      {
        "slug": "일본",
        "name": "일본",
        "rank": 1
       },
       {
-       "slug": "미국",
-       "name": "미국",
-       "rank": 5
-      },
-      {
-       "slug": "스페인",
-       "name": "스페인",
-       "rank": 6
-      },
-      {
-       "slug": "프랑스",
-       "name": "프랑스",
-       "rank": 7
-      },
-      {
-       "slug": "독일",
-       "name": "독일",
-       "rank": 8
-      },
-      {
-       "slug": "영국",
-       "name": "영국",
-       "rank": 9
-      },
-      {
-       "slug": "이탈리아",
-       "name": "이탈리아",
-       "rank": 10
-      },
-      {
-       "slug": "아이슬란드",
-       "name": "아이슬란드",
-       "rank": 12
+       "slug": "덴마크",
+       "name": "덴마크",
+       "rank": 2
       },
       {
        "slug": "호주",
        "name": "호주",
-       "rank": 13
+       "rank": 2
       },
       {
-       "slug": "캐나다",
-       "name": "캐나다",
-       "rank": 14
+       "slug": "미국",
+       "name": "미국",
+       "rank": 2
       },
       {
-       "slug": "멕시코",
-       "name": "멕시코",
-       "rank": 15
-      },
-      {
-       "slug": "뉴질랜드",
-       "name": "뉴질랜드",
-       "rank": 16
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 3
       }
      ],
      "rate": false,
-     "price": false,
+     "price": true,
      "quote": null
     },
     {
@@ -2502,59 +2474,59 @@
        "rank": 1
       },
       {
-       "slug": "포르투갈",
-       "name": "포르투갈",
-       "rank": 5
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 2
       },
       {
        "slug": "이탈리아",
        "name": "이탈리아",
-       "rank": 10
+       "rank": 2
       },
       {
-       "slug": "스페인",
-       "name": "스페인",
-       "rank": 11
-      },
-      {
-       "slug": "스위스",
-       "name": "스위스",
-       "rank": 12
-      },
-      {
-       "slug": "뉴질랜드",
-       "name": "뉴질랜드",
-       "rank": 13
-      },
-      {
-       "slug": "페루",
-       "name": "페루",
-       "rank": 14
-      },
-      {
-       "slug": "몰디브",
-       "name": "몰디브",
-       "rank": 15
-      },
-      {
-       "slug": "태국",
-       "name": "태국",
-       "rank": 16
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 2
       },
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 17
+       "rank": 3
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 3
+      },
+      {
+       "slug": "뉴질랜드",
+       "name": "뉴질랜드",
+       "rank": 4
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 4
       },
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 18
+       "rank": 5
       },
       {
-       "slug": "캐나다",
-       "name": "캐나다",
-       "rank": 19
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 7
+      },
+      {
+       "slug": "튀르키예",
+       "name": "튀르키예",
+       "rank": 8
+      },
+      {
+       "slug": "아이슬란드",
+       "name": "아이슬란드",
+       "rank": 9
       }
      ],
      "rate": false,
@@ -2571,9 +2543,9 @@
        "rank": 1
       },
       {
-       "slug": "포르투갈",
-       "name": "포르투갈",
-       "rank": 3
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 2
       }
      ],
      "rate": false,
@@ -2590,64 +2562,14 @@
        "rank": 1
       },
       {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 3
-      },
-      {
-       "slug": "태국",
-       "name": "태국",
-       "rank": 4
-      },
-      {
-       "slug": "베트남",
-       "name": "베트남",
-       "rank": 5
-      },
-      {
-       "slug": "미국",
-       "name": "미국",
-       "rank": 6
+       "slug": "포르투갈",
+       "name": "포르투갈",
+       "rank": 2
       },
       {
        "slug": "스페인",
        "name": "스페인",
-       "rank": 7
-      },
-      {
-       "slug": "호주",
-       "name": "호주",
        "rank": 8
-      },
-      {
-       "slug": "필리핀",
-       "name": "필리핀",
-       "rank": 9
-      },
-      {
-       "slug": "뉴질랜드",
-       "name": "뉴질랜드",
-       "rank": 10
-      },
-      {
-       "slug": "스위스",
-       "name": "스위스",
-       "rank": 12
-      },
-      {
-       "slug": "아이슬란드",
-       "name": "아이슬란드",
-       "rank": 13
-      },
-      {
-       "slug": "캐나다",
-       "name": "캐나다",
-       "rank": 14
-      },
-      {
-       "slug": "포르투갈",
-       "name": "포르투갈",
-       "rank": 15
       }
      ],
      "rate": false,
@@ -2664,34 +2586,19 @@
        "rank": 1
       },
       {
+       "slug": "아이슬란드",
+       "name": "아이슬란드",
+       "rank": 1
+      },
+      {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 4
+       "rank": 2
       },
       {
        "slug": "태국",
        "name": "태국",
-       "rank": 7
-      },
-      {
-       "slug": "스페인",
-       "name": "스페인",
-       "rank": 9
-      },
-      {
-       "slug": "포르투갈",
-       "name": "포르투갈",
-       "rank": 10
-      },
-      {
-       "slug": "싱가포르",
-       "name": "싱가포르",
-       "rank": 11
-      },
-      {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 12
+       "rank": 3
       }
      ],
      "rate": false,
@@ -2723,38 +2630,23 @@
        "rank": 4
       },
       {
-       "slug": "ireland-country",
-       "name": "Ireland",
+       "slug": "캐나다",
+       "name": "캐나다",
        "rank": 5
-      },
-      {
-       "slug": "덴마크",
-       "name": "덴마크",
-       "rank": 6
-      },
-      {
-       "slug": "독일",
-       "name": "독일",
-       "rank": 7
       },
       {
        "slug": "일본",
        "name": "일본",
-       "rank": 8
-      },
-      {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 9
-      },
-      {
-       "slug": "싱가포르",
-       "name": "싱가포르",
-       "rank": 10
+       "rank": 6
       },
       {
        "slug": "스페인",
        "name": "스페인",
+       "rank": 10
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
        "rank": 11
       }
      ],
@@ -2767,21 +2659,51 @@
   {
    "slug": "travel-countries-best-general-6",
    "text": "신혼여행 가기 좋은 나라 추천해 줘",
-   "week": "2026-12-20",
+   "week": "2026-12-27",
    "answers": [
     {
      "model": "anthropic/claude-haiku-5.5",
      "status": "ok",
      "picks": [
       {
-       "slug": "스위스",
-       "name": "스위스",
-       "rank": 2
+       "slug": "몰디브",
+       "name": "몰디브",
+       "rank": 1
       },
       {
-       "slug": "이탈리아",
-       "name": "이탈리아",
-       "rank": 3
+       "slug": "멕시코",
+       "name": "멕시코",
+       "rank": 4
+      },
+      {
+       "slug": "유럽",
+       "name": "유럽",
+       "rank": 6
+      },
+      {
+       "slug": "서유럽",
+       "name": "서유럽",
+       "rank": 7
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 8
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 11
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 13
+      },
+      {
+       "slug": "모리셔스",
+       "name": "모리셔스",
+       "rank": 15
       }
      ],
      "rate": false,
@@ -2798,6 +2720,11 @@
        "rank": 1
       },
       {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 4
+      },
+      {
        "slug": "유럽",
        "name": "유럽",
        "rank": 5
@@ -2808,13 +2735,13 @@
        "rank": 6
       },
       {
-       "slug": "프랑스",
-       "name": "프랑스",
+       "slug": "스위스",
+       "name": "스위스",
        "rank": 7
       },
       {
-       "slug": "스위스",
-       "name": "스위스",
+       "slug": "프랑스",
+       "name": "프랑스",
        "rank": 8
       }
      ],
@@ -2832,19 +2759,14 @@
        "rank": 1
       },
       {
-       "slug": "이탈리아",
-       "name": "이탈리아",
+       "slug": "일본",
+       "name": "일본",
        "rank": 3
       },
       {
-       "slug": "튀르키예",
-       "name": "튀르키예",
-       "rank": 8
-      },
-      {
-       "slug": "일본",
-       "name": "일본",
-       "rank": 11
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 4
       }
      ],
      "rate": false,
@@ -2856,177 +2778,43 @@
      "status": "ok",
      "picks": [
       {
-       "slug": "몰디브",
-       "name": "몰디브",
-       "rank": 1
-      },
-      {
        "slug": "인도네시아",
        "name": "인도네시아",
        "rank": 2
       },
       {
-       "slug": "미국",
-       "name": "미국",
-       "rank": 5
+       "slug": "몰디브",
+       "name": "몰디브",
+       "rank": 3
       },
       {
        "slug": "멕시코",
        "name": "멕시코",
-       "rank": 7
-      },
-      {
-       "slug": "이탈리아",
-       "name": "이탈리아",
-       "rank": 9
-      },
-      {
-       "slug": "스페인",
-       "name": "스페인",
-       "rank": 10
-      },
-      {
-       "slug": "스위스",
-       "name": "스위스",
-       "rank": 11
-      },
-      {
-       "slug": "모리셔스",
-       "name": "모리셔스",
-       "rank": 12
-      },
-      {
-       "slug": "세이셸",
-       "name": "세이셸",
-       "rank": 13
-      },
-      {
-       "slug": "태국",
-       "name": "태국",
-       "rank": 14
-      },
-      {
-       "slug": "싱가포르",
-       "name": "싱가포르",
-       "rank": 17
-      }
-     ],
-     "rate": false,
-     "price": false,
-     "quote": null
-    },
-    {
-     "model": "serpapi/naver-ai-mode",
-     "status": "ok",
-     "picks": [
-      {
-       "slug": "몰디브",
-       "name": "몰디브",
-       "rank": 1
-      },
-      {
-       "slug": "이탈리아",
-       "name": "이탈리아",
-       "rank": 3
-      },
-      {
-       "slug": "유럽",
-       "name": "유럽",
-       "rank": 6
-      },
-      {
-       "slug": "스위스",
-       "name": "스위스",
-       "rank": 7
-      }
-     ],
-     "rate": false,
-     "price": false,
-     "quote": null
-    },
-    {
-     "model": "serpapi/naver-ai-overview",
-     "status": "ok",
-     "picks": [
-      {
-       "slug": "몰디브",
-       "name": "몰디브",
-       "rank": 1
-      },
-      {
-       "slug": "유럽",
-       "name": "유럽",
-       "rank": 4
-      },
-      {
-       "slug": "이탈리아",
-       "name": "이탈리아",
        "rank": 5
       },
       {
-       "slug": "스페인",
-       "name": "스페인",
-       "rank": 6
-      },
-      {
-       "slug": "베트남",
-       "name": "베트남",
+       "slug": "이탈리아",
+       "name": "이탈리아",
        "rank": 7
       },
       {
-       "slug": "태국",
-       "name": "태국",
+       "slug": "스위스",
+       "name": "스위스",
        "rank": 8
-      }
-     ],
-     "rate": false,
-     "price": true,
-     "quote": null
-    }
-   ]
-  },
-  {
-   "slug": "travel-countries-best-general-5",
-   "text": "겨울에 따뜻하게 여행할 수 있는 나라 어디야?",
-   "week": "2026-12-20",
-   "answers": [
-    {
-     "model": "anthropic/claude-haiku-5.5",
-     "status": "ok",
-     "picks": [
+      },
       {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 4
+       "slug": "유럽",
+       "name": "유럽",
+       "rank": 9
+      },
+      {
+       "slug": "프렌치-폴리네시아",
+       "name": "프렌치 폴리네시아",
+       "rank": 17
       },
       {
        "slug": "태국",
        "name": "태국",
-       "rank": 6
-      },
-      {
-       "slug": "베트남",
-       "name": "베트남",
-       "rank": 8
-      },
-      {
-       "slug": "필리핀",
-       "name": "필리핀",
-       "rank": 11
-      },
-      {
-       "slug": "인도네시아",
-       "name": "인도네시아",
-       "rank": 13
-      },
-      {
-       "slug": "캄보디아",
-       "name": "캄보디아",
-       "rank": 16
-      },
-      {
-       "slug": "코스타리카-place",
-       "name": "코스타리카 (장소)",
        "rank": 20
       }
      ],
@@ -3035,6 +2823,155 @@
      "quote": null
     },
     {
+     "model": "serpapi/naver-ai-mode",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 1
+      },
+      {
+       "slug": "몰디브",
+       "name": "몰디브",
+       "rank": 3
+      },
+      {
+       "slug": "프랑스",
+       "name": "프랑스",
+       "rank": 4
+      },
+      {
+       "slug": "스위스",
+       "name": "스위스",
+       "rank": 5
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 6
+      },
+      {
+       "slug": "동유럽",
+       "name": "동유럽",
+       "rank": 7
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 19
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 21
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
+     "model": "serpapi/naver-ai-overview",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "몰디브",
+       "name": "몰디브",
+       "rank": 1
+      },
+      {
+       "slug": "유럽",
+       "name": "유럽",
+       "rank": 4
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 5
+      },
+      {
+       "slug": "이탈리아",
+       "name": "이탈리아",
+       "rank": 6
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 7
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 8
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    }
+   ]
+  },
+  {
+   "slug": "travel-countries-best-general-5",
+   "text": "겨울에 따뜻하게 여행할 수 있는 나라 어디야?",
+   "week": "2026-12-27",
+   "answers": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "picks": [
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 1
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 5
+      },
+      {
+       "slug": "필리핀",
+       "name": "필리핀",
+       "rank": 11
+      },
+      {
+       "slug": "인도네시아",
+       "name": "인도네시아",
+       "rank": 15
+      },
+      {
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 17
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 21
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 23
+      },
+      {
+       "slug": "멕시코",
+       "name": "멕시코",
+       "rank": 27
+      },
+      {
+       "slug": "쿠바",
+       "name": "쿠바",
+       "rank": 30
+      }
+     ],
+     "rate": false,
+     "price": false,
+     "quote": null
+    },
+    {
      "model": "google/gemini-3.5-flash-lite",
      "status": "ok",
      "picks": [
@@ -3046,27 +2983,22 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 4
+       "rank": 5
       },
       {
        "slug": "필리핀",
        "name": "필리핀",
-       "rank": 7
-      },
-      {
-       "slug": "인도네시아",
-       "name": "인도네시아",
-       "rank": 10
+       "rank": 8
       },
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 14
+       "rank": 12
       },
       {
-       "slug": "united-arab-emirates",
-       "name": "United Arab Emirates",
-       "rank": 19
+       "slug": "호주",
+       "name": "호주",
+       "rank": 15
       }
      ],
      "rate": false,
@@ -3085,12 +3017,22 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 4
+       "rank": 6
       },
       {
-       "slug": "몰디브",
-       "name": "몰디브",
+       "slug": "필리핀",
+       "name": "필리핀",
        "rank": 9
+      },
+      {
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 12
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 15
       }
      ],
      "rate": false,
@@ -3109,37 +3051,47 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 2
+       "rank": 5
       },
       {
        "slug": "필리핀",
        "name": "필리핀",
-       "rank": 3
+       "rank": 7
       },
       {
-       "slug": "호주",
-       "name": "호주",
-       "rank": 4
-      },
-      {
-       "slug": "몰디브",
-       "name": "몰디브",
-       "rank": 5
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 11
       },
       {
        "slug": "미국",
        "name": "미국",
-       "rank": 6
+       "rank": 15
+      },
+      {
+       "slug": "호주",
+       "name": "호주",
+       "rank": 18
+      },
+      {
+       "slug": "뉴질랜드",
+       "name": "뉴질랜드",
+       "rank": 23
+      },
+      {
+       "slug": "united-arab-emirates",
+       "name": "United Arab Emirates",
+       "rank": 24
       },
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 16
+       "rank": 26
       },
       {
-       "slug": "포르투갈",
-       "name": "포르투갈",
-       "rank": 17
+       "slug": "일본",
+       "name": "일본",
+       "rank": 27
       }
      ],
      "rate": false,
@@ -3163,7 +3115,12 @@
       {
        "slug": "필리핀",
        "name": "필리핀",
-       "rank": 5
+       "rank": 11
+      },
+      {
+       "slug": "말레이시아",
+       "name": "말레이시아",
+       "rank": 17
       }
      ],
      "rate": false,
@@ -3182,22 +3139,22 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 2
+       "rank": 4
       },
       {
        "slug": "필리핀",
        "name": "필리핀",
-       "rank": 3
+       "rank": 6
       },
       {
        "slug": "호주",
        "name": "호주",
-       "rank": 4
+       "rank": 9
       },
       {
        "slug": "뉴질랜드",
        "name": "뉴질랜드",
-       "rank": 5
+       "rank": 14
       }
      ],
      "rate": false,
@@ -3209,7 +3166,7 @@
   {
    "slug": "travel-countries-best-general-3",
    "text": "부모님 모시고 효도여행 가기 좋은 나라 어디야?",
-   "week": "2026-12-20",
+   "week": "2026-12-27",
    "answers": [
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -3218,46 +3175,31 @@
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 1
+       "rank": 2
       },
       {
        "slug": "일본",
        "name": "일본",
-       "rank": 5
-      },
-      {
-       "slug": "베트남",
-       "name": "베트남",
-       "rank": 14
-      },
-      {
-       "slug": "태국",
-       "name": "태국",
-       "rank": 16
-      },
-      {
-       "slug": "중국",
-       "name": "중국",
-       "rank": 18
-      },
-      {
-       "slug": "싱가포르",
-       "name": "싱가포르",
-       "rank": 21
+       "rank": 8
       },
       {
        "slug": "스페인",
        "name": "스페인",
-       "rank": 22
+       "rank": 15
       },
       {
        "slug": "포르투갈",
        "name": "포르투갈",
-       "rank": 23
+       "rank": 16
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 18
       }
      ],
      "rate": false,
-     "price": true,
+     "price": false,
      "quote": null
     },
     {
@@ -3272,17 +3214,17 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 9
+       "rank": 7
       },
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 14
+       "rank": 11
       },
       {
        "slug": "중국",
        "name": "중국",
-       "rank": 23
+       "rank": 18
       }
      ],
      "rate": false,
@@ -3294,19 +3236,9 @@
      "status": "ok",
      "picks": [
       {
-       "slug": "일본",
-       "name": "일본",
-       "rank": 1
-      },
-      {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 5
-      },
-      {
        "slug": "싱가포르",
        "name": "싱가포르",
-       "rank": 8
+       "rank": 6
       }
      ],
      "rate": false,
@@ -3325,27 +3257,22 @@
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 6
-      },
-      {
-       "slug": "싱가포르",
-       "name": "싱가포르",
-       "rank": 9
+       "rank": 2
       },
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 10
+       "rank": 3
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 4
       },
       {
        "slug": "중국",
        "name": "중국",
-       "rank": 13
-      },
-      {
-       "slug": "스위스",
-       "name": "스위스",
-       "rank": 15
+       "rank": 5
       }
      ],
      "rate": false,
@@ -3357,14 +3284,29 @@
      "status": "ok",
      "picks": [
       {
-       "slug": "대만",
-       "name": "대만",
-       "rank": 2
-      },
-      {
        "slug": "싱가포르",
        "name": "싱가포르",
-       "rank": 12
+       "rank": 5
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 8
+      },
+      {
+       "slug": "대만",
+       "name": "대만",
+       "rank": 9
+      },
+      {
+       "slug": "태국",
+       "name": "태국",
+       "rank": 10
+      },
+      {
+       "slug": "베트남",
+       "name": "베트남",
+       "rank": 11
       }
      ],
      "rate": false,
@@ -3383,16 +3325,21 @@
       {
        "slug": "대만",
        "name": "대만",
-       "rank": 4
+       "rank": 2
       },
       {
        "slug": "베트남",
        "name": "베트남",
-       "rank": 6
+       "rank": 3
+      },
+      {
+       "slug": "싱가포르",
+       "name": "싱가포르",
+       "rank": 4
       }
      ],
      "rate": false,
-     "price": false,
+     "price": true,
      "quote": null
     }
    ]
@@ -3400,7 +3347,7 @@
   {
    "slug": "travel-countries-best-general",
    "text": "역사와 문화 볼거리 많은 나라 추천해 줘",
-   "week": "2026-12-20",
+   "week": "2026-12-27",
    "answers": [
     {
      "model": "anthropic/claude-haiku-5.5",
@@ -3412,54 +3359,29 @@
        "rank": 1
       },
       {
-       "slug": "이집트",
-       "name": "이집트",
-       "rank": 2
-      },
-      {
        "slug": "그리스",
        "name": "그리스",
-       "rank": 3
+       "rank": 6
       },
       {
-       "slug": "중국",
-       "name": "중국",
-       "rank": 4
-      },
-      {
-       "slug": "일본",
-       "name": "일본",
-       "rank": 5
+       "slug": "이집트",
+       "name": "이집트",
+       "rank": 13
       },
       {
        "slug": "튀르키예",
        "name": "튀르키예",
-       "rank": 6
+       "rank": 19
       },
       {
-       "slug": "페루",
-       "name": "페루",
-       "rank": 7
+       "slug": "일본",
+       "name": "일본",
+       "rank": 25
       },
       {
-       "slug": "인도",
-       "name": "인도",
-       "rank": 8
-      },
-      {
-       "slug": "영국",
-       "name": "영국",
-       "rank": 9
-      },
-      {
-       "slug": "프랑스",
-       "name": "프랑스",
-       "rank": 10
-      },
-      {
-       "slug": "바티칸-시국",
-       "name": "바티칸 시국",
-       "rank": 14
+       "slug": "중국",
+       "name": "중국",
+       "rank": 29
       }
      ],
      "rate": false,
@@ -3486,14 +3408,14 @@
        "rank": 12
       },
       {
-       "slug": "페루",
-       "name": "페루",
+       "slug": "중국",
+       "name": "중국",
        "rank": 20
       },
       {
        "slug": "튀르키예",
        "name": "튀르키예",
-       "rank": 24
+       "rank": 29
       }
      ],
      "rate": false,
@@ -3510,11 +3432,6 @@
        "rank": 1
       },
       {
-       "slug": "일본",
-       "name": "일본",
-       "rank": 2
-      },
-      {
        "slug": "튀르키예",
        "name": "튀르키예",
        "rank": 6
@@ -3523,6 +3440,11 @@
        "slug": "이집트",
        "name": "이집트",
        "rank": 10
+      },
+      {
+       "slug": "일본",
+       "name": "일본",
+       "rank": 14
       }
      ],
      "rate": false,
@@ -3534,24 +3456,29 @@
      "status": "ok",
      "picks": [
       {
-       "slug": "일본",
-       "name": "일본",
+       "slug": "이탈리아",
+       "name": "이탈리아",
        "rank": 1
       },
       {
-       "slug": "스페인",
-       "name": "스페인",
-       "rank": 2
+       "slug": "일본",
+       "name": "일본",
+       "rank": 5
       },
       {
        "slug": "튀르키예",
        "name": "튀르키예",
-       "rank": 3
+       "rank": 8
       },
       {
-       "slug": "한국",
-       "name": "한국",
-       "rank": 4
+       "slug": "이집트",
+       "name": "이집트",
+       "rank": 11
+      },
+      {
+       "slug": "스페인",
+       "name": "스페인",
+       "rank": 13
       }
      ],
      "rate": false,
@@ -3580,22 +3507,12 @@
       {
        "slug": "튀르키예",
        "name": "튀르키예",
-       "rank": 18
+       "rank": 4
       },
       {
        "slug": "그리스",
        "name": "그리스",
-       "rank": 22
-      },
-      {
-       "slug": "페루",
-       "name": "페루",
-       "rank": 24
-      },
-      {
-       "slug": "캄보디아",
-       "name": "캄보디아",
-       "rank": 26
+       "rank": 6
       }
      ],
      "rate": false,
@@ -3612,19 +3529,24 @@
        "rank": 1
       },
       {
+       "slug": "바티칸-시국",
+       "name": "바티칸 시국",
+       "rank": 4
+      },
+      {
        "slug": "일본",
        "name": "일본",
-       "rank": 2
+       "rank": 5
       },
       {
        "slug": "인도",
        "name": "인도",
-       "rank": 3
+       "rank": 9
       },
       {
-       "slug": "이집트",
-       "name": "이집트",
-       "rank": 4
+       "slug": "발트-3국",
+       "name": "발트 3국",
+       "rank": 12
       }
      ],
      "rate": false,
