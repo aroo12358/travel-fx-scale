@@ -402,6 +402,12 @@ for (const c of countries) {
         `바뀐 횟수 ${changes}`,
       );
       check(text.includes(`AI 두 곳 이상이 추천한 ${names.length}곳`), `견준 나라 ${names.length}곳`);
+      const end = months.at(-1),
+        now = worth(last, end),
+        more = money.filter((code) => reigned.has(code) && worth(code, end) > now),
+        line = plain(html.match(/<p class="at"[^>]*>([^]*?)<\/p>/)[1]);
+      check(line.includes(`${Math.round(now) / 10}만 원어치`), `지금 1위의 무게: 화면 ${line}, 계산 ${now}`);
+      check(line.includes('3% 안쪽이라 그대로') === more.length > 0, `더 무거운 나라 ${more}: 화면 ${line}`);
       check(rows.length === reigned.size, `줄 ${rows.length}개, 계산 ${reigned.size}개`);
       for (const r of rows) {
         const name = plain(r.match(/<b>(.*?)<\/b>/)[1]).split(' 외 ')[0],

@@ -55,8 +55,12 @@ const KIND = (k) => (k > 1030 ? 'heavy' : k < 970 ? 'light' : 'even');
 /** 줄에 놓인 작은 가방. 나라끼리의 차이가 보이도록 실제 비율보다 크게 벌렸습니다. */
 export const laneBag = (k) => smallBag(KIND(k), Math.max(0.5, Math.min(1.08, 0.8 + (k / 1000 - 1) * 1.7)));
 export const laneWorth = (k) => `${one(k / 10)}만`;
-export const atLine = (month, x, times) =>
-  `${monthLabel(month)} <b>${esc(x.name)}</b> ${laneWorth(x.k)} 원어치<small>여기까지 ${times}번 바뀜</small>`;
+/** i번째 달의 1위(t번째 줄)를 적는 글. 다른 나라가 3% 안쪽으로 더 무거우면, 왜 1위가 그대로인지 함께 적습니다. */
+export function atLine(month, lanes, t, i, times) {
+  const x = lanes[t],
+    over = lanes.reduce((a, b) => ((b.k[i] ?? 0) > (a.k[i] ?? 0) ? b : a), x);
+  return `${monthLabel(month)} <b>${esc(x.name)}</b> ${laneWorth(x.k[i])} 원어치<small>여기까지 ${times}번 바뀜</small><small>${over === x ? '&nbsp;' : `${esc(josa(over.name, '이', '가'))} 더 무겁지만 3% 안쪽이라 그대로`}</small>`;
+}
 
 /** who, intro, source = 무엇을 달았고 어디서 왔는지 적는 글. 부르는 쪽에서 이스케이프합니다. */
 function decadeHtml(r, h, { who, what, intro, source }) {
@@ -74,12 +78,12 @@ function decadeHtml(r, h, { who, what, intro, source }) {
   };
   const say = `${what} 10년 환율로 달아보니 내 돈이 가장 무거운 나라가 ${r.changes}번 바뀌었어요. 지금은 ${josa(now.name, '이에요', '예요')}.`;
   return `<h2>${r.changes ? `${who} 그대로인데<br>가장 무거운 가방은 <span class="nb">${r.changes}번 바뀌었어요</span>` : `10년 내내 가장 무거운 가방은<br>${esc(now.name)}`}</h2>
-<p class="intro">${intro} 최근 10년 환율로 달마다 달아봤어요. 파란 칸이 그때 1위, 내 돈이 가장 무거웠던 나라예요.</p>
+<p class="intro">${intro} 최근 10년 환율로 달마다 달아봤어요. 파란 칸이 그때 1위예요. 1위보다 3% 넘게 무거운 나라가 나타나면 자리를 넘겨요.</p>
 <ol class="lanes" id="lanes" data-from="${h.months[0]}" data-say="${esc(say)}">${r.lanes.map((x) => `<li data-k="${x.k.map((v) => v ?? '').join(' ')}"${x === now ? ' class="ahead"' : ''}><i class="mini">${laneBag(x.k[last])}</i><span><b>${esc(x.name)}</b><small>${laneWorth(x.k[last])}</small></span><span class="lane"><svg viewBox="0 0 ${last + 1} 1" preserveAspectRatio="none" aria-hidden="true"><path d="${bars(x.on)}"/></svg><small>${last + 1}달 중 ${x.on.length}달</small></span></li>`).join('')}</ol>
 <div class="rewind"><input type="range" id="month" min="0" max="${last}" value="${last}" aria-label="달아볼 달" disabled><p class="ends"><span>${monthLabel(h.months[0])}</span><span>${monthLabel(h.months[last])}</span></p></div>
-<p class="at" id="at">${atLine(h.months[last], { name: now.name, k: now.k[last] }, r.changes)}</p>
+<p class="at" id="at">${atLine(h.months[last], r.lanes, r.lanes.indexOf(now), last, r.changes)}</p>
 <div class="turn"><button type="button" id="play" hidden>10년 돌려보기</button><button type="button" id="tell" hidden>친구에게 보내기</button></div><p id="told10" role="status"></p>
-<p class="src">${source}${r.never.length ? `한 번도 1위가 아니었던 나라: ${r.never.map(esc).join(', ')}. ` : ''}지금 1위보다 3% 넘게 무거운 나라가 나타났을 때만 바뀐 것으로 셌어요. 그달 평균 환율을 최근 10년 평균과 견준 값이고, 그때의 물가는 넣지 않았어요. 가방 크기는 차이가 보이게 키웠어요.</p>`;
+<p class="src">${source}${r.never.length ? `한 번도 1위가 아니었던 나라: ${r.never.map(esc).join(', ')}. ` : ''}그달 평균 환율을 최근 10년 평균과 견준 값이고, 그때의 물가는 넣지 않았어요. 가방 크기는 차이가 보이게 키웠어요.</p>`;
 }
 /** 질문 하나의 10년. q.url은 그 질문의 GenRank 페이지입니다. 견줄 나라가 둘이 안 되면 빈 글 */
 export function askedDecade(q, get, h, distortion) {

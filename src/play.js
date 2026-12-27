@@ -31,10 +31,11 @@ function show(i) {
   });
   $('#lanes').style.setProperty('--t', i / (top.length - 1));
   $('#month').value = i;
-  const x = lanes[top[i]];
   $('#at').innerHTML = atLine(
     month(i),
-    { name: x.name, k: x.k[i] },
+    lanes,
+    top[i],
+    i,
     top.slice(0, i + 1).filter((t, n) => n && t !== top[n - 1]).length,
   );
   $('#month').setAttribute('aria-valuetext', $('#at').textContent);

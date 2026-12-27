@@ -27,7 +27,7 @@ import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parseP
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer, readNewWeek } from '../src/genrank.mjs';
 import { NOTICE, loadRecord, sourceStatus } from '../src/states.mjs';
-import { askedDecade, leaders, pastedDecade, reign } from '../src/decade.mjs';
+import { atLine, askedDecade, leaders, pastedDecade, reign } from '../src/decade.mjs';
 import { minify, pick as pickCss, wordsIn } from '../src/css.mjs';
 import { roll, leaning } from '../src/tilt.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
@@ -240,6 +240,12 @@ test('같은 답의 10년: 3% 넘게 앞설 때만 1위를 바꾸고, 같은 돈
     [990, 1029, 1031, 1031, null],
   ]);
   assert.deepEqual(move, [0, 0, 1, 1, 0], '3%를 넘게 앞설 때만 자리를 넘기고, 값이 없는 달은 비켜 간다');
+  const near = [
+    { name: '태국', k: [1005, 1100] },
+    { name: '일본', k: [1020, 900] },
+  ];
+  assert.match(atLine('2022-10', near, 0, 0, 2), /<b>태국<\/b> 100.5만 원어치.*일본이 더 무겁지만 3% 안쪽이라 그대로/);
+  assert.doesNotMatch(atLine('2022-11', near, 0, 1, 2), /그대로/, '1위가 정말 가장 무거우면 덧붙이지 않는다');
   const c = (p, cur, fx = { now: 1, avg: 1, better: 50, days: 9 }) => ({ p, name: p.toUpperCase(), cur, fx });
   const h = {
     months: ['2025-11', '2025-12', '2026-01'],
