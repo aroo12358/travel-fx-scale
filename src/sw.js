@@ -16,6 +16,8 @@ const CORE = [
   'assets/places.js',
   'assets/countries.js',
   'assets/paste.js',
+  'assets/decade.js',
+  'assets/play.js',
   'answer/',
   'assets/history.json',
   'assets/fonts/core-500.woff2',

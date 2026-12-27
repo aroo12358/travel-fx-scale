@@ -17,6 +17,7 @@ const m = buildModel(gr, await json('data/fx.json'));
 m.css = minify((await Promise.all(['style', 'screens'].map((n) => readFile(at(`src/${n}.css`), 'utf8')))).join('\n'));
 m.og = new Set(await readdir(at('og/')).catch(() => []));
 m.today = kst(Date.now());
+m.history = monthly([...m.countries, ...m.rest]);
 m.status = sample ? {} : await json('data/status.json').catch(() => ({}));
 if (m.countries.length < 3) throw new Error('저울에 올릴 나라가 너무 적습니다. 이름 표를 확인하세요.');
 
@@ -34,6 +35,8 @@ const names = [
   'places',
   'countries',
   'paste',
+  'decade',
+  'play',
 ];
 const source = async (n) => readFile(at(`src/${n}.js`), 'utf8').catch(() => readFile(at(`src/${n}.mjs`), 'utf8'));
 const raw = await Promise.all(names.map(async (n) => [n, await source(n)]));
@@ -128,10 +131,7 @@ if (
   )
 )
   await cp(at('og/'), at('dist/og/'), { recursive: true });
-await writeFile(
-  at('dist/assets/history.json'),
-  JSON.stringify({ week: m.week, fxAsOf: m.fxAsOf, ...monthly([...m.countries, ...m.rest]) }),
-);
+await writeFile(at('dist/assets/history.json'), JSON.stringify({ week: m.week, fxAsOf: m.fxAsOf, ...m.history }));
 await writeFile(at('dist/.nojekyll'), '');
 await writeFile(
   at('dist/robots.txt'),

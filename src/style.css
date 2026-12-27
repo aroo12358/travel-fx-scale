@@ -1163,6 +1163,128 @@ h2 {
   padding: 28px 0 48px;
   border-top: 1px solid var(--navy2);
 }
+/* 같은 답, 10년: 나라마다 한 줄. --t는 지금 보는 달의 자리(0~1) */
+.decade {
+  padding: 44px 0 40px;
+}
+.lanes {
+  --t: 1;
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  max-width: 760px;
+}
+.lanes li {
+  display: grid;
+  grid-template-columns: 44px 78px minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: center;
+  min-height: 62px;
+  color: #b4c4cd;
+}
+.lanes .mini svg {
+  display: block;
+  width: 44px;
+  height: 50px;
+}
+.lanes b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.lanes small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.lanes .ahead b {
+  color: #fff;
+  font-weight: 900;
+}
+.lanes .ahead > span:nth-child(2) small {
+  color: #8fdcff;
+  font-weight: 700;
+}
+.lane {
+  position: relative;
+}
+.lane svg {
+  display: block;
+  width: 100%;
+  height: 18px;
+  background: var(--navy2);
+}
+.lane path {
+  fill: var(--sky);
+}
+.lane small {
+  margin-top: 6px;
+}
+.lane::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: calc(var(--t) * 100% - 1px);
+  width: 3px;
+  height: 27px;
+  background: #fff;
+}
+/* 손잡이 가운데가 줄의 양끝에 맞도록, 손잡이 반쪽(17px)만큼 밖으로 뺍니다 */
+.decade .rewind {
+  max-width: 760px;
+  padding-left: 138px;
+}
+.decade .rewind input {
+  width: calc(100% + 34px);
+  margin: 0 -17px;
+}
+.at {
+  margin: 14px 0 12px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.at b {
+  color: #8fdcff;
+}
+.at small {
+  display: block;
+  font-size: 14px;
+  color: #b4c4cd;
+}
+#play,
+#tell,
+#retry {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font:
+    700 16px 'Gothic A1',
+    'Gothic A1 Often',
+    'Gothic A1 Rest',
+    sans-serif;
+  cursor: pointer;
+}
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#tell {
+  background: var(--navy2);
+  color: #fff;
+}
+#told10 {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.decade .src {
+  margin-top: 14px;
+}
 .chart {
   margin: 22px 0 14px;
 }

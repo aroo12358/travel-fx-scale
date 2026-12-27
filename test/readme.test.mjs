@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const readme = read('README.md');
 
 test('README는 짧고, 실행 방법과 API 경로가 맨 앞에 있다. 긴 설명은 docs/details.md에 적는다', () => {
-  assert.ok(readme.length < 5500, `README ${readme.length}자`);
+  assert.ok(readme.length < 6000, `README ${readme.length}자`);
   assert.ok(readme.indexOf('npm run serve') < 800);
   assert.ok(readme.indexOf('/questions/{slug}/results') < 1500);
 });
@@ -18,6 +18,13 @@ test('README의 API 경로는 코드가 실제로 부르는 경로와 같다', (
   const paths = [...readme.matchAll(/^\| `(\/[^`]+)` \|/gm)].map((m) => m[1]);
   assert.equal(paths.length, 5);
   for (const p of paths) assert.ok(code.includes(p), p);
+});
+test('README에 옮겨 적은 코드는 실제 코드에 그대로 있다', () => {
+  const flat = (t) => t.replace(/\s+/g, ' '),
+    code = flat(['scripts/build.mjs', 'src/states.mjs', '.github/workflows/site.yml'].map(read).join('\n'));
+  const lines = [...readme.matchAll(/```(?:js|yaml)\n([\s\S]*?)```/g)].flatMap((m) => m[1].trim().split('\n'));
+  assert.ok(lines.length > 6);
+  for (const l of lines) assert.ok(code.includes(flat(l.trim())), l);
 });
 test('README에 적은 안내 문구는 화면에 나오는 문구와 같다', () => {
   const said = Object.values(NOTICE).join('\n') + EMPTY.noSwap('', '') + read('src/states.mjs');

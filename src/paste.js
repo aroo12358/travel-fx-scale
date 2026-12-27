@@ -75,6 +75,7 @@ function draw(head) {
   $('#rows').innerHTML = rowsHtml(now, budget, D.distortion, root, sum?.w);
   $('#more').innerHTML = moreHtml(now, D.countries, budget, D.distortion, root);
   $('#listed').hidden = false;
+  dispatchEvent(new CustomEvent('weighed', { detail: ids(now) })); // play.js가 이 나라들로 10년을 돌립니다
   $('#after').hidden = !now.first;
   $('#clear').hidden = !box.value.trim();
   try {
@@ -103,6 +104,7 @@ function read(move) {
     $('#clear').hidden = false;
     $('#board').innerHTML = '';
     $('#after').hidden = $('#listed').hidden = true;
+    dispatchEvent(new CustomEvent('weighed', { detail: [] }));
     $('#told').innerHTML = /^https?:\/\/\S+$/.test(t)
       ? '<p class="say">대화 링크만으로는 답을 읽을 수 없어요. 답의 글을 복사해서 붙여 넣어 주세요.</p>'
       : '<p class="say">나라나 도시 이름이 든 답을 붙여 넣어 주세요. 이름이 있는데도 못 찾았다면 나라 이름으로 바꿔 적어 주세요.</p>';

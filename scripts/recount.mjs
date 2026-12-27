@@ -362,6 +362,62 @@ for (const c of countries) {
   }
 }
 
+// 8. 같은 답의 10년. 달마다 가장 무거운 나라가 누구였고 몇 번 바뀌었는지, 달별 평균 환율에서 따로 셉니다.
+{
+  const start = page('index.html').html.match(
+    /<option value="([^"]+)" selected>[^<]*<\/option>[^]*?id="why"[^]*?<option value="([^"]+)" selected>/,
+  )?.[2];
+  const of = new Map(countries.map((c) => [c.name, c.currency])),
+    months = JSON.parse(read('dist/assets/history.json')).months;
+  for (const [q, dir] of key) {
+    const count = new Map();
+    for (const a of answers.filter((x) => x.q === q)) for (const n of a.known) count.set(n, (count.get(n) || 0) + 1);
+    const names = [...count].filter(([n, k]) => k > 1 && power.has(n)).map(([n]) => n),
+      money = [...new Set(names.map((n) => of.get(n)))],
+      worth = (code, m) => {
+        const f = fx.currencies[code],
+          v = f.months.find(([x]) => x === m)?.[1];
+        return v ? Math.round((1000 * f.avg) / v) : -1;
+      };
+    let last = null,
+      changes = 0;
+    const reigned = new Map();
+    for (const m of months) {
+      const all = money.map((code) => [code, worth(code, m)]),
+        max = Math.max(...all.map((x) => x[1]));
+      if (!all.some(([code, v]) => code === last && v === max)) {
+        if (last) changes++;
+        last = all.find((x) => x[1] === max)[0];
+      }
+      reigned.set(last, (reigned.get(last) || 0) + 1);
+    }
+    for (const p of [`question/${dir}/index.html`, ...(dir === start ? ['index.html'] : [])]) {
+      const { html, text } = page(p),
+        rows = [...(html.match(/<ol class="lanes"[^]*?<\/ol>/)?.[0] || '').matchAll(/<li[^]*?<\/li>/g)].map(
+          (x) => x[0],
+        );
+      check(
+        text.includes(changes ? `가장 무거운 가방은 ${changes}번 바뀌었어요` : '10년 내내'),
+        `바뀐 횟수 ${changes}`,
+      );
+      check(text.includes(`AI 두 곳 이상이 추천한 ${names.length}곳`), `견준 나라 ${names.length}곳`);
+      check(rows.length === reigned.size, `줄 ${rows.length}개, 계산 ${reigned.size}개`);
+      for (const r of rows) {
+        const name = plain(r.match(/<b>(.*?)<\/b>/)[1]).split(' 외 ')[0],
+          code = of.get(name),
+          k = r.match(/data-k="([^"]*)"/)[1].split(' ');
+        check(
+          plain(r).includes(`${months.length}달 중 ${reigned.get(code)}달`),
+          `${name}: 가장 무거웠던 달 ${reigned.get(code)}`,
+        );
+        months.forEach((m, n) =>
+          check(Number(k[n] || -1) === worth(code, m), `${name} ${m}: 화면 ${k[n]}, 계산 ${worth(code, m)}`),
+        );
+      }
+    }
+  }
+}
+
 console.log(
   `${gr.week || gr.window?.to_week} 주, 환율 ${fx.asOf}: 숫자 ${checked}개를 대조해 ${wrong.length}개가 달랐습니다.`,
 );

@@ -39,12 +39,13 @@ npm test                                   # 계산, 오류 화면, 링크, 페�
 
 ## 화면
 
-| 첫 화면 | 바꿔 달 나라와 GenRank 링크 | 지난 여행 때로 되감기 |
+| 첫 화면 | 바꿔 달 나라와 GenRank 링크 | 10년 돌려보기 |
 |---|---|---|
-| ![나라와 여행 이유를 고르는 칸, 저울 위 가방, 꼬리표 네 장이 한 화면에 들어온 첫 화면](docs/home.png) | ![꼬리표 네 장 아래에 추천 수의 출처인 GenRank 질문 링크가 있는 화면](docs/source.png) | ![손잡이를 2019년 6월로 밀어 일본 가방이 작아진 화면](docs/rewind.png) |
+| ![나라와 여행 이유를 고르는 칸, 저울 위 가방, 꼬리표 네 장이 한 화면에 들어온 첫 화면](docs/home.png) | ![꼬리표 네 장 아래에 추천 수의 출처인 GenRank 질문 링크가 있는 화면](docs/source.png) | ![‘첫 해외여행’으로 추천받은 나라마다 한 줄씩 두고, 가장 무거웠던 달을 파랗게 칠한 화면](docs/decade.png) |
 
 첫 해외여행으로 싱가포르를 고르면 100만 원이 90.7만 원어치이고, 꼬리표를 일본으로 바꿔 달면 119.6만 원어치가 찍힙니다(2026년 12월 23일 환율). 평소 환율이었다면 119.6만 원을 바꿔야 받았을 외화를 지금은 100만 원에 받는다는 뜻입니다.
 
+- **10년 돌려보기**: AI의 답은 그대로 두고 최근 10년 환율로 달마다 다시 답니다. 가방들이 커졌다 작아지며 가장 무거운 자리가 넘어가는 모습이 움직입니다. 내가 받은 AI 답으로도 돌려볼 수 있습니다.
 - **환율을 손으로 들어보기**: 가방을 꾹 누르면 들립니다. 내 돈이 무거운 나라일수록 덜덜 떨며 조금만 들립니다.
 - **받은 AI 답 달아보기** ([`/answer/`](https://aroo12358.github.io/travel-fx-scale/answer/)): ChatGPT나 Gemini에게 받은 여행 답을 붙여 넣으면 거기 나온 나라를 모두 찾아 무거운 순서로 답니다. 글은 브라우저 안에서만 읽습니다.
 - **오늘의 가방 맞히기** ([`/today/`](https://aroo12358.github.io/travel-fx-scale/today/)): AI가 한 답에 나란히 추천한 두 나라 중 무거운 쪽을, 휴대폰을 저울처럼 기울여 고릅니다. 날마다 다섯 문제가 새로 나옵니다.
@@ -53,6 +54,7 @@ npm test                                   # 계산, 오류 화면, 링크, 페�
 
 GenRank의 답에는 환율이 없고 환율표에는 AI 추천이 없습니다. 12월 27일 주의 AI 답 42개에 환율을 겹쳐 보니 이랬습니다.
 
+- **AI 답은 그대로인데 가장 무거운 나라는 계속 바뀝니다.** "첫 해외여행"으로 추천받은 5곳을 달마다 달면 10년 동안 1위가 **11번** 바뀝니다. 싱가포르와 일본이 121달 중 53달씩 1위였는데, 지금 싱가포르는 평소보다 9.3% 가볍고 일본은 19.6% 무겁습니다.
 - 한 답에 나란히 적힌 나라끼리도 100만 원의 무게가 **평균 22.8만 원어치** 다릅니다.
 - 견준 답 36개 중 **20개**가, 맨 먼저 추천한 나라보다 내 돈이 더 무거운 나라를 뒤에 적었습니다.
 - 내 돈이 평소보다 19.6% 무거운 일본을 추천한 답 26개 중 환율을 말한 답은 **하나도 없습니다**.
@@ -72,6 +74,13 @@ GenRank에서 온 숫자에는 그 숫자를 확인할 GenRank 페이지를 바�
 
 [`.github/workflows/site.yml`](.github/workflows/site.yml)이 날마다 새벽 1시 47분에 돌며 [`readNewWeek()`](src/genrank.mjs)로 새 주를 확인합니다. 저장한 주가 최신이면 `/runs` 한 번으로 끝나고, 새 주의 측정이 끝났으면 순위, 질문, 답을 받아 [`data/genrank.json`](data/genrank.json)에 저장한 뒤 다시 배포합니다. 12월 27일 주도 이렇게 들어왔습니다([돌아간 기록](https://github.com/aroo12358/travel-fx-scale/actions)).
 
+```yaml
+schedule:
+    - cron: '47 16 * * *'
+run: |
+    node scripts/refresh.mjs --only=genrank
+```
+
 ## 느리거나, 비었거나, 오류가 나면
 
 | 상황 | 화면에 나오는 말 |
@@ -82,11 +91,23 @@ GenRank에서 온 숫자에는 그 숫자를 확인할 GenRank 페이지를 바�
 | 대신 갈 나라가 없음 | 3% 넘게 무거운 곳은 없어요. 꼬리표를 그대로 두세요 |
 | 인터넷 끊김 | 인터넷이 끊겨 ○월 ○일 환율로 재고 있어요 |
 
+```js
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const record = await res.json();
+if (record?.months?.length && record.k) return record;
+tell(NOTICE.empty, true);
+```
+
 어느 때든 저울과 꼬리표는 계속 쓸 수 있습니다. 처리와 문구는 [`src/states.mjs`](src/states.mjs)의 `loadRecord()`, `sourceStatus()`, `EMPTY`에 있습니다.
 
 ## 페이지마다 다른 주소, 제목, 그림
 
-나라 82곳과 질문 7개를 포함해 93쪽이 저마다 주소, 제목, 설명, 공유 그림을 갖습니다. 모두 완성된 HTML이라 자바스크립트 없이도 읽힙니다. 전체 목록은 [docs/pages.md](docs/pages.md)입니다.
+나라 82곳과 질문 7개를 포함해 93쪽이 저마다 주소, 제목, 설명, 공유 그림을 갖습니다. 모두 완성된 HTML이라 자바스크립트 없이도 읽힙니다. 전체 목록은 [docs/pages.md](docs/pages.md)이고, 제목과 `og:image`는 [`src/render.mjs`](src/render.mjs)의 `layout()`이 쪽마다 넣습니다.
+
+```js
+for (const c of [...m.countries, ...m.rest]) pages[`country/${c.path}/index.html`] = country(m, c);
+for (const q of m.questions) pages[`question/${q.key}/index.html`] = question(m, q);
+```
 
 | 주소 | 제목 | 공유 그림 |
 |---|---|---|

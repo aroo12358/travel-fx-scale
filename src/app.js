@@ -324,6 +324,7 @@ async function load() {
   H = await loadRecord(recordUrl, say);
   busy = false;
   if (!H) return;
+  dispatchEvent(new CustomEvent('record', { detail: H })); // play.js가 여행 이유에 맞춰 10년을 다시 그립니다
   $('#when').max = H.months.length;
   $('#when').value = H.months.length;
   $('#when-from').textContent = monthLabel(H.months[0]);

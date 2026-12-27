@@ -27,6 +27,7 @@ import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parseP
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer, readNewWeek } from '../src/genrank.mjs';
 import { NOTICE, loadRecord, sourceStatus } from '../src/states.mjs';
+import { askedDecade, leaders, pastedDecade, reign } from '../src/decade.mjs';
 import { minify, pick as pickCss, wordsIn } from '../src/css.mjs';
 import { roll, leaning } from '../src/tilt.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
@@ -232,6 +233,47 @@ test('10년 기록: 느린 응답, 서버 오류, 빈 응답, 끊긴 인터넷�
     throw new TypeError('Failed to fetch');
   };
   assert.equal(await last(cut, { online: () => false }), `${NOTICE.offline} [다시 시도]`);
+});
+test('같은 답의 10년: 달마다 가장 무거운 나라를 찾고, 같은 돈을 쓰는 나라는 묶고, 바뀐 횟수를 센다', () => {
+  assert.deepEqual(
+    leaders([
+      [3, 1, 1, 2],
+      [1, 2, 1, 2],
+      [null, 1, 1, 9],
+    ]),
+    [0, 1, 1, 2],
+    '똑같으면 앞 달의 나라를 둔다',
+  );
+  const c = (p, cur, fx = { now: 1, avg: 1, better: 50, days: 9 }) => ({ p, name: p.toUpperCase(), cur, fx });
+  const h = {
+    months: ['2025-11', '2025-12', '2026-01'],
+    k: { X: [1200, 900, 900], E: [1000, 1000, 1000], Z: [800, 800, 1100] },
+  };
+  const all = [c('x', 'X'), c('e', 'E'), c('f', 'E'), c('z', 'Z'), c('none', 'N')],
+    r = reign(all, h);
+  assert.equal(r.changes, 2);
+  assert.deepEqual(
+    r.lanes.map((x) => [x.name, x.on]),
+    [
+      ['X', [0]],
+      ['E 외 1곳', [1]],
+      ['Z', [2]],
+    ],
+  );
+  assert.equal(reign([c('e', 'E'), c('f', 'E')], h), null, '같은 돈끼리는 견줄 것이 없다');
+  const q = { label: '<신혼>', url: 'https://www.genrank.com/ko-kr/q/a', n: 3, by: { x: [0, 1], z: [0, 2], e: [1] } },
+    get = (p) => all.find((y) => y.p === p),
+    html = askedDecade(q, get, h, 1.15);
+  assert.match(html, /1번 바뀌었어요/);
+  assert.match(html, /추천한 2곳을/, 'AI 한 곳만 추천한 나라는 뺀다');
+  assert.match(html, /“&lt;신혼&gt;” 답 3개<\/a>/);
+  assert.match(html, /2026년 1월 <b>Z<\/b> 110만 원어치/);
+  assert.match(pastedDecade(all, h, 1.15), /받은 답은 그대로인데[^]*2번 바뀌었어요/);
+  assert.equal(pastedDecade(all.slice(0, 1), h, 1.15), '');
+  assert.match(
+    askedDecade({ ...q, by: { x: [0, 1], e: [0, 1] } }, get, { ...h, k: { X: [2, 2, 2], E: [1, 1, 1] } }, 1.15),
+    /10년 내내 가장 무거운 가방은<br>X/,
+  );
 });
 test('페이지마다 쓰는 스타일만 담는다: 없는 이름의 규칙은 빼고, 태그와 :not과 글꼴은 남긴다', () => {
   const css = minify(`/* 설명 */
