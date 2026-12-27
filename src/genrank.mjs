@@ -42,6 +42,23 @@ export function createClient({ key, language = 'ko', fetchImpl = fetch, wait = s
   return { get, count: () => calls };
 }
 
+/**
+ * 저장해 둔 주보다 새 주의 측정이 끝났을 때만 한 주치를 다시 읽습니다. 날마다 돌려도 새 주가 없으면 요청은 /runs 1회뿐입니다.
+ * saved = data/genrank.json에 저장해 둔 지난 응답. 새로 읽을 것이 없으면 null을 돌려주고, 화면은 저장한 응답을 계속 씁니다.
+ */
+export async function readNewWeek(api, category, saved, now = new Date()) {
+  if (saved) {
+    const { runs = [] } = await api.get('/runs', { weeks: 2 });
+    const latest = runs
+      .filter((r) => r.status === 'completed' && r.scope === 'national')
+      .map((r) => r.week_start)
+      .sort()
+      .at(-1);
+    if (latest && latest <= saved.week) return null;
+  }
+  return collect(api, category, now);
+}
+
 // 원문을 읽고 정한 기준입니다. '환전 수수료 카드'나 '예산을 알려주세요'는 환율이나 물가 이야기로 세지 않습니다.
 const plain = (s) =>
   s

@@ -4,15 +4,7 @@ import { config } from '../config.mjs';
 import { buildModel, monthly } from '../src/model.mjs';
 import { home, country, question, about, today, answer, movedTo, notFound } from '../src/render.mjs';
 import { kst } from '../src/quiz.mjs';
-
-/** 설명과 줄바꿈만 걷어냅니다. 값과 선택자 안의 띄어쓰기는 그대로 둡니다. */
-const minify = (css) =>
-  css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s*\n\s*/g, '')
-    .replace(/ \{/g, '{')
-    .replace(/;\}/g, '}')
-    .trim();
+import { minify, pick, wordsIn } from '../src/css.mjs';
 
 const sample = process.argv.includes('--sample');
 const at = (p) => new URL(`../${p}`, import.meta.url);
@@ -22,7 +14,7 @@ const gr = await json(sample ? 'fixtures/genrank.sample.json' : 'data/genrank.js
 });
 if (!sample && gr.sample) throw new Error('견본 자료로는 공개용 사이트를 만들지 않습니다.');
 const m = buildModel(gr, await json('data/fx.json'));
-m.css = minify(await readFile(at('src/style.css'), 'utf8')); // 첫 화면이 스타일 파일을 기다리지 않도록 HTML에 함께 넣습니다.
+m.css = minify((await Promise.all(['style', 'screens'].map((n) => readFile(at(`src/${n}.css`), 'utf8')))).join('\n'));
 m.og = new Set(await readdir(at('og/')).catch(() => []));
 m.today = kst(Date.now());
 m.status = sample ? {} : await json('data/status.json').catch(() => ({}));
@@ -64,10 +56,26 @@ const old = Object.fromEntries(
   m.questions.filter((q) => q.key !== q.slug).map((q) => [`question/${q.slug}/index.html`, movedTo(q)]),
 );
 
+// 페이지가 부르는 스크립트를, 그 스크립트가 다시 부르는 것까지 따라가 모읍니다.
+const code = Object.fromEntries(raw);
+const calls = (n, seen = new Set()) => {
+  if (code[n] && !seen.has(n)) {
+    seen.add(n);
+    for (const [, next] of code[n].matchAll(/from '\.\/([a-z]+)\.m?js'/g)) calls(next, seen);
+  }
+  return seen;
+};
+const slim = (html) => {
+  const [before, css, after] = html.split(/<style>|<\/style>/);
+  if (!after) return html;
+  const js = [...after.matchAll(/assets\/([a-z]+)\.js/g)].flatMap(([, n]) => [...calls(n)]);
+  return `${before}<style>${pick(css, wordsIn(before, after, ...js.map((n) => code[n])))}</style>${after}`;
+};
+
 await rm(at('dist/'), { recursive: true, force: true });
 for (const [p, html] of Object.entries({ ...pages, ...old })) {
   await mkdir(new URL('.', at(`dist/${p}`)), { recursive: true });
-  await writeFile(at(`dist/${p}`), html);
+  await writeFile(at(`dist/${p}`), slim(html));
 }
 await mkdir(at('dist/assets/'), { recursive: true });
 for (const [from, to] of [

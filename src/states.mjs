@@ -10,10 +10,40 @@ export const NOTICE = {
   loading: '10년 기록을 불러오는 중이에요.',
   slow: '10년 기록을 불러오는 데 시간이 걸리고 있어요. 저울과 꼬리표는 그대로 쓸 수 있어요.',
   failed: '10년 기록을 불러오지 못했어요. 저울과 꼬리표는 그대로 쓸 수 있어요.',
+  empty: '10년 기록이 비어서 왔어요. 저울과 꼬리표는 그대로 쓸 수 있어요.',
   offline: '인터넷 연결이 끊겨 10년 기록을 불러오지 못했어요. 연결되면 다시 불러올게요.',
   norecord: '이 나라는 환율만으로 무게를 잴 수 없어서 되감기를 쉬어요.',
   newer: '그사이 새 자료가 나왔어요.',
 };
+
+/**
+ * 10년 기록을 받으면서 지금 어떤 상태인지 화면에 알립니다.
+ * 불러오는 중 → 3초를 넘기면 느리다고 → 15초를 넘기거나 오류가 나거나 비어서 오면 그 까닭과 '다시 시도' 버튼.
+ * tell(말, 다시 시도 버튼을 붙일지)은 화면에 적는 함수입니다. 받으면 기록을, 못 받으면 null을 돌려줍니다.
+ */
+export async function loadRecord(
+  url,
+  tell,
+  { get = fetch, online = () => navigator.onLine !== false, slowMs = 3000, limitMs = 15000 } = {},
+) {
+  tell(NOTICE.loading);
+  const slow = setTimeout(() => tell(NOTICE.slow), slowMs),
+    stop = new AbortController(),
+    limit = setTimeout(() => stop.abort(), limitMs);
+  try {
+    const res = await get(url, { cache: 'no-cache', signal: stop.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const record = await res.json();
+    if (record?.months?.length && record.k) return record;
+    tell(NOTICE.empty, true);
+  } catch {
+    tell(online() ? NOTICE.failed : NOTICE.offline, true);
+  } finally {
+    clearTimeout(slow);
+    clearTimeout(limit);
+  }
+  return null;
+}
 
 /**
  * 켜 둔 탭으로 돌아왔을 때 할 일. 휴대폰에서는 탭을 닫지 않고 며칠 뒤에 다시 보는 일이 흔합니다.

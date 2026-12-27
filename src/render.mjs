@@ -415,6 +415,7 @@ export function home(m) {
       applicationCategory: 'TravelApplication',
       operatingSystem: 'Web',
       isAccessibleForFree: true,
+      isBasedOn: genrankUrl.category(m.category.key),
       description: '가려던 나라 대신, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아주는 저울',
     }),
     desc: `가려던 나라와 여행 이유를 고르면, 같은 이유로 AI가 추천한 나라 중 지금 환율로 내 돈이 더 무거운 곳을 찾아요.${best ? ` ${esc(first.name)} 대신 ${esc(josa(best.name, '이면', '면'))} 100만 원에 ${gain(first, best, B, config.distortion)}만 원어치 더.` : ''}`,

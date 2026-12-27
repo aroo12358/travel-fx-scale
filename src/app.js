@@ -21,7 +21,7 @@ import {
   tagSize,
 } from './shared.mjs';
 import { bagCard, copyText, sendCard, sendText } from './card.mjs';
-import { NOTICE, onReturn } from './states.mjs';
+import { NOTICE, loadRecord, onReturn } from './states.mjs';
 
 // 배포 직후에는 브라우저가 들고 있던 예전 화면에 새 코드가 붙을 수 있습니다. 표시가 다르면 화면을 한 번만 새로 받습니다.
 const VERSION = '__VERSION__';
@@ -317,37 +317,22 @@ const newer = () => {
   b.addEventListener('click', () => location.reload());
   return [`${NOTICE.newer} `, b];
 };
-const record = (o) =>
-  fetch(new URL(`${document.body.dataset.root}assets/history.json`, location.href), { cache: 'no-cache', ...o });
+const recordUrl = new URL(`${document.body.dataset.root}assets/history.json`, location.href);
 async function load() {
   if (H || busy) return;
   busy = true;
-  say(NOTICE.loading);
-  const slow = setTimeout(() => say(NOTICE.slow), 3000),
-    stop = new AbortController(),
-    limit = setTimeout(() => stop.abort(), 15000);
-  try {
-    const r = await record({ signal: stop.signal });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const j = await r.json();
-    if (!j.months?.length || !j.k) throw new Error('빈 기록');
-    H = j;
-    $('#when').max = H.months.length;
-    $('#when').value = H.months.length;
-    $('#when-from').textContent = monthLabel(H.months[0]);
-    rewind();
-    // 화면을 열어 둔 사이 새 자료가 배포됐으면 알립니다.
-    if (isNew(H)) {
-      const p = el('p', '', 'src warn');
-      p.append(...newer());
-      $('#src').after(p);
-    }
-  } catch {
-    say(navigator.onLine === false ? NOTICE.offline : NOTICE.failed, true);
-  } finally {
-    clearTimeout(slow);
-    clearTimeout(limit);
-    busy = false;
+  H = await loadRecord(recordUrl, say);
+  busy = false;
+  if (!H) return;
+  $('#when').max = H.months.length;
+  $('#when').value = H.months.length;
+  $('#when-from').textContent = monthLabel(H.months[0]);
+  rewind();
+  // 화면을 열어 둔 사이 새 자료가 배포됐으면 알립니다.
+  if (isNew(H)) {
+    const p = el('p', '', 'src warn');
+    p.append(...newer());
+    $('#src').after(p);
   }
 }
 function rewind() {
@@ -506,7 +491,7 @@ onReturn(async (revived) => {
   if (!D.fxAsOf || D.page === 'today' || Date.now() - asked < 36e5) return;
   asked = Date.now();
   try {
-    const r = await record();
+    const r = await fetch(recordUrl, { cache: 'no-cache' });
     if (!r.ok || !isNew(await r.json())) return;
     $('#net').replaceChildren(...newer());
     $('#net').classList.add('stay');

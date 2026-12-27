@@ -208,11 +208,16 @@ export function swapHtml(fromPath, worn, q, get, budget, distortion, must) {
   else if (s.status === 'unmeasured') lead = EMPTY.unmeasured(esc(josa(from.name, '은', '는')), Boolean(top));
   else
     lead = `<b>${esc(ro(top.c.name))}</b> 바꿔 달면 내 돈이 <b class="up">${gain(from, top.c, budget, distortion)}만 원어치</b> 더 무거워요.`;
+  // 꼬리표에 적은 'AI n곳 추천'을 바로 확인할 수 있게, 센 답이 있는 GenRank 질문 페이지를 꼬리표 아래에 답니다.
+  const source =
+    q.url && s.status !== 'best'
+      ? `<p class="src">AI 추천 출처: GenRank.com <a class="ext" href="${esc(q.url)}" target="_blank" rel="noopener">“${esc(q.label)}” 답 ${q.n}개</a></p>`
+      : '';
   const tag = (p, name, num, a, b) =>
     `<button type="button" data-tag="${p}" aria-pressed="${p === (on ? worn : fromPath)}"><b>${esc(name)}</b><i>${num}</i><span>${a}</span><span>${b}</span></button>`;
   const w = weigh(from, budget, distortion);
   return {
-    lead: `<p class="say">${lead}</p>`,
+    lead: `<p class="say">${lead}</p>${source}`,
     why: why ? `<p class="local">${why}</p>` : '',
     tags:
       tag(

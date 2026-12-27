@@ -116,6 +116,21 @@ test('느림, 실패, 끊김 안내가 첫 HTML과 화면 코드에 있다', opt
   assert.ok(hist.months.length > 110);
   for (const v of Object.values(hist.k)) assert.equal(v.length, hist.months.length);
 });
+test('GenRank에서 온 숫자 바로 옆에 그 숫자를 확인할 GenRank 페이지 링크가 있다', opt, () => {
+  const link = /<a [^>]*href="https:\/\/www\.genrank\.com\/ko-kr\/[qec][^"]*"/;
+  const part = (f, from, to) => {
+    const h = pages.find(([p]) => p === f)[1],
+      i = h.indexOf(from);
+    assert.ok(i > 0, `${f} ${from}`);
+    return h.slice(i, h.indexOf(to, i));
+  };
+  assert.match(part('index.html', 'id="lead"', '</div>'), link, '꼬리표의 추천 수');
+  assert.match(part('index.html', 'id="src"', '</p>'), link, '저울에 올린 나라의 순위');
+  const rows = part('index.html', 'id="countries"', '</section>').match(/<li>[\s\S]*?<\/li>/g);
+  const ranked = rows.filter((r) => /AI 추천 \d+위/.test(r));
+  assert.ok(ranked.length > 5);
+  for (const r of ranked) assert.match(r, link, '순위를 적은 줄마다');
+});
 test(
   '모든 페이지가 저마다 다른 공유 그림을 쓰고, 쓰는 그림은 모두 있다',
   { skip: opt.skip || !process.env.SITE_URL },

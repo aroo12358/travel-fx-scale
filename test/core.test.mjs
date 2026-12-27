@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sourceStatus } from '../src/states.mjs';
+
 import { readFileSync } from 'node:fs';
 import {
   resultHtml,
@@ -25,7 +25,9 @@ import {
 } from '../src/shared.mjs';
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
-import { createClient, collect, readAnswer } from '../src/genrank.mjs';
+import { createClient, collect, readAnswer, readNewWeek } from '../src/genrank.mjs';
+import { NOTICE, loadRecord, sourceStatus } from '../src/states.mjs';
+import { minify, pick as pickCss, wordsIn } from '../src/css.mjs';
 import { roll, leaning } from '../src/tilt.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
 import {
@@ -173,6 +175,107 @@ test('API 클라이언트: 429는 기다렸다 다시, 할당량 소진과 키�
   });
   await assert.rejects(bad.get('/runs'), (e) => /QUOTA_EXCEEDED/.test(e.message) && !/grk_/.test(e.message));
   assert.throws(() => createClient({ key: '' }), /GENRANK_API_KEY/);
+});
+test('새 주 갱신: 저장한 주가 최신이면 /runs 한 번만 묻고, 새 주의 측정이 끝났을 때만 다시 읽는다', async () => {
+  const run = (week_start, status = 'completed') => ({ week_start, status, scope: 'national' });
+  const api = (runs, asked = []) => ({
+    asked,
+    get: async (path) => {
+      asked.push(path);
+      if (path === '/runs') return { runs };
+      if (path.endsWith('/rankings')) return { week_start: '2027-01-03', rankings: [] };
+      return { questions: [], rows: [] };
+    },
+  });
+  const same = api([run('2026-12-27'), run('2026-12-20')]);
+  assert.equal(await readNewWeek(same, 'c', { week: '2026-12-27' }), null);
+  assert.deepEqual(same.asked, ['/runs']);
+  const measuring = api([run('2027-01-03', 'running'), run('2026-12-27')]);
+  assert.equal(await readNewWeek(measuring, 'c', { week: '2026-12-27' }), null, '아직 재는 중인 주는 읽지 않는다');
+  const next = api([run('2027-01-03'), run('2026-12-27')]);
+  assert.equal((await readNewWeek(next, 'c', { week: '2026-12-27' })).week, '2027-01-03');
+  assert.equal(next.asked.length, 4);
+  const first = api([]);
+  assert.equal((await readNewWeek(first, 'c', null)).week, '2027-01-03', '저장한 것이 없으면 바로 읽는다');
+  assert.ok(!first.asked.includes('/runs'));
+});
+test('10년 기록: 느린 응답, 서버 오류, 빈 응답, 끊긴 인터넷을 저마다 다른 말로 알리고 다시 시도할 수 있게 한다', async () => {
+  const good = { months: ['2026-12'], k: { JPY: [1196] } },
+    ok = (body) => async () => new Response(JSON.stringify(body)),
+    wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const run = async (get, more = {}) => {
+    const said = [];
+    const got = await loadRecord('x', (t, retry) => said.push(retry ? `${t} [다시 시도]` : t), {
+      get,
+      online: () => true,
+      slowMs: 10,
+      limitMs: 60,
+      ...more,
+    });
+    return { said, got };
+  };
+  assert.deepEqual(await run(ok(good)), { said: [NOTICE.loading], got: good });
+  const slow = await run(async () => (await wait(30), new Response(JSON.stringify(good))));
+  assert.deepEqual(slow, { said: [NOTICE.loading, NOTICE.slow], got: good }, '늦게라도 오면 쓴다');
+  const last = async (...a) => {
+    const { said, got } = await run(...a);
+    assert.equal(got, null);
+    return said.at(-1);
+  };
+  assert.equal(await last(async () => new Response('', { status: 503 })), `${NOTICE.failed} [다시 시도]`);
+  assert.equal(await last(async () => new Response('<html>')), `${NOTICE.failed} [다시 시도]`);
+  for (const body of [null, {}, { months: [], k: {} }])
+    assert.equal(await last(ok(body)), `${NOTICE.empty} [다시 시도]`);
+  const never = (u, { signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason)));
+  assert.equal(await last(never), `${NOTICE.failed} [다시 시도]`, '끝내 오지 않으면 그만 기다린다');
+  const cut = async () => {
+    throw new TypeError('Failed to fetch');
+  };
+  assert.equal(await last(cut, { online: () => false }), `${NOTICE.offline} [다시 시도]`);
+});
+test('페이지마다 쓰는 스타일만 담는다: 없는 이름의 규칙은 빼고, 태그와 :not과 글꼴은 남긴다', () => {
+  const css = minify(`/* 설명 */
+@font-face {
+  font-family: 'A';
+}
+body,
+.gone {
+  color: red;
+}
+.bag .tag {
+  top: 0;
+}
+.bag .gone {
+  top: 1px;
+}
+li:not(.gone) {
+  top: 2px;
+}
+#net.stay {
+  top: 3px;
+}
+@media (max-width: 400px) {
+  .gone {
+    top: 4px;
+  }
+}
+@media (max-width: 500px) {
+  .gone {
+    top: 5px;
+  }
+  .tag:hover {
+    width: calc(100% - 4px);
+  }
+}`);
+  const words = wordsIn('<b class="bag tag" id="net">', "net.classList.add('stay')");
+  assert.equal(
+    pickCss(css, words),
+    "@font-face{font-family:'A'}body,.gone{color:red}.bag .tag{top:0}li:not(.gone){top:2px}#net.stay{top:3px}@media (max-width: 500px){.tag:hover{width:calc(100% - 4px)}}",
+  );
+  const all = minify(
+    ['style', 'screens'].map((n) => readFileSync(new URL(`../src/${n}.css`, import.meta.url), 'utf8')).join('\n'),
+  );
+  assert.equal(pickCss(all, wordsIn(all)), all, '모두 쓰는 페이지라면 하나도 빠지지 않는다');
 });
 test('견본으로 전체 모델을 만든다', () => {
   const gr = JSON.parse(readFileSync(new URL('../fixtures/genrank.sample.json', import.meta.url)));

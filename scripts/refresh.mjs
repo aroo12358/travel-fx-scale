@@ -1,7 +1,7 @@
 // 데이터 새로 받기. GenRank는 새 주가 나왔을 때만, 환율은 매번 받습니다.
 import { readFile, writeFile } from 'node:fs/promises';
 import { config } from '../config.mjs';
-import { createClient, collect } from '../src/genrank.mjs';
+import { createClient, readNewWeek } from '../src/genrank.mjs';
 import { ECB_URL, PPP_URL, parseEcb, ecbSeries, checkEcb, summarize, parsePpp } from '../src/fx.mjs';
 import { BIS_URL, unzipFirst, parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { countries, findCountry } from '../src/countries.mjs';
@@ -90,16 +90,8 @@ async function refreshFx() {
 async function refreshGenrank() {
   const api = createClient({ key: process.env.GENRANK_API_KEY, language: config.language });
   const old = await read('genrank.json');
-  if (old && !force) {
-    const { runs } = await api.get('/runs', { weeks: 2 });
-    const latest = runs
-      .filter((r) => r.status === 'completed' && r.scope === 'national')
-      .map((r) => r.week_start)
-      .sort()
-      .at(-1);
-    if (latest && latest <= old.week) return console.log(`GenRank ${old.week} 주가 최신입니다. 요청 1회.`);
-  }
-  const data = await collect(api, config.category);
+  const data = await readNewWeek(api, config.category, force ? null : old);
+  if (!data) return console.log(`GenRank ${old.week} 주가 최신입니다. 요청 ${api.count()}회.`);
   // 나라가 아닌 이름(권역, 앱, 여행사)은 저장하지 않습니다. 새로 나온 나라가 빠지지 않는지 로그로 확인합니다.
   const other = data.entities.filter((e) => !findCountry(e.name)).map((e) => e.name);
   data.entities = data.entities.filter((e) => findCountry(e.name));
