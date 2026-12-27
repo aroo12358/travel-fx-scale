@@ -9,7 +9,7 @@ const W = 1080,
   H = 1350,
   FLOOR = 905,
   INK = '#10222E';
-const font = (weight, size) => `${weight} ${size}px 'Gothic A1', 'Gothic A1 Rest', sans-serif`;
+const font = (weight, size) => `${weight} ${size}px 'Gothic A1', 'Gothic A1 Often', 'Gothic A1 Rest', sans-serif`;
 
 /** SVG 글을 그림으로 바꿉니다. SVG 안의 글자는 이 사이트의 글꼴을 못 쓰므로 빼고, 캔버스에 따로 씁니다. */
 async function bitmap(svg, w, h) {
