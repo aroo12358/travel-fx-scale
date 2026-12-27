@@ -94,6 +94,9 @@ test('이름 표: 모든 도시가 표에 있는 나라를 가리키고, 나라 
       !RATE.test('a strong wonton soup'),
   );
   assert.equal(see('이탈리아도 그리스도 좋아요'), 'italy greece');
+  assert.equal(see('오아후, 마우이, 빅아일랜드'), 'united-states', '하와이의 섬이지 아일랜드가 아니다');
+  assert.equal(see('빅 아일랜드와 북아일랜드, 아일랜드'), 'united-states united-kingdom ireland');
+  assert.equal(see('아일랜드 호핑과 프라이빗 아일랜드'), '');
   for (const c of countries) assert.equal(see(`여행지로는 ${c.name}, 그리고`), c.path, c.name);
   for (const [n, p] of places) assert.equal(see(`여행지로는 ${n}, 그리고`), p, n);
 });

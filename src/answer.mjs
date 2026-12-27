@@ -15,8 +15,9 @@ const NOT = {
   스페인: /^\s*(?:식민|제국)/,
   그리스: /^(?:도교|도인|도의|정교)|^[·∙\s]*로마\s*(?:도시\s*)?유적/, // '그리스도 좋아요'는 나라입니다
   파리: /^\s*바게[트뜨]/,
+  아일랜드: /^\s*(?:호핑|리조트|풀|뷰|키친)/, // 섬(island)을 소리대로 적은 말
 };
-const LEAD = { 소피아: /(?:성|아야|하기아)\s*$/, 리가: /리그\s*$/ };
+const LEAD = { 소피아: /(?:성|아야|하기아)\s*$/, 리가: /리그\s*$/, 아일랜드: /(?:빅|롱|프라이빗|코랄)\s*$/ };
 const words = new Map(
   [
     ...[...places, ...english].map(([n, p]) => [n, { p, city: true }]),
@@ -29,6 +30,8 @@ const words = new Map(
     ['czech republic', { p: 'czechia' }],
     ['united arab emirates', { p: 'uae' }],
     ['체스키 크룸로프', { p: 'czechia', city: true }],
+    ['빅 아일랜드', { p: 'united-states', city: true }],
+    ['북 아일랜드', { p: 'united-kingdom', city: true }],
   ].map(([n, v]) => [n.toLowerCase(), v]),
 );
 const ANY = [...words.keys()]

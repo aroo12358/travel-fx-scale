@@ -99,7 +99,7 @@ for (const c of countries) {
     }
 }
 
-// 2. 답마다: 가장 무거운 나라와 가벼운 나라, 맨 먼저 말한 나라, 나란히 나온 짝
+// 2. 답마다: 가장 무거운 나라와 가벼운 나라, 맨 먼저 추천한 나라, 나란히 나온 짝
 const answers = gr.questions.flatMap((q) =>
   q.answers.map((a) => {
     const picks = [...a.picks]
@@ -125,7 +125,7 @@ for (const a of answers) {
     ok.slice(i + 1).forEach((y) => pairs.set([x, y].sort().join(), 100 * (power.get(x) - power.get(y)))),
   );
   const first = a.picks[0];
-  if (first.rank !== 1 || !power.has(first.name)) continue;
+  if (first.rank !== 1 || a.picks[1]?.rank === 1 || !power.has(first.name)) continue; // 공동 1번이면 첫 나라를 가릴 수 없음
   const over = 100 * (power.get(ok[0]) / power.get(first.name) - 1),
     error = (rough.get(ok[0]) || 0) + (rough.get(first.name) || 0);
   firsts.push({ ...a, first: first.name, top: ok[0], heavier: over > Math.max(3, error) });
@@ -168,7 +168,7 @@ for (const dir of readdirSync(new URL('dist/question/', root), { withFileTypes: 
     const m = text.match(/답 (\d+)개 (?:중 (\d+)개는|모두) 더 무거운/);
     check(
       m && Number(m[1]) === f.length && Number(m[2] || m[1]) === k.length,
-      `맨 먼저 말한 나라: 견준 답 ${f.length}개 중 ${k.length}개, 화면 "${m?.[0]}"`,
+      `맨 먼저 추천한 나라: 견준 답 ${f.length}개 중 ${k.length}개, 화면 "${m?.[0]}"`,
     );
   }
   for (const a of k)
@@ -273,7 +273,7 @@ for (const c of countries) {
   if (lost.length) {
     find(/답 (\d+)개 중 (\d+)개 ?는 맨 먼저/, firsts.length, lost.length);
     find(/두 나라의 차이는 평균 ([\d.]+)만 원어치/, lost.reduce((s, x) => s + x, 0) / lost.length + 1e-9);
-  } else check(!text.includes('맨 먼저 말한 나라보다'), '더 무거운 나라를 뒤에 적은 답이 없는데 있다고 적음');
+  } else check(!text.includes('맨 먼저 추천한 나라보다'), '더 무거운 나라를 뒤에 적은 답이 없는데 있다고 적음');
   find(/환율을 말한 답은 (\d+)개예요/, answers.filter((a) => a.rate).length);
   const said = text.match(
     /평소보다 ([\d.]+)% 무거운 (.+?)[을를] 추천한 답도 (\d+)개인데, 그중 환율을 말한 답은 (\d+)개뿐이에요/,

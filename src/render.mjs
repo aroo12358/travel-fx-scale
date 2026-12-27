@@ -294,7 +294,7 @@ ${fold(
   'gaps',
 )}
 <p class="mine-too"><a class="go" href="./answer/index.html">내가 받은 AI 답도 달아보기</a></p>
-<p class="src">세로 점선은 10년 평균 환율(100만 원어치)이에요. 환율로 잴 수 없는 나라${m.firsts.beaten && m.firsts.unclearAll ? `와, 지역 이름으로 시작하는 등 맨 먼저 나온 나라를 가릴 수 없는 답 ${m.firsts.unclearAll}개` : ''}는 뺐어요. ${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준.</p></div></section>`;
+<p class="src">세로 점선은 10년 평균 환율(100만 원어치)이에요. 환율로 잴 수 없는 나라${m.firsts.beaten && m.firsts.unclearAll ? `와, 도시나 지역을 첫째로 꼽았거나 여러 나라를 함께 첫째로 꼽은 답 ${m.firsts.unclearAll}개` : ''}는 뺐어요. ${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준.</p></div></section>`;
 }
 /** 맨 먼저 적은 나라보다 무거운 나라가 뒤에 있던 답의 수. 답이 모두 그랬던 질문이 있으면 하나를 짚어 줍니다. */
 function firstLine(m) {
@@ -304,7 +304,7 @@ function firstLine(m) {
     .map((q) => ({ q, rows: f.rows.filter((x) => x.q === q) }))
     .filter((x) => x.rows.length > 2 && x.rows.every((r) => r.top))
     .sort((a, b) => b.rows.length - a.rows.length)[0];
-  return `<p class="intro">답 ${f.answers}개 중 <b>${f.beaten}개</b>는 맨 먼저 말한 나라보다 내 돈이 더 무거운 나라를 뒤에 적었어요. 두 나라의 차이는 평균 <b>${one(f.lost)}만 원어치</b>예요.${all ? ` <a href="./question/${all.q.key}/index.html">${esc(all.q.label)}</a>${josa(all.q.label, '은', '는').slice(all.q.label.length)} 견준 답 ${all.rows.length}개가 모두 그랬어요.` : ''}</p>`;
+  return `<p class="intro">답 ${f.answers}개 중 <b>${f.beaten}개</b>는 맨 먼저 추천한 나라보다 내 돈이 더 무거운 나라를 뒤에 적었어요. 두 나라의 차이는 평균 <b>${one(f.lost)}만 원어치</b>예요.${all ? ` <a href="./question/${all.q.key}/index.html">${esc(all.q.label)}</a>${josa(all.q.label, '은', '는').slice(all.q.label.length)} 견준 답 ${all.rows.length}개가 모두 그랬어요.` : ''}</p>`;
 }
 /** 오늘의 가방 맞히기. 빌드한 날의 첫 문제를 HTML에 담아 두고, 브라우저가 오늘 날짜의 문제로 바꿉니다. */
 const quizData = (m) => ({
@@ -667,10 +667,10 @@ function firstTable(m, q, root) {
         ? `답 ${n}개 모두<br>더 무거운 나라를 뒤에 적었어요`
         : k
           ? `답 ${n}개 중 ${k}개는<br>더 무거운 나라를 뒤에 적었어요`
-          : '맨 먼저 말한 나라보다<br>무거운 나라는 없었어요';
-  return `<section class="qs"><div class="wrap"><h2>${title}</h2><p class="intro">AI 답은 맨 앞에 나온 나라부터 눈에 들어와요. 그 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라를 견줬어요. 3% 넘게 차이 날 때만 셌어요.</p>
-${k ? `<table class="firsts"><thead><tr><th scope="col">AI</th><th scope="col">맨 먼저 말한 나라</th><th scope="col">같은 답에서 가장 무거운 나라</th></tr></thead><tbody>${more.map((x) => `<tr><th scope="row">${esc(x.ai)}</th><td>${cell(x.first, `<i data-worth="${x.first.path}">${w(x.first).worth}만</i>`)}</td><td>${cell(x.top, `<i class="more" data-gain="${x.first.path}|${x.top.path}">${plus(gain(x.first, x.top, B, config.distortion))}만</i>`, `<small>${priceGap(x.first, x.top).short}</small>`)}</td></tr>`).join('')}</tbody></table>` : ''}
-${kept ? `<p class="off">맨 먼저 말한 나라보다 무거운 나라가 없던 답: ${kept}</p>` : ''}<p class="src">GenRank가 답에서 나라로 뽑은 곳끼리 견줬어요.${skip ? ` 지역 이름으로 시작하는 등 맨 먼저 나온 나라를 가릴 수 없는 답 ${skip}개는 뺐어요.` : ''}</p><p class="mine-too"><a class="go" href="${root}answer/index.html">내가 받은 AI 답도 달아보기</a></p></div></section>
+          : '맨 먼저 추천한 나라보다<br>무거운 나라는 없었어요';
+  return `<section class="qs"><div class="wrap"><h2>${title}</h2><p class="intro">AI 답은 맨 먼저 추천한 나라부터 눈에 들어와요. 그 나라와, 같은 답에 적힌 나라 중 내 돈이 가장 무거운 나라를 견줬어요. 3% 넘게 차이 날 때만 셌어요.</p>
+${k ? `<table class="firsts"><thead><tr><th scope="col">AI</th><th scope="col">맨 먼저 추천한 나라</th><th scope="col">같은 답에서 가장 무거운 나라</th></tr></thead><tbody>${more.map((x) => `<tr><th scope="row">${esc(x.ai)}</th><td>${cell(x.first, `<i data-worth="${x.first.path}">${w(x.first).worth}만</i>`)}</td><td>${cell(x.top, `<i class="more" data-gain="${x.first.path}|${x.top.path}">${plus(gain(x.first, x.top, B, config.distortion))}만</i>`, `<small>${priceGap(x.first, x.top).short}</small>`)}</td></tr>`).join('')}</tbody></table>` : ''}
+${kept ? `<p class="off">맨 먼저 추천한 나라보다 무거운 나라가 없던 답: ${kept}</p>` : ''}<p class="src">GenRank가 답에서 나라로 뽑은 곳끼리 견줬어요.${skip ? ` 도시나 지역을 첫째로 꼽았거나 여러 나라를 함께 첫째로 꼽은 답 ${skip}개는 뺐어요.` : ''}</p><p class="mine-too"><a class="go" href="${root}answer/index.html">내가 받은 AI 답도 달아보기</a></p></div></section>
 `;
 }
 /** 가장 많은 AI가 고른 나라. 공동 1위는 추천 순위 순서로 모두 적습니다. */

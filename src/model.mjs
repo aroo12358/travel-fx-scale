@@ -54,7 +54,8 @@ export function buildModel(gr, fx) {
       const answers = q.answers.map((a) => {
         const picks = [],
           ai = gr.models.findIndex((m) => m.id === a.model),
-          head = a.picks[0]?.rank === 1 ? a.picks[0] : null; // 순번 1번이 도시나 지역이면(발리, 오키나와) 나라 목록에 1번이 없습니다.
+          tops = a.picks.filter((p) => p.rank === 1), // 순번 1번이 도시나 지역이면(발리, 오키나와) 나라 목록에 1번이 없고, 여러 나라를 함께 첫째로 꼽으면 둘 이상입니다.
+          head = tops.length === 1 ? tops[0] : null;
         for (const p of a.picks) {
           const c = place(p);
           if (c && !picks.includes(c)) {

@@ -563,7 +563,34 @@ test('기울기: 수평으로 한 번 든 뒤 0.5초 멈춰야 고른 것으로 
   assert.equal(b.feed(-25, 700).picked, null);
   assert.equal(b.feed(-25, 901).picked, 'left'); // 반대로 넘기면 처음부터 다시 셉니다
 });
-test('맨 먼저 말한 나라: 답에 나온 순서의 첫 나라를 같은 답의 가장 무거운 나라와 견주고, 잴 수 없으면 뺀다', () => {
+test('여러 나라를 함께 첫째로 꼽은 답은 맨 먼저 추천한 나라를 정하지 않는다', () => {
+  const gr = JSON.parse(readFileSync(new URL('../fixtures/genrank.sample.json', import.meta.url)));
+  const fx = JSON.parse(readFileSync(new URL('../data/fx.json', import.meta.url)));
+  const pick = (name, rank) => ({ slug: name, name, rank }),
+    ans = (...picks) => ({ model: 'x', status: 'ok', picks }),
+    m = buildModel(
+      {
+        ...gr,
+        questions: [
+          {
+            ...gr.questions[0],
+            answers: [
+              ans(pick('일본', 1), pick('스위스', 1)),
+              ans(pick('스위스', 1), pick('일본', 3)),
+              ans(pick('일본', 2), pick('스위스', 4)),
+            ],
+          },
+        ],
+      },
+      fx,
+    );
+  assert.deepEqual(
+    m.questions[0].answers.map((a) => a.first?.name ?? null),
+    [null, '스위스', null],
+  );
+  assert.deepEqual([m.firsts.answers, m.firsts.beaten, m.firsts.unclearAll], [1, 1, 2]);
+});
+test('맨 먼저 추천한 나라: 답에 나온 순서의 첫 나라를 같은 답의 가장 무거운 나라와 견주고, 잴 수 없으면 뺀다', () => {
   const c = (name, power) => ({
     name,
     unit: '원',
