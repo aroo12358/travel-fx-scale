@@ -2,7 +2,7 @@
 
 **바로 써보기: https://aroo12358.github.io/travel-fx-scale/** (신혼여행지를 스위스에서 이탈리아로 바꿔 단 화면: [`?to=switzerland&for=honeymoon&tag=italy`](https://aroo12358.github.io/travel-fx-scale/?to=switzerland&for=honeymoon&tag=italy), 오늘의 문제: [`/today/`](https://aroo12358.github.io/travel-fx-scale/today/), 받은 AI 답 달아보기: [`/answer/`](https://aroo12358.github.io/travel-fx-scale/answer/))
 
-**시연 영상(72초): https://youtu.be/HxWy5e80Zf8**
+**시연 영상(84초): https://youtu.be/SI6JxcysCk8**
 
 가려던 나라 대신, 같은 이유로 AI가 추천한 나라 중 지금 내 돈이 더 무거운 곳을 찾아주는 사이트입니다.
 
