@@ -234,16 +234,12 @@ test('10년 기록: 느린 응답, 서버 오류, 빈 응답, 끊긴 인터넷�
   };
   assert.equal(await last(cut, { online: () => false }), `${NOTICE.offline} [다시 시도]`);
 });
-test('같은 답의 10년: 달마다 가장 무거운 나라를 찾고, 같은 돈을 쓰는 나라는 묶고, 바뀐 횟수를 센다', () => {
-  assert.deepEqual(
-    leaders([
-      [3, 1, 1, 2],
-      [1, 2, 1, 2],
-      [null, 1, 1, 9],
-    ]),
-    [0, 1, 1, 2],
-    '똑같으면 앞 달의 나라를 둔다',
-  );
+test('같은 답의 10년: 3% 넘게 앞설 때만 1위를 바꾸고, 같은 돈을 쓰는 나라는 묶고, 바뀐 횟수를 센다', () => {
+  const move = leaders([
+    [1000, 1000, 1000, 900, 900],
+    [990, 1029, 1031, 1031, null],
+  ]);
+  assert.deepEqual(move, [0, 0, 1, 1, 0], '3%를 넘게 앞설 때만 자리를 넘기고, 값이 없는 달은 비켜 간다');
   const c = (p, cur, fx = { now: 1, avg: 1, better: 50, days: 9 }) => ({ p, name: p.toUpperCase(), cur, fx });
   const h = {
     months: ['2025-11', '2025-12', '2026-01'],

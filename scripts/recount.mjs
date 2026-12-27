@@ -385,7 +385,8 @@ for (const c of countries) {
     for (const m of months) {
       const all = money.map((code) => [code, worth(code, m)]),
         max = Math.max(...all.map((x) => x[1]));
-      if (!all.some(([code, v]) => code === last && v === max)) {
+      const held = all.find(([code]) => code === last)?.[1] || 0;
+      if (max > held * 1.03) {
         if (last) changes++;
         last = all.find((x) => x[1] === max)[0];
       }
