@@ -35,7 +35,7 @@ const cut = (s, head, tail) => {
     : `${c.slice(0, head).join('')}…${tail ? ` ${c.slice(-tail).join('').trimStart()}` : ''}`;
 };
 
-/** 붙여 넣은 글. 나라가 나온 줄만 적고, 다섯 줄이 넘으면 나머지는 접어 둡니다. */
+/** 붙여 넣은 글. 나라가 나온 줄만 적고, 여덟 줄부터는 다섯 줄만 펼쳐 둡니다. */
 export function hungText(text, get, budget, distortion, most = 5) {
   const { raw, hits } = scan(tidy(text)),
     seen = new Set(),
@@ -59,8 +59,9 @@ export function hungText(text, get, budget, distortion, most = 5) {
     if (html) lines.push(`<p>${html}${esc(cut(raw.slice(at, end), 54, 0))}</p>`);
     from = end + 1;
   }
-  const rest = lines.slice(most, 80);
-  return `${lines.slice(0, most).join('')}${rest.length ? `<details class="rest"><summary>나머지 ${rest.length}줄도 보기</summary>${rest.join('')}</details>` : ''}`;
+  const show = lines.length <= most + 2 ? lines.length : most, // 한두 줄 때문에 접지는 않습니다
+    rest = lines.slice(show, 80);
+  return `${lines.slice(0, show).join('')}${rest.length ? `<details class="rest"><summary>나머지 ${rest.length}줄도 보기</summary>${rest.join('')}</details>` : ''}`;
 }
 /** 글 없이 나라만 알 때. 답에 적힌 순서대로 늘어놓습니다. */
 export const hungNames = (list, budget, distortion) =>

@@ -20,6 +20,7 @@ import {
   keptAnswers,
   tagSize,
   hang,
+  liftable,
 } from './shared.mjs';
 import { bagCard, copyText, sendCard, sendText } from './card.mjs';
 import { NOTICE, loadRecord, onReturn, rehearse } from './states.mjs';
@@ -679,6 +680,7 @@ if (!start) {
 }
 // AI 답의 글자는 화면에 들어올 때 한 번 내려앉습니다. 움직임을 줄인 화면에서는 처음부터 제자리에 있습니다(style.css).
 const spoken = $('#hung');
+if (spoken) liftable(spoken);
 if (spoken && 'IntersectionObserver' in window) {
   spoken.classList.add('wait');
   new IntersectionObserver(

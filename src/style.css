@@ -1032,7 +1032,7 @@ h2 {
   transform: translateY(calc(var(--y, 0px) * -1)) scale(min(1, 1 / var(--s, 1)));
   transition: none;
 }
-.hang:active {
+.hang.up {
   cursor: grabbing;
   z-index: 1;
   transform: translateY(calc(var(--h, 0.5) * 24px - 28px));
@@ -1049,6 +1049,18 @@ h2 {
 }
 .spoken {
   padding: 44px 0 48px;
+}
+@media (min-width: 820px) {
+  .names {
+    max-width: none;
+    margin: 30px 0 20px;
+  }
+  .names .hang span {
+    font-size: calc(var(--s, 1) * 38px);
+  }
+  .names .hang small {
+    font-size: 15px;
+  }
 }
 .direct {
   background: var(--sky);
@@ -1079,7 +1091,7 @@ h2 {
 }
 @media (prefers-reduced-motion: reduce) {
   .hang,
-  .hang:active {
+  .hang.up {
     transition: none;
   }
   .hung.wait .hang {

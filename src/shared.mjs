@@ -319,3 +319,23 @@ export function hang(box) {
   void box.offsetWidth; // 놓기 전 자리를 한 번 그려야 움직임이 보입니다
   box.classList.remove('wait');
 }
+/** 이름을 누르고 있는 동안 들어 올립니다. 손을 떼거나 화면을 밀면 내려놓고, 무거울수록 진동이 깁니다(안드로이드). */
+export function liftable(box) {
+  let up = null;
+  const drop = (e) => {
+    if (!up) return;
+    up.classList.remove('up');
+    if (e.type === 'pointerup')
+      navigator.vibrate?.(Math.round(12 + 90 * Number(up.style.getPropertyValue('--h') || 0.3)));
+    up = null;
+  };
+  box.addEventListener('pointerdown', (e) => {
+    up?.classList.remove('up');
+    up = e.target.closest('.hang');
+    up?.classList.add('up');
+  });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, drop);
+  box.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.hang')) e.preventDefault(); // 꾹 누를 때 메뉴가 뜨지 않게
+  });
+}

@@ -13,6 +13,7 @@ import {
   opening,
   RATE,
 } from '../src/answer.mjs';
+import { liftable } from '../src/shared.mjs';
 import { hungNames, hungText, load } from '../src/words.mjs';
 import { countries, names } from '../src/countries.mjs';
 import { places, english } from '../src/places.mjs';
@@ -204,4 +205,37 @@ test('글자에 무게를 싣는다: 글은 그대로 두고, 무거운 나라�
   assert.match(see10('일본 좋아요\n'.repeat(12)), /나머지 7줄도 보기/);
   assert.equal(see10('좋은 여행 되세요'), '');
   assert.match(hungNames([of.japan, of.italy], 300, 1.15), /<span>일본<\/span><small>360만<\/small><\/b>,<\/span> /);
+});
+test('이름을 누르는 동안 들리고, 손을 떼거나 화면을 밀면 내려놓는다. 무거울수록 진동이 길다', (t) => {
+  const on = {},
+    all = {},
+    buzz = [],
+    old = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  globalThis.addEventListener = (k, f) => (all[k] = f);
+  Object.defineProperty(globalThis, 'navigator', { value: { vibrate: (ms) => buzz.push(ms) }, configurable: true });
+  t.after(() => {
+    delete globalThis.addEventListener;
+    if (old) Object.defineProperty(globalThis, 'navigator', old);
+    else delete globalThis.navigator;
+  });
+  const name = (h) => {
+      const c = new Set(),
+        el = { classList: { add: (x) => c.add(x), remove: (x) => c.delete(x) }, style: { getPropertyValue: () => h } };
+      return Object.assign(el, { c, closest: () => el });
+    },
+    [light, heavy] = [name('0.1'), name('0.9')];
+  liftable({ addEventListener: (k, f) => (on[k] = f) });
+  for (const x of [light, heavy]) {
+    on.pointerdown({ target: x });
+    assert.ok(x.c.has('up'));
+    all.pointerup({ type: 'pointerup' });
+    assert.ok(!x.c.has('up'));
+  }
+  assert.ok(buzz[1] > buzz[0] * 2);
+  on.pointerdown({ target: heavy });
+  all.pointercancel({ type: 'pointercancel' }); // 화면을 밀 때
+  assert.ok(!heavy.c.has('up'));
+  assert.equal(buzz.length, 2);
+  on.pointerdown({ target: { closest: () => null } }); // 글의 다른 곳
+  all.pointerup({ type: 'pointerup' });
 });
