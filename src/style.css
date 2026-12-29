@@ -1029,11 +1029,12 @@ h2 {
   font-weight: 700;
 }
 .hung.wait .hang {
-  transform: translateY(calc(var(--y, 0px) * -1)) scale(calc(1 / var(--s, 1)));
+  transform: translateY(calc(var(--y, 0px) * -1)) scale(min(1, 1 / var(--s, 1)));
   transition: none;
 }
 .hang:active {
   cursor: grabbing;
+  z-index: 1;
   transform: translateY(calc(var(--h, 0.5) * 24px - 28px));
   transition: transform calc(0.1s + var(--h, 0.5) * 0.8s) ease-out;
 }

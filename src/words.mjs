@@ -35,8 +35,8 @@ const cut = (s, head, tail) => {
     : `${c.slice(0, head).join('')}…${tail ? ` ${c.slice(-tail).join('').trimStart()}` : ''}`;
 };
 
-/** 붙여 넣은 글. 나라가 나온 줄만 적고, 일곱 줄이 넘으면 나머지는 접어 둡니다. */
-export function hungText(text, get, budget, distortion, most = 7) {
+/** 붙여 넣은 글. 나라가 나온 줄만 적고, 다섯 줄이 넘으면 나머지는 접어 둡니다. */
+export function hungText(text, get, budget, distortion, most = 5) {
   const { raw, hits } = scan(tidy(text)),
     seen = new Set(),
     lines = [];

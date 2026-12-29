@@ -201,7 +201,7 @@ test('글자에 무게를 싣는다: 글은 그대로 두고, 무거운 나라�
   assert.ok(load(1.2).s > load(1.05).s && load(0.8).y < load(0.95).y);
   assert.doesNotMatch(see10('<img src=x onerror=alert(1)> 일본 <script>x</script>'), /<img|<script/);
   assert.match(see10('일본 '.repeat(3) + '가'.repeat(300)), /…/, '긴 글은 이름 둘레만 남긴다');
-  assert.match(see10('일본 좋아요\n'.repeat(12)), /나머지 5줄도 보기/);
+  assert.match(see10('일본 좋아요\n'.repeat(12)), /나머지 7줄도 보기/);
   assert.equal(see10('좋은 여행 되세요'), '');
   assert.match(hungNames([of.japan, of.italy], 300, 1.15), /<span>일본<\/span><small>360만<\/small><\/b>,<\/span> /);
 });
