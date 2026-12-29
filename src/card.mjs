@@ -3,7 +3,8 @@
  * 그림은 보는 사람의 브라우저 안에서 그리고 어디에도 올리지 않습니다.
  */
 import { bagScale } from './shared.mjs';
-import { labelSize, pairBag, smallBag } from './draw.mjs';
+import { smallBag } from './draw.mjs';
+import { load } from './words.mjs';
 
 const W = 1080,
   H = 1350,
@@ -25,7 +26,7 @@ async function bitmap(svg, w, h) {
 }
 
 /** 하늘과 저울대를 깔고, 위에 제목, 아래에 결과 두 줄과 출처를 씁니다. paint가 그 사이를 그립니다. */
-async function sheet({ title, big, small, fxAsOf, name }, paint) {
+async function sheet({ title, big, small, fxAsOf, name, credit = 'AI 추천 출처: GenRank.com' }, paint) {
   const c = document.createElement('canvas'),
     x = c.getContext('2d');
   c.width = W;
@@ -51,7 +52,7 @@ async function sheet({ title, big, small, fxAsOf, name }, paint) {
   put(big, 74, 1035, '#fff');
   put(small, 50, 1120, '#8FE0FF');
   put('여행 환율 저울  aroo12358.github.io/travel-fx-scale', 34, 1235, '#D5E0E6', 700);
-  put(`환율 ${fxAsOf} 기준. AI 추천 출처: GenRank.com`, 28, 1285, '#B4C4CD', 500);
+  put(`환율 ${fxAsOf} 기준. ${credit}`, 28, 1285, '#B4C4CD', 500);
   const blob = await new Promise((r) => {
     c.toBlob(r, 'image/png');
   });
@@ -76,47 +77,54 @@ export const bagCard = (o, svg, tag, power) =>
     x.fillText(tag, 86, -126);
   });
 
-/** 기울어진 저울 위의 가방 두 개. 화면과 같은 각도로 기웁니다. bags: [{ name, kind, power, text }] */
-export const pairCard = (o, bags, deg) =>
+/** 줄에 매단 나라 이름들. 화면의 글자처럼 무거운 이름은 크고 길게 늘어지고, 가벼운 이름은 작고 줄에 바짝 붙습니다. words: [{ name, kind, power, text }] */
+export const wordsCard = (o, words) =>
   sheet(o, async (x) => {
-    const arm = 262,
-      top = 648,
-      k = 1.65,
-      drop = arm * Math.sin((deg * Math.PI) / 180),
-      mid = top + 92;
-    x.fillStyle = '#2C4452';
-    x.beginPath();
-    x.moveTo(W / 2 - 16, mid);
-    x.lineTo(W / 2 + 16, mid);
-    x.lineTo(W / 2 + 46, FLOOR);
-    x.lineTo(W / 2 - 46, FLOOR);
-    x.fill();
-    x.strokeStyle = INK;
-    x.lineWidth = 24;
-    x.lineCap = 'round';
-    x.beginPath();
-    x.moveTo(W / 2 - arm, mid - drop);
-    x.lineTo(W / 2 + arm, mid + drop);
-    x.stroke();
-    for (const [i, b] of bags.entries()) {
-      const y = top + (i ? drop : -drop),
-        s = bagScale(b.power),
-        img = await bitmap(pairBag(b.name, b.kind).replace('scale(.86)', `scale(${s.toFixed(3)})`), 190, 246);
-      x.setTransform(1, 0, 0, 1, W / 2 + (i ? arm : -arm), y);
-      x.drawImage(img, -95 * k, -246 * k, 190 * k, 246 * k);
-      x.fillStyle = '#E6EBED';
-      x.fillRect(-190, 0, 380, 92);
-      x.fillStyle = '#AEBBC2';
-      x.fillRect(-190, 80, 380, 12);
-      x.fillStyle = INK;
-      x.font = font(900, 54);
-      x.fillText(b.text, 0, 60);
-      x.scale(k * s, k * s);
-      x.translate(0, -100);
-      x.rotate((-4 * Math.PI) / 180);
-      x.font = font(900, labelSize(b.name));
-      x.fillText(b.name, 0, 10);
-    }
+    await Promise.all(
+      [900, 700].map((w) => document.fonts?.load(font(w, 40), words.map((b) => b.name).join(''))),
+    ).catch(() => {});
+    const TOP = 200,
+      GAP = 54,
+      room = FLOOR - TOP - 50;
+    x.fillStyle = INK;
+    x.fillRect(0, TOP, W, FLOOR - TOP + 2);
+    /** 글자 크기를 정하고 줄마다 담을 수 있는 만큼 담습니다. */
+    const hangUp = (base) => {
+      const rows = [[]];
+      for (const b of words) {
+        const { s, y } = load(b.power),
+          size = base * s;
+        x.font = font(900, size);
+        const z = { ...b, size, w: Math.max(x.measureText(b.name).width, 150), rope: 26 + (y + 30) * (base / 62) };
+        if (rows.at(-1).reduce((n, o) => n + o.w + GAP, z.w) > W - 120 && rows.at(-1).length) rows.push([]);
+        rows.at(-1).push(z);
+      }
+      const high = rows.map((r) => Math.max(...r.map((b) => b.rope + b.size + 58)) + 30);
+      return { rows, high, all: high.reduce((a, b) => a + b, 0), wide: Math.max(...rows.flat().map((b) => b.w)) };
+    };
+    // 자리를 넘지 않는 가장 큰 글자
+    let base = 128,
+      set = hangUp(base);
+    while (base > 34 && (set.all > room || set.wide > W - 120)) set = hangUp((base -= 4));
+    let y = TOP + 44 + Math.max(0, (room - set.all) / 2);
+    set.rows.forEach((r, i) => {
+      let left = (W - r.reduce((n, b) => n + b.w, 0) - GAP * (r.length - 1)) / 2;
+      x.fillStyle = '#7F939E';
+      x.fillRect(60, y, W - 120, 5);
+      for (const b of r) {
+        const mid = left + b.w / 2;
+        x.fillStyle = '#7F939E';
+        x.fillRect(mid - 2, y, 4, b.rope);
+        x.fillStyle = { heavy: '#FF6A50', light: '#A3B6C1' }[b.kind] || '#F7BE3B';
+        x.font = font(900, b.size);
+        x.fillText(b.name, mid, y + b.rope + b.size * 0.86);
+        x.fillStyle = '#fff';
+        x.font = font(700, 38);
+        x.fillText(b.text, mid, y + b.rope + b.size + 40);
+        left += b.w + GAP;
+      }
+      y += set.high[i];
+    });
   });
 
 /** 오늘 푼 문제. 맞힌 문제는 빨간 가방, 틀린 문제는 점선 가방입니다. 답은 그리지 않습니다. */

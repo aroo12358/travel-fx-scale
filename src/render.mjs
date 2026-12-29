@@ -20,8 +20,9 @@ import { esc, heroBag, smallBag, pairBag } from './draw.mjs';
 import { findPlaces, judge, basis, boardHtml, rowsHtml, moreHtml, verdict as verdictOf } from './answer.mjs';
 import { places } from './places.mjs';
 import { answerPairs, askOf, daily, MIN_GAP } from './quiz.mjs';
-import { netScript, sourceStatus } from './states.mjs';
+import { NOTICE, netScript, sourceStatus } from './states.mjs';
 import { askedDecade, pastedDecade } from './decade.mjs';
+import { hungNames, hungText } from './words.mjs';
 import { fame, lastWeek, movers, yearly } from './model.mjs';
 import { ogAlt } from './ogcards.mjs';
 
@@ -185,7 +186,7 @@ function desk(m, c, q) {
 <form class="desk" onsubmit="return false"><p><label for="from">가려던 나라</label><select id="from" name="from"><optgroup label="AI가 자주 추천한 나라">${often.map(opt).join('')}</optgroup></select></p><p><label for="why">여행 이유</label><select id="why" name="why">${m.questions.map((x) => `<option value="${esc(x.key)}"${x === q ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></p></form></div>${bagOf(c)}</div></section>
 <section class="counter"><div class="wrap two home"><div class="readout"><form class="mine" onsubmit="return false">${krwInput().replace('id=', 'aria-label="여행 예산, 만 원" id=')}<span>만 원은</span><output id="readout" for="krw from why"${display(c).length > 9 ? ' class="long"' : ''}>${display(c)}</output></form>${krwError}</div>
 <div class="result main"><div><h2 class="hint" id="hint">같은 이유로 추천받은 나라로 바꿔 달기</h2><div class="tags" id="tags" role="group" aria-labelledby="hint">${s.tags}</div></div><div id="lead" aria-live="polite">${s.lead}</div><p class="week" id="week">${weekText(c, B, config.distortion)}</p>
-<div class="rewind"><label for="when">언제 갔다면 더 무거웠을까</label><input type="range" id="when" min="0" max="1" value="1" disabled><p class="ends"><span id="when-from">10년 전</span><span>지금</span></p><p id="then" aria-live="polite">10년 기록을 불러오면 손잡이를 밀어 그때의 무게로 돌아갈 수 있어요.</p></div></div>
+<div class="rewind" id="record"><label for="when">언제 갔다면 더 무거웠을까</label><input type="range" id="when" min="0" max="1" value="1" disabled><p class="ends"><span id="when-from">10년 전</span><span>지금</span></p><p id="then" aria-live="polite">10년 기록을 불러오면 손잡이를 밀어 그때의 무게로 돌아갈 수 있어요.</p></div></div>
 ${nextSteps(c, q.label)}
 <div class="result more"><div id="because">${s.why}</div><div id="result">${resultHtml(c, B)}</div>
 <p class="src" id="src">${srcLine(m, c)}</p>${statusLine(m)}</div></div></section>`;
@@ -283,6 +284,34 @@ function decade(m, q) {
   );
   return html && decadeSection(html);
 }
+/**
+ * 이번 주에 GenRank가 받은 답 하나를 골라, 적힌 나라 이름에 무게를 싣습니다.
+ * 한 화면에 들어오게 나라 5~8곳을 적은 답 중, 무거운 나라와 가벼운 나라가 가장 고루 섞인 답을 고릅니다.
+ */
+export function spokenAnswer(m) {
+  let best = null;
+  for (const q of m.questions)
+    for (const a of q.answers) {
+      const r = a.picks.map((c) => w(c, 1));
+      if (r.length < 5 || r.length > 8 || r.some((x) => x.status !== 'ok')) continue;
+      const of = (k) => r.filter((x) => x.kind === k).length,
+        far = r.reduce((n, x) => n + Math.abs(x.power - 1), 0) / r.length,
+        score = Math.min(of('heavy'), of('light')) + far;
+      if (!best || score > best.score) best = { q, a, score };
+    }
+  return best;
+}
+function hungSection(m) {
+  const best = spokenAnswer(m);
+  if (!best) return '';
+  const { q, a } = best;
+  return `<section class="dark spoken" id="spoken"><div class="wrap"><h2>AI 답을 저울에 달면<br>글자가 움직여요</h2>
+<p class="intro">“${esc(q.text)}”에 ${esc(a.name)}가 차례로 적은 나라들이에요. 내 돈이 무거운 나라는 커져서 가라앉고, 가벼운 나라는 작아져서 떠올라요. 이름을 꾹 누르면 들려요.</p>
+<div class="hung names" id="hung">${hungNames(a.picks.map(clientCountry), B, config.distortion)}</div>
+<p class="src">100만 원 기준, 환율 ${day(m.fxAsOf)}. AI 답 출처: ${ext(genrankUrl.question(q.slug), 'GenRank.com에서 이 답 원문 보기')}, ${day(m.week)} 주 측정.</p>
+<a class="go" href="./answer/index.html">내가 받은 AI 답 달아보기</a></div></section>
+`;
+}
 function weekSection(m) {
   const list = movers(m.countries, m.fxAsOf);
   if (!list.length) return '';
@@ -310,7 +339,6 @@ ${fold(
   ),
   'gaps',
 )}
-<p class="mine-too"><a class="go" href="./answer/index.html">내가 받은 AI 답도 달아보기</a></p>
 <p class="src">세로 점선은 10년 평균 환율(100만 원어치)이에요. 환율로 잴 수 없는 나라${m.firsts.beaten && m.firsts.unclearAll ? `와, 도시나 지역을 첫째로 적었거나 여러 나라를 함께 첫째로 적은 답 ${m.firsts.unclearAll}개` : ''}는 뺐어요. ${day(m.week)} 주 측정, 출처: GenRank.com. 환율 ${day(m.fxAsOf)} 기준.</p></div></section>`;
 }
 /** 맨 먼저 적은 나라보다 무거운 나라가 뒤에 있던 답의 수. 답이 모두 그랬던 질문이 있으면 하나를 짚어 줍니다. */
@@ -397,11 +425,11 @@ export function answer(m) {
     ld: crumbs('받은 AI 답 달아보기'),
     desc: 'AI가 추천해 준 여행지 글을 붙여 넣으면, 나온 나라를 모두 찾아 지금 환율로 재요. 맨 먼저 말한 나라보다 내 돈이 더 무거운 곳이 있는지 바로 보여요.',
     data: { page: 'answer', week: m.week, fxAsOf: m.fxAsOf, distortion: config.distortion, countries: list },
-    body: `<section class="sky plain paste"><div class="wrap"><h1><span>받은 AI 답,</span> <span>저울에 달아보기</span></h1><p class="sub">AI가 추천해 준 글을 그대로 붙여 넣으세요. 나온 나라를 모두 찾아 지금 환율로 재요.</p>
+    body: `<section class="sky plain paste"><div class="wrap"><h1><span>받은 AI 답,</span> <span>저울에 달아보기</span></h1><p class="sub">AI가 추천해 준 글을 그대로 붙여 넣으세요. 글 속 나라 이름이 지금 환율만큼 무거워져요.</p>
 <form onsubmit="return false"><label for="answer">AI가 준 답</label><textarea id="answer" rows="4" maxlength="30000" spellcheck="false" autocomplete="off" placeholder="${esc(EXAMPLE)}" aria-describedby="private"></textarea>
 <div class="acts"><button type="button" id="paste">붙여넣기</button><button type="button" id="clear" hidden>지우기</button></div></form>
 <p class="src" id="private">글은 이 브라우저 안에서만 읽어요. 어디로도 보내지 않고, 저장하지도 않아요.</p></div></section>
-<section class="counter weighed" id="weighed"><div class="wrap play"><h2 class="hint" id="head" tabindex="-1">예시 답을 달아본 결과</h2><div id="board">${boardHtml(j, B, config.distortion)}</div>
+<section class="counter weighed" id="weighed"><div class="wrap play"><h2 class="hint" id="head" tabindex="-1">예시 답을 달아본 결과</h2><div class="hung" id="hung">${hungText(EXAMPLE, get, B, config.distortion)}</div><p class="src" id="how">무거운 나라는 커져서 가라앉고, 가벼운 나라는 떠올라요. 이름을 꾹 누르면 들려요.</p><div id="board">${boardHtml(j, B, config.distortion)}</div>
 <div id="told" role="status"><p class="say">${verdictOf(j, B, config.distortion)}</p></div>${budgetInput()}
 <div class="acts" id="after"><button type="button" id="back">환율 넣어 되묻기</button><button type="button" id="keep">이 답 맡겨두기</button><button type="button" id="share">결과 보내기</button><button type="button" id="pic">그림으로 보내기</button></div><p id="done" role="status"></p></div></section>
 ${decadeSection(
@@ -411,10 +439,11 @@ ${decadeSection(
     config.distortion,
   ),
   j.rows.map((x) => x.p).join(),
-)}<section class="qs"><div class="wrap"><div id="listed"><h2>답에 나온 나라,<br>무거운 순서로</h2><p class="intro" id="basis">${basis(j)}</p><ul class="cells picks" id="rows">${rowsHtml(j, B, config.distortion, '../')}</ul>
+)}<section class="direct"><div class="wrap"><h2>복사하지 않고<br>AI 앱에서 바로 달기</h2><ol><li><b>1</b>안드로이드 휴대폰에서 이 사이트를 홈 화면에 추가해요.</li><li><b>2</b>AI 앱에서 받은 답을 골라 공유를 눌러요.</li><li><b>3</b>‘환율 저울’을 누르면 글이 이 저울에 바로 올라와요.</li></ol><p class="src">글은 휴대폰 안에서만 옮겨지고, 들어온 뒤에는 지워요. 아이폰에서는 답을 복사한 다음 위의 붙여넣기를 눌러 주세요.</p></div></section>
+<section class="qs"><div class="wrap"><div id="listed"><h2>답에 나온 나라,<br>무거운 순서로</h2><p class="intro" id="basis">${basis(j)}</p><ul class="cells picks" id="rows">${rowsHtml(j, B, config.distortion, '../')}</ul>
 <div id="more">${moreHtml(j, list, B, config.distortion, '../')}</div></div>
 <p class="src" id="src">환율 ${day(m.fxAsOf)} 기준이고, 100만 원어치가 최근 10년 평균이에요. 물가는 세계은행 ${m.pppYear || ''}년 값이에요. 자주 추천받는 나라는 ${day(m.week)} 주 측정, 출처: GenRank.com</p>
-<details class="rest"><summary>어떤 이름을 알아보나요?</summary><p class="intro">나라 ${list.length}곳과 도시, 섬 이름 ${cities}개를 알아봐요. Tokyo나 Bali처럼 영어로 적은 이름도 자주 나오는 것은 알아봐요. 도시가 나오면 그 나라의 환율로 재요. 비교하느라 잠깐 나온 나라도 함께 세고, ‘빈’이나 ‘나라’처럼 다른 뜻으로 더 자주 쓰는 도시 이름은 건너뛰어요.</p></details><details class="rest"><summary>AI 앱에서 바로 보내려면</summary><p class="intro">안드로이드 휴대폰에서 이 사이트를 홈 화면에 추가해 두면, AI 앱에서 답을 골라 공유를 누를 때 ‘환율 저울’이 함께 나와요. 누르면 글이 이 화면에 바로 들어와요. 글은 휴대폰 안에서 옮겨지고, 들어온 뒤에는 지워요. 아이폰에서는 답을 복사한 다음 위의 붙여넣기를 눌러 주세요.</p></details></div></section>`,
+<details class="rest"><summary>어떤 이름을 알아보나요?</summary><p class="intro">나라 ${list.length}곳과 도시, 섬 이름 ${cities}개를 알아봐요. Tokyo나 Bali처럼 영어로 적은 이름도 자주 나오는 것은 알아봐요. 도시가 나오면 그 나라의 환율로 재요. 비교하느라 잠깐 나온 나라도 함께 세고, ‘빈’이나 ‘나라’처럼 다른 뜻으로 더 자주 쓰는 도시 이름은 건너뛰어요.</p></details></div></section>`,
   });
 }
 export function home(m) {
@@ -430,7 +459,7 @@ export function home(m) {
     path: '',
     title: config.name,
     og: 'home',
-    also: 'today.js play.js',
+    also: 'today.js',
     ld: (url) => ({
       '@type': 'WebApplication',
       name: config.name,
@@ -455,7 +484,7 @@ export function home(m) {
       src: Object.fromEntries([...m.countries, ...m.rest].map((c) => [c.path, srcLine(m, c)])),
     },
     body: `${desk(m, first, q)}
-${decade(m, q)}${weekSection(m)}
+${hungSection(m)}${weekSection(m)}
 ${teaser(m)}
 ${spreadSection(m)}
 <section class="talk"><div class="wrap"><h2>${rateLine}</h2>
@@ -746,12 +775,21 @@ export function about(m) {
         : ''
     }. 물가 차이를 뺀 값은 나라별 페이지에 함께 적었어요.</p>
 <h2>AI 추천은 어디서 왔나</h2><p>GenRank가 매주 AI ${m.models.length}곳에 같은 질문을 던져 모은 답이에요. 이 사이트는 GenRank API의 분야 순위, AI별 언급 횟수, 질문별 답을 읽어요. 답 전문은 저장하지 않고, 추천한 나라와 환율을 말한 한 문장만 남겨요. 답에 나온 이름 중 유럽이나 동남아시아 같은 권역, 앱과 여행사 이름은 뺐어요. 물가 언급은 '물가, 가성비, 저렴'이라는 말이 있는 답, 환율 언급은 '환율, 엔저, 원화 강세' 같은 말이 있는 답을 셌어요. 추천 순위는 여행지의 품질이나 인기 순위가 아니에요.${fameNote(m)}</p>
+<h2 id="errors">자료가 늦거나 비거나 끊기면</h2><p>멈춘 척하지 않고 그 자리에 적어요. 아래 주소로 열면 진짜 응답 대신 그 상태를 넣어 직접 볼 수 있어요.</p><ul>${[
+      ['slow', '느린 응답(3초 뒤)', NOTICE.slow],
+      ['empty', '빈 응답', `${NOTICE.empty} [다시 시도]`],
+      ['error', 'API 오류(503)', `${NOTICE.failed} [다시 시도]`],
+    ]
+      .map(([k, t, say]) => `<li><a href="../index.html?try=${k}#record">${t}</a>: “${say}”</li>`)
+      .join(
+        '',
+      )}<li>끊긴 인터넷: “${NOTICE.offline}”</li><li>GenRank API가 응답하지 않은 날: “GenRank API가 응답하지 않아 (저장해 둔 주) 주 자료를 보여드려요. 내일 새벽에 다시 받아요.”</li></ul>
 <h2>자료</h2><ul><li>AI 추천: ${ext('https://www.genrank.com', 'GenRank.com')}, ${day(m.week)} 주</li><li>환율: ${ext('https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html', '유럽중앙은행 기준환율')}, ${day(m.fxAsOf)}. 유로 기준 값을 원화 기준으로 바꿔 썼어요.</li><li>유럽중앙은행이 고시하지 않는 통화: ${ext('https://data.bis.org/topics/XRU', '국제결제은행(BIS) 환율 통계')}. ${bisLine(m)} 통화 이름의 번역은 BIS의 공식 번역이 아니에요.</li><li>물가: ${ext('https://data.worldbank.org/indicator/PA.NUS.PRVT.PP', '세계은행 PA.NUS.PRVT.PP')}, CC BY 4.0</li><li>여행비 짐작과 실제: ${ext(SURVEY.url, '컨슈머인사이트 2024년 7월 29일 보도자료')}. 만든 사람의 경험이 아니라 여행자 조사 결과예요.</li><li>글꼴: Gothic A1 (<a href="../assets/fonts/OFL.txt">SIL Open Font License</a>). 이 사이트가 쓰는 글자만 떼어 함께 올렸어요.</li></ul>
 <h2>되감기는 이렇게 재요</h2><p>첫 화면에서 손잡이를 밀면, 그달의 평균 환율로 100만 원을 다시 재요. 기준은 지금 저울과 같은 최근 10년 평균 환율이라 두 숫자를 바로 견줄 수 있어요. 그때의 물가는 들어 있지 않아요.</p>
-<h2>10년 돌려보기는 이렇게 세요</h2><p>지금 받은 AI 답의 나라들을 최근 10년 동안 달마다 그달 평균 환율로 다시 달아요. 그때 AI에게 물었던 답이 아니라, 같은 답을 다른 달에 들고 갔다면 어땠을지를 보는 거예요. 질문 페이지에서는 AI 두 곳 이상이 추천한 나라만 넣고, 유로처럼 같은 돈을 쓰는 나라는 한 줄로 묶어요. 거의 비긴 달까지 세면 환율이 조금만 움직여도 횟수가 달라지니까, 1위보다 3% 넘게 무거운 나라가 나타났을 때만 바뀐 것으로 세요. 가방 크기는 차이가 보이게 실제 비율보다 크게 벌렸어요.</p>
+<h2>10년 돌려보기는 이렇게 세요</h2><p>지금 받은 AI 답의 나라들을 최근 10년 동안 달마다 그달 평균 환율로 다시 달아요. 그때 AI에게 물었던 답이 아니라, 같은 답을 다른 달에 들고 갔다면 어땠을지를 보는 거예요. 질문 페이지에서는 AI 두 곳 이상이 추천한 나라만 넣고, 유로처럼 같은 돈을 쓰는 나라는 한 줄로 묶어요. 거의 비긴 달까지 세면 환율이 조금만 움직여도 횟수가 달라지니까, 그때까지 가장 무겁던 나라보다 3% 넘게 무거운 나라가 나타났을 때만 바뀐 것으로 세요. 가방 크기는 차이가 보이게 실제 비율보다 크게 벌렸어요.</p>
 <h2>들어보기는 이렇게 만들었어요</h2><p>가방을 꾹 누르면 무거운 가방일수록 천천히, 조금만 들려요. 차이를 손으로 알 수 있게 실제 비율보다 크게 벌렸고, 숫자는 저울에 찍힌 값이 맞아요. 진동은 안드로이드 휴대폰에서만 울려요.</p>
 <h2>오늘의 가방 맞히기는 이렇게 내요</h2><p>AI가 답 하나에 함께 추천한 나라끼리 짝을 짓고, 100만 원의 무게가 ${MIN_GAP}만 원어치 넘게 차이 나는 짝에서 날마다 다섯 개를 뽑아요. 한국 시각 0시에 바뀌고, 같은 날에는 누구나 같은 문제를 받아요. 점수와 이어서 푼 날은 이 브라우저에만 저장하고 어디에도 보내지 않아요. 휴대폰을 기울여 고를 때는 수평으로 한 번 든 다음 한쪽으로 20도 넘게 기울여 0.5초 멈춰야 답으로 세요. 기울기는 단추를 눌렀을 때만 읽고, 어디로도 보내지 않아요.</p>
-<h2>받은 AI 답은 이렇게 달아요</h2><p>붙여 넣은 글에서 나라 82곳의 이름과 도시, 섬 이름을 찾아 나온 순서대로 적고, 맨 먼저 나온 나라와 가장 무거운 나라를 저울 양쪽에 올려요. 3% 넘게 무거울 때만 더 무겁다고 말해요. 글은 이 브라우저 안에서만 읽고 보내지도 저장하지도 않아요. 맡겨두는 기록과 보내는 주소에는 나라 이름, 예산, 그날의 무게처럼 저울에 필요한 것만 있어요. 보내는 그림도 이 브라우저 안에서 그려요.</p>
+<h2>받은 AI 답은 이렇게 달아요</h2><p>글은 그대로 두고 나라 이름에만 무게를 실어요. 평소보다 내 돈이 무거운 나라는 글자가 커져서 가라앉고, 가벼운 나라는 작아져서 떠올라요. 차이가 보이게 실제 비율보다 크게 벌렸고, 이름 아래 숫자가 맞는 값이에요. 붙여 넣은 글에서 나라 82곳의 이름과 도시, 섬 이름을 찾아 나온 순서대로 적고, 맨 먼저 나온 나라와 가장 무거운 나라를 저울 양쪽에 올려요. 3% 넘게 무거울 때만 더 무겁다고 말해요. 글은 이 브라우저 안에서만 읽고 보내지도 저장하지도 않아요. 맡겨두는 기록과 보내는 주소에는 나라 이름, 예산, 그날의 무게처럼 저울에 필요한 것만 있어요. 보내는 그림도 이 브라우저 안에서 그려요.</p>
 <h2>만든 방법</h2><p>주제와 화면 방향은 사람이 골랐고, 기획 초안, 코드, 그림, 글은 Claude Code로 만들었어요. 그림은 모두 코드로 그린 SVG예요.</p></div></section>${guess()}`,
   });
 }

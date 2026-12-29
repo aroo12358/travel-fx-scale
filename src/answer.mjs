@@ -47,11 +47,11 @@ const clean = (text) =>
     .normalize('NFC')
     .replace(/\]\([^)\s]*[^)]*\)/g, ']')
     .replace(/(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|kr|travel|io)\b\S*/gi, ' ');
-/** 글에 나온 순서대로 [{ p: 나라 주소, by: 처음 나온 이름, city: 도시 이름으로 나왔는지, n: 나온 횟수 }] */
-export function findPlaces(text) {
+/** 글에 나온 이름을 모두 찾습니다: { raw: 링크를 걷어낸 글, hits: [{ i: 자리, len: 길이, p: 나라 주소, city: 도시 이름인지 }] } */
+export function scan(text) {
   const raw = clean(text),
     t = raw.toLowerCase(),
-    found = new Map();
+    hits = [];
   let end = -1; // 바로 앞 이름이 끝난 자리. '태국방콕'처럼 붙여 쓴 글도 읽습니다.
   for (const m of t.matchAll(RE)) {
     const n = m[0],
@@ -69,14 +69,20 @@ export function findPlaces(text) {
     )
       continue;
     end = m.index + n.length;
-    const old = found.get(w.p);
+    hits.push({ i: m.index, len: n.length, p: w.p, city: Boolean(w.city) });
+  }
+  return { raw: raw.length === t.length ? raw : t, hits }; // 글에 적힌 대문자 그대로. 소문자로 바꿀 때 길이가 달라지는 드문 글자가 있으면 바꾼 글을 씁니다
+}
+/** 글에 나온 순서대로 [{ p: 나라 주소, by: 처음 나온 이름, city: 도시 이름으로 나왔는지, n: 나온 횟수 }] */
+export function findPlaces(text) {
+  const { raw, hits } = scan(text),
+    found = new Map();
+  for (const { i, len, p, city } of hits) {
+    const old = found.get(p);
     if (old) {
       old.n++;
-      if (old.city && !w.city) old.named = true;
-    } else {
-      const by = raw.length === t.length ? raw.slice(m.index, end) : n; // 글에 적힌 대문자 그대로
-      found.set(w.p, { p: w.p, by, city: Boolean(w.city), n: 1 });
-    }
+      if (old.city && !city) old.named = true;
+    } else found.set(p, { p, by: raw.slice(i, i + len), city, n: 1 });
   }
   return [...found.values()];
 }

@@ -13,6 +13,7 @@ import {
   opening,
   RATE,
 } from '../src/answer.mjs';
+import { hungNames, hungText, load } from '../src/words.mjs';
 import { countries, names } from '../src/countries.mjs';
 import { places, english } from '../src/places.mjs';
 
@@ -181,4 +182,26 @@ test('보내는 글의 첫 줄: 맨 먼저 나온 나라를 잴 수 없으면 �
   assert.equal(opening({ rows: [japan, swiss], first: japan, top: null }), 'AI가 먼저 말한 일본');
   assert.equal(opening({ rows: [egypt, swiss, japan], first: swiss, top: japan }), 'AI 답에 나온 스위스와 견주면');
   assert.equal(opening({ rows: [egypt, japan], first: japan, top: null }), 'AI 답에 나온 일본');
+});
+
+test('글자에 무게를 싣는다: 글은 그대로 두고, 무거운 나라는 크게 내리고 가벼운 나라는 작게 띄운다', () => {
+  const c = (p, name, avg) => ({ p, name, cur: 'X', fx: { now: 1, avg, better: 5, days: 10 } }),
+    of = {
+      japan: c('japan', '일본', 1.2),
+      switzerland: c('switzerland', '스위스', 0.9),
+      italy: c('italy', '이탈리아', 1),
+    },
+    see10 = (t) => hungText(t, (p) => of[p], 100, 1.15),
+    text = (h) => h.replace(/<small>.*?<\/small>/g, '').replace(/<[^>]+>/g, '');
+  const h = see10('**추천해요**\n1. **일본**: 도쿄와 온천\n2. 스위스와 이탈리아(로마)');
+  assert.equal(text(h), '1. 일본: 도쿄와 온천2. 스위스와 이탈리아(로마)', '나라가 나온 줄을 글자 그대로');
+  assert.match(h, /hang heavy" style="--s:1\.68;--y:26px[^>]*><span>일본<\/span><small>120만/);
+  assert.match(h, /hang light" style="--s:0\.80;--y:-15px[^>]*><span>스위스<\/span><small>90만/);
+  assert.match(h, /<span>도쿄<\/span><\/b>와/, '같은 나라가 또 나오면 무게를 다시 적지 않는다');
+  assert.ok(load(1.2).s > load(1.05).s && load(0.8).y < load(0.95).y);
+  assert.doesNotMatch(see10('<img src=x onerror=alert(1)> 일본 <script>x</script>'), /<img|<script/);
+  assert.match(see10('일본 '.repeat(3) + '가'.repeat(300)), /…/, '긴 글은 이름 둘레만 남긴다');
+  assert.match(see10('일본 좋아요\n'.repeat(12)), /나머지 5줄도 보기/);
+  assert.equal(see10('좋은 여행 되세요'), '');
+  assert.match(hungNames([of.japan, of.italy], 300, 1.15), /<span>일본<\/span><small>360만<\/small><\/b>,<\/span> /);
 });

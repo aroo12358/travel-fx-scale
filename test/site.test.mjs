@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { talkLine } from '../src/render.mjs';
 import { swaps } from '../src/shared.mjs';
@@ -264,6 +265,10 @@ test('나라 페이지는 같은 말을 줄마다 되풀이하지 않고, 바꿔
     }
   }
 });
+test('화면 기능 파일은 모두 문법이 맞다', opt, () => {
+  for (const f of files.filter((x) => x.endsWith('.js') && !x.endsWith('sw.js')))
+    assert.equal(spawnSync(process.execPath, ['--check', f]).stderr.toString(), '', f);
+});
 test('화면 코드에 옛 휴대폰 브라우저(iOS 15.4, 삼성 인터넷 16)가 모르는 문법이 없다', opt, () => {
   for (const f of files.filter((x) => /assets\/[a-z]+\.js$/.test(x)))
     assert.doesNotMatch(
@@ -337,4 +342,25 @@ test('환율로 잴 수 없는 나라의 페이지는 더 무거운 나라가 �
     );
   }
   assert.ok(n > 5, `${n}곳`);
+});
+
+test('첫 화면의 AI 답은 글자에 무게가 실려 있고, 바로 아래에 그 답의 GenRank 원문 링크가 있다', opt, () => {
+  const h = pages.find(([f]) => f === 'index.html')[1],
+    part = h.match(/id="spoken"[^]*?<\/section>/)?.[0];
+  assert.ok(part.match(/class="hang /g).length >= 5);
+  assert.match(part, /href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[^"]+"[^>]*>GenRank\.com에서 이 답 원문 보기/);
+  assert.match(pages.find(([f]) => f === 'answer/index.html')[1], /id="hung">[^]*class="hang heavy"/);
+});
+test('화면 규칙: 그라데이션, 흐린 유리, 색 띠를 두른 카드, 이모지, 13px보다 작은 글씨를 쓰지 않는다', () => {
+  const css = ['style', 'screens']
+    .map((n) => readFileSync(new URL(`../src/${n}.css`, import.meta.url), 'utf8'))
+    .join('');
+  assert.doesNotMatch(css, /gradient|backdrop-filter|blur\(|border-left:\s*[2-9]/);
+  for (const [, v] of css.matchAll(/box-shadow:\s*([^;]+);/g))
+    assert.match(v, /^none$|^0 0 0 \d+px /, '번지는 그림자 대신 또렷한 테두리만');
+  for (const [, px] of css.matchAll(/font-size:\s*([\d.]+)px/g)) assert.ok(Number(px) >= 13, `${px}px`);
+  const seen = new Set([...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((x) => x[0].toLowerCase()));
+  for (const [f, h] of pages)
+    assert.doesNotMatch(h.replace(/<script[^]*?<\/script>/g, ''), /\p{Emoji_Presentation}/u, f);
+  assert.ok(seen.size < 40, `색 ${seen.size}가지`);
 });

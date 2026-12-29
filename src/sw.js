@@ -15,6 +15,7 @@ const CORE = [
   'assets/answer.js',
   'assets/places.js',
   'assets/countries.js',
+  'assets/words.js',
   'assets/paste.js',
   'assets/decade.js',
   'assets/play.js',

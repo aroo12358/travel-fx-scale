@@ -17,6 +17,20 @@ export const NOTICE = {
 };
 
 /**
+ * 오류 화면을 직접 볼 수 있는 주소(?try=slow, empty, error). 진짜 응답 대신 느린 응답, 빈 응답, 503 오류를 넣어 보고,
+ * 안내는 평소와 똑같은 코드가 띄웁니다. '다시 시도'를 누르면 진짜로 불러옵니다.
+ */
+let tried = false;
+export function rehearse(kind) {
+  if (tried || !['slow', 'empty', 'error'].includes(kind)) return undefined;
+  tried = true;
+  return (url, { signal }) =>
+    kind === 'slow'
+      ? new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason)))
+      : Promise.resolve(kind === 'empty' ? new Response('{}') : new Response('', { status: 503 }));
+}
+
+/**
  * 10년 기록을 받으면서 지금 어떤 상태인지 화면에 알립니다.
  * 불러오는 중 → 3초를 넘기면 느리다고 → 15초를 넘기거나 오류가 나거나 비어서 오면 그 까닭과 '다시 시도' 버튼.
  * tell(말, 다시 시도 버튼을 붙일지)은 화면에 적는 함수입니다. 받으면 기록을, 못 받으면 null을 돌려줍니다.

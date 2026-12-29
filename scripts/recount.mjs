@@ -364,9 +364,6 @@ for (const c of countries) {
 
 // 8. 같은 답의 10년. 달마다 가장 무거운 나라가 누구였고 몇 번 바뀌었는지, 달별 평균 환율에서 따로 셉니다.
 {
-  const start = page('index.html').html.match(
-    /<option value="([^"]+)" selected>[^<]*<\/option>[^]*?id="why"[^]*?<option value="([^"]+)" selected>/,
-  )?.[2];
   const of = new Map(countries.map((c) => [c.name, c.currency])),
     months = JSON.parse(read('dist/assets/history.json')).months;
   for (const [q, dir] of key) {
@@ -392,7 +389,7 @@ for (const c of countries) {
       }
       reigned.set(last, (reigned.get(last) || 0) + 1);
     }
-    for (const p of [`question/${dir}/index.html`, ...(dir === start ? ['index.html'] : [])]) {
+    for (const p of [`question/${dir}/index.html`]) {
       const { html, text } = page(p),
         rows = [...(html.match(/<ol class="lanes"[^]*?<\/ol>/)?.[0] || '').matchAll(/<li[^]*?<\/li>/g)].map(
           (x) => x[0],
@@ -422,6 +419,25 @@ for (const c of countries) {
         );
       }
     }
+  }
+}
+
+// 9. 무게를 실은 글자: 첫 화면의 나라들이 그 AI가 답에 적은 순서 그대로인지, 이름 아래 숫자와 색이 맞는지
+{
+  const { html, text } = page('index.html'),
+    part = html.match(/id="spoken"[^]*?<\/section>/)?.[0] || '',
+    words = [
+      ...part.matchAll(/<b class="hang (\w+)" style="--s:([\d.]+);[^>]*><span>(.*?)<\/span><small>(.*?)만<\/small>/g),
+    ];
+  const from = answers.find(
+    (a) => text.includes(`“${a.q.text}”에 ${a.ai}가 차례로`) && a.known.join() === words.map((x) => plain(x[3])).join(),
+  );
+  check(from, '글자에 무게를 실은 답을 원자료에서 찾지 못함');
+  for (const [, kind, size, name, shown] of words) {
+    const x = power.get(plain(name));
+    same(shown, 100 * x, `${name} 글자의 무게`);
+    check(kind === (x > 1.03 ? 'heavy' : x < 0.97 ? 'light' : 'even'), `${name} 색 ${kind}, 계산 ${x.toFixed(3)}`);
+    check(x > 1 === Number(size) > 1 || Math.abs(x - 1) < 0.005, `${name} 크기 ${size}, 계산 ${x.toFixed(3)}`);
   }
 }
 

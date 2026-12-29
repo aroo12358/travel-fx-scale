@@ -19,9 +19,10 @@ import {
   keptBags,
   keptAnswers,
   tagSize,
+  hang,
 } from './shared.mjs';
 import { bagCard, copyText, sendCard, sendText } from './card.mjs';
-import { NOTICE, loadRecord, onReturn } from './states.mjs';
+import { NOTICE, loadRecord, onReturn, rehearse } from './states.mjs';
 
 // 배포 직후에는 브라우저가 들고 있던 예전 화면에 새 코드가 붙을 수 있습니다. 표시가 다르면 화면을 한 번만 새로 받습니다.
 const VERSION = '__VERSION__';
@@ -317,14 +318,15 @@ const newer = () => {
   b.addEventListener('click', () => location.reload());
   return [`${NOTICE.newer} `, b];
 };
-const recordUrl = new URL(`${document.body.dataset.root}assets/history.json`, location.href);
+const recordUrl = new URL(`${document.body.dataset.root}assets/history.json`, location.href),
+  drill = new URLSearchParams(location.search).get('try'), // 주소는 곧 고른 나라로 바뀌므로 먼저 읽어 둡니다
+  trying = () => rehearse(drill);
 async function load() {
   if (H || busy) return;
   busy = true;
-  H = await loadRecord(recordUrl, say);
+  H = await loadRecord(recordUrl, say, { get: trying() });
   busy = false;
   if (!H) return;
-  dispatchEvent(new CustomEvent('record', { detail: H })); // play.js가 여행 이유에 맞춰 10년을 다시 그립니다
   $('#when').max = H.months.length;
   $('#when').value = H.months.length;
   $('#when-from').textContent = monthLabel(H.months[0]);
@@ -674,6 +676,19 @@ if (lift) {
 if (!start) {
   draw();
   lost();
+}
+// AI 답의 글자는 화면에 들어올 때 한 번 내려앉습니다. 움직임을 줄인 화면에서는 처음부터 제자리에 있습니다(style.css).
+const spoken = $('#hung');
+if (spoken && 'IntersectionObserver' in window) {
+  spoken.classList.add('wait');
+  new IntersectionObserver(
+    ([e], me) => {
+      if (!e.isIntersecting) return;
+      hang(spoken);
+      me.disconnect();
+    },
+    { threshold: 0.35 },
+  ).observe(spoken);
 }
 // 한 번 연 저울은 인터넷이 끊겨도 열리게 해 둡니다.
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))

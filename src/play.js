@@ -1,5 +1,5 @@
 // 10년 돌려보기: 달마다 가방의 크기와 가장 무거운 나라를 바꿔 보여줍니다. 숫자는 HTML에 적힌 것만 씁니다(decade.mjs).
-import { askedDecade, atLine, laneBag, laneWorth, leaders, pastedDecade } from './decade.mjs';
+import { atLine, laneBag, laneWorth, leaders, pastedDecade } from './decade.mjs';
 import { loadRecord } from './states.mjs';
 import { sendText } from './card.mjs';
 const $ = (s) => document.querySelector(s);
@@ -73,7 +73,6 @@ function wire() {
   $('#tell').hidden = false;
   $('#tell').addEventListener('click', () => {
     const u = new URL(location.href);
-    if (D.page === 'home') u.pathname = u.pathname.replace(/(index\.html)?$/, `question/${$('#why').value}/`); // 첫 화면의 10년은 질문 페이지에 그대로 있습니다
     if (D.page !== 'answer') u.search = '';
     u.hash = 'decade';
     sendText(
@@ -115,33 +114,6 @@ const put = (html) => {
   box.firstElementChild.innerHTML = html;
   wire();
 };
-// 첫 화면: 여행 이유를 바꾸면 그 질문으로 다시 그립니다. 10년 기록은 app.js가 받아서 알려 줍니다.
-const why = $('#why');
-if (box && why) {
-  let drawn = D.why;
-  const redraw = () => {
-    if (why.value === drawn) return;
-    if (!h) return put('');
-    drawn = why.value;
-    put(
-      askedDecade(
-        D.questions.find((x) => x.key === drawn),
-        get,
-        h,
-        D.distortion,
-      ),
-    );
-  };
-  why.addEventListener('change', () => {
-    if (why.value === drawn) box.hidden = !$('#lanes');
-    redraw();
-  });
-  addEventListener('record', (e) => {
-    h = e.detail;
-    redraw();
-  });
-  redraw();
-}
 // 받은 AI 답: 붙여 넣은 답에 나온 나라로 다시 그립니다. 기록은 처음 필요할 때 한 번만 받습니다.
 if (box && D.page === 'answer') {
   let ids = '',

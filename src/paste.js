@@ -9,13 +9,12 @@ import {
   rowsHtml,
   moreHtml,
   askBack,
-  lean,
   opening,
   RATE,
 } from './answer.mjs';
-import { bagScale, clampBudget, display, gain, josa, one, whole, keptAnswers } from './shared.mjs';
-import { heroBag } from './draw.mjs';
-import { bagCard, copyText, pairCard, sendCard, sendText } from './card.mjs';
+import { clampBudget, display, gain, hang, josa, one, whole, keptAnswers } from './shared.mjs';
+import { hungNames, hungText } from './words.mjs';
+import { copyText, sendCard, sendText, wordsCard } from './card.mjs';
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent),
   by = new Map(D.countries.map((c) => [c.p, c])),
@@ -62,19 +61,30 @@ const address = () => {
   return location.pathname + (q && `?${q}`);
 };
 
+/** 붙여 넣은 글이 있으면 그 글에, 주소로 열었으면 나라 이름에 무게를 싣습니다. */
+const hungHtml = () =>
+  box.value.trim() || list === example
+    ? hungText(box.value.trim() || box.placeholder, get, budget, D.distortion)
+    : hungNames(
+        now.rows.map((x) => x.c),
+        budget,
+        D.distortion,
+      );
 // 아래 문구는 모두 answer.mjs가 만들고, 나라 이름은 이 사이트의 표에 있는 것만 씁니다. 붙여 넣은 글에서 가져오는 도시 이름은 그 안에서 이스케이프합니다.
 function draw(head) {
   $('#done').textContent = ''; // 앞의 답이나 예산으로 한 일의 알림
   now = judge(list, get, D.distortion);
   const sum = keptAnswers().find((k) => k.c.join() === ids(now).join());
   if (head) $('#head').textContent = head;
+  $('#hung').innerHTML = hungHtml();
+  if (head) hang($('#hung')); // 예산만 바꿀 때는 다시 떨어뜨리지 않습니다
   $('#board').innerHTML = boardHtml(now, budget, D.distortion);
   $('#told').innerHTML =
     `<p class="say">${verdict(now, budget, D.distortion)}</p>${box.value.trim() && now.first ? `<p class="src">${RATE.test(box.value) ? '이 답은 환율도 말했어요.' : '이 답에는 환율 이야기가 없어요.'}${skipped()}</p>` : ''}`;
   $('#basis').textContent = basis(now);
   $('#rows').innerHTML = rowsHtml(now, budget, D.distortion, root, sum?.w);
   $('#more').innerHTML = moreHtml(now, D.countries, budget, D.distortion, root);
-  $('#listed').hidden = false;
+  $('#listed').hidden = $('#how').hidden = false;
   dispatchEvent(new CustomEvent('weighed', { detail: ids(now) })); // play.js가 이 나라들로 10년을 돌립니다
   $('#after').hidden = !now.first;
   $('#clear').hidden = !box.value.trim();
@@ -102,7 +112,8 @@ function read(move) {
     now = null;
     $('#head').textContent = '나라를 찾지 못했어요';
     $('#clear').hidden = false;
-    $('#board').innerHTML = '';
+    $('#board').innerHTML = $('#hung').innerHTML = '';
+    $('#how').hidden = true;
     $('#after').hidden = $('#listed').hidden = true;
     dispatchEvent(new CustomEvent('weighed', { detail: [] }));
     $('#told').innerHTML = /^https?:\/\/\S+$/.test(t)
@@ -168,28 +179,28 @@ $('#share').addEventListener('click', () => {
 });
 
 $('#pic').addEventListener('click', () =>
-  sendCard(() => {
-    const f = now.first,
-      other = now.top || now.sorted.find((x) => x !== f && x.r.status === 'ok'),
-      o = {
-        title: opening(now),
-        big: now.top
-          ? `${now.top.c.name}에서 ${gain(f.c, now.top.c, budget, D.distortion)}만 원어치 더 무거워요`
-          : `${whole(budget)}만 원은 ${display(f.c, budget, D.distortion)}`,
-        small: now.top ? `${whole(budget)}만 원을 지금 환율로 달았어요` : '지금 환율로 달았어요',
-        fxAsOf: D.fxAsOf,
-        name: f.p,
-      },
-      bag = (x) => ({
-        name: x.c.name,
-        kind: x.r.kind,
-        power: x.r.power,
-        text: display(x.c, budget, D.distortion).replace(' 원어치', ''),
-      });
-    return other
-      ? pairCard(o, [bag(f), bag(other)], lean(f, other))
-      : bagCard(o, heroBag(f.c.name, bagScale(f.r.power), f.r.kind), f.c.name, f.r.power);
-  }, done),
+  sendCard(
+    () =>
+      wordsCard(
+        {
+          title: now.rows[0] === now.first ? 'AI가 준 답을 저울에 달면' : opening(now),
+          big: now.top
+            ? `${now.top.c.name}에서 ${gain(now.first.c, now.top.c, budget, D.distortion)}만 원어치 더 무거워요`
+            : `${now.first.c.name}에서는 ${display(now.first.c, budget, D.distortion)}`,
+          small: `${now.top ? `맨 먼저 말한 ${josa(now.first.c.name, '과', '와')} 견준 값, ` : ''}${whole(budget)}만 원 기준`,
+          fxAsOf: D.fxAsOf,
+          name: now.first.p,
+          credit: '나라 이름은 받은 AI 답에서 찾았어요',
+        },
+        now.ok.slice(0, 8).map((x) => ({
+          name: x.c.name,
+          kind: x.r.kind,
+          power: x.r.power,
+          text: display(x.c, budget, D.distortion).replace(' 원어치', ''),
+        })),
+      ),
+    done,
+  ),
 );
 
 // 맡겨두기: 나라 이름과 그날의 무게만 이 브라우저에 남깁니다.

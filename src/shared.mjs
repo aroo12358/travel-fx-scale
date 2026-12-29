@@ -211,7 +211,7 @@ export function swapHtml(fromPath, worn, q, get, budget, distortion, must) {
   // 꼬리표에 적은 'AI n곳 추천'을 바로 확인할 수 있게, 센 답이 있는 GenRank 질문 페이지를 꼬리표 아래에 답니다.
   const source =
     q.url && s.status !== 'best'
-      ? `<p class="src">AI 추천 출처: GenRank.com <a class="ext" href="${esc(q.url)}" target="_blank" rel="noopener">“${esc(q.label)}” 답 ${q.n}개</a></p>`
+      ? `<p class="src">AI 추천 출처: <a class="ext" href="${esc(q.url)}" target="_blank" rel="noopener">GenRank.com “${esc(q.label)}” 답 ${q.n}개</a></p>`
       : '';
   const tag = (p, name, num, a, b) =>
     `<button type="button" data-tag="${p}" aria-pressed="${p === (on ? worn : fromPath)}"><b>${esc(name)}</b><i>${num}</i><span>${a}</span><span>${b}</span></button>`;
@@ -312,3 +312,10 @@ export const keptAnswers = () =>
     (x) =>
       Array.isArray(x.c) && x.c.length > 0 && x.c.every((v) => typeof v === 'string') && x.w && typeof x.w === 'object',
   );
+
+/** 무게를 실은 글자를 제자리에서 놓아, 무거운 이름은 가라앉고 가벼운 이름은 떠오르게 합니다. */
+export function hang(box) {
+  box.classList.add('wait');
+  void box.offsetWidth; // 놓기 전 자리를 한 번 그려야 움직임이 보입니다
+  box.classList.remove('wait');
+}

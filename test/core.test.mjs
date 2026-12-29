@@ -26,7 +26,7 @@ import {
 import { parseEcb, ecbSeries, summarize, checkEcb, priceRatio, realPower, parsePpp } from '../src/fx.mjs';
 import { parseBis, bisDailySeries, estimateSeries } from '../src/bis.mjs';
 import { createClient, collect, readAnswer, readNewWeek } from '../src/genrank.mjs';
-import { NOTICE, loadRecord, sourceStatus } from '../src/states.mjs';
+import { rehearse, NOTICE, loadRecord, sourceStatus } from '../src/states.mjs';
 import { atLine, askedDecade, leaders, pastedDecade, reign } from '../src/decade.mjs';
 import { minify, pick as pickCss, wordsIn } from '../src/css.mjs';
 import { roll, leaning } from '../src/tilt.mjs';
@@ -233,6 +233,14 @@ test('10년 기록: 느린 응답, 서버 오류, 빈 응답, 끊긴 인터넷�
     throw new TypeError('Failed to fetch');
   };
   assert.equal(await last(cut, { online: () => false }), `${NOTICE.offline} [다시 시도]`);
+});
+test('오류 화면 직접 보기: 주소에 적은 상태를 한 번만 넣고, 다시 시도하면 진짜로 불러온다', async () => {
+  assert.equal(rehearse('없는 값'), undefined);
+  const said = [],
+    get = rehearse('empty');
+  assert.equal(await loadRecord('x', (t, retry) => said.push(retry ? `${t} [다시 시도]` : t), { get }), null);
+  assert.equal(said.at(-1), `${NOTICE.empty} [다시 시도]`);
+  assert.equal(rehearse('empty'), undefined, '두 번째부터는 진짜 응답');
 });
 test('같은 답의 10년: 3% 넘게 앞설 때만 1위를 바꾸고, 같은 돈을 쓰는 나라는 묶고, 바뀐 횟수를 센다', () => {
   const move = leaders([

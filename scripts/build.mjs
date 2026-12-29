@@ -34,6 +34,7 @@ const names = [
   'answer',
   'places',
   'countries',
+  'words',
   'paste',
   'decade',
   'play',

@@ -25,6 +25,10 @@ test('README에 옮겨 적은 코드는 실제 코드에 그대로 있다', () =
   const lines = [...readme.matchAll(/```(?:js|yaml)\n([\s\S]*?)```/g)].flatMap((m) => m[1].trim().split('\n'));
   assert.ok(lines.length > 6);
   for (const l of lines) assert.ok(code.includes(flat(l.trim())), l);
+  const css = flat(['src/style.css', 'src/screens.css'].map(read).join('\n')),
+    rules = [...readme.matchAll(/```css\n([\s\S]*?)```/g)].flatMap((m) => m[1].trim().split('\n'));
+  assert.ok(rules.length > 4);
+  for (const l of rules) assert.ok(css.includes(flat(l.replace(/\/\*.*?\*\//, '').trim())), l);
 });
 test('README에 적은 안내 문구는 화면에 나오는 문구와 같다', () => {
   const said = Object.values(NOTICE).join('\n') + EMPTY.noSwap('', '') + read('src/states.mjs');
